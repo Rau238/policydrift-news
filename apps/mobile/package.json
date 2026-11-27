@@ -2,13 +2,26 @@
   "name": "@newsfree365/mobile",
   "version": "1.0.0",
   "private": true,
+  "main": "node_modules/expo/AppEntry.js",
   "scripts": {
-    "analyze": "flutter analyze",
-    "lint": "flutter analyze",
-    "test": "flutter test",
-    "build:web": "flutter build web --release",
-    "build:apk": "flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/debug-info",
-    "build:apk:debug": "flutter build apk --debug",
-    "build:apk:universal": "flutter build apk --release"
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@expo/vector-icons": "^14.0.4",
+    "@react-native-async-storage/async-storage": "2.1.0",
+    "expo": "~52.0.0",
+    "expo-status-bar": "~2.0.0",
+    "react": "18.3.1",
+    "react-native": "0.76.6",
+    "react-native-safe-area-context": "4.12.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.25.2",
+    "@types/react": "~18.3.12",
+    "typescript": "~5.3.3"
   }
 }

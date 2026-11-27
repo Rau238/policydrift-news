@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "NewsFree365",
+    "slug": "newsfree365",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "package": "com.newsfree365.mobile"
+    },
+    "ios": {
+      "bundleIdentifier": "com.newsfree365.mobile"
+    }
+  }
+}
