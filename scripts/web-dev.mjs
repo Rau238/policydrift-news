@@ -9,7 +9,7 @@ import { spawn } from 'child_process';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const port = process.env.WEB_PORT || '3050';
 
-const child = spawn('npm', ['run', 'dev', '-w', 'newsfree365-frontend', '--', '-p', port], {
+const child = spawn('npm', ['run', 'dev', '-w', '@newsfree365/web', '--', '-p', port], {
   cwd: root,
   stdio: 'inherit',
   shell: true,

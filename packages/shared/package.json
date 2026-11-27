@@ -1,0 +1,28 @@
+{
+  "name": "@newsfree365/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js",
+      "default": "./src/index.js"
+    },
+    "./constants": {
+      "types": "./src/constants.d.ts",
+      "import": "./src/constants.js",
+      "default": "./src/constants.js"
+    },
+    "./types": {
+      "types": "./src/types.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "check": "node -e \"import('./src/index.js').then((m) => console.log('@newsfree365/shared ok:', m.CATEGORY_ORDER.length, 'categories'))\"",
+    "lint": "node -e \"import('./src/index.js').then(() => console.log('@newsfree365/shared lint ok'))\""
+  }
+}

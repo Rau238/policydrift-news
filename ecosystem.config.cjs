@@ -13,6 +13,7 @@ const fileEnv = {
 };
 
 const webPort = String(fileEnv.WEB_PORT || process.env.WEB_PORT || '3050');
+const adminPort = String(fileEnv.ADMIN_PORT || process.env.ADMIN_PORT || '3055');
 const apiPort = String(fileEnv.API_PORT || process.env.API_PORT || '4050');
 
 module.exports = {
@@ -37,7 +38,7 @@ module.exports = {
     // ─────────────────────────────────────────────────────────────────────────
     {
       name: 'newsfree365-worker',
-      cwd: path.join(root, 'backend'),
+      cwd: path.join(root, 'apps/api'),
       script: 'src/workers/worker.js',
       interpreter: 'node',
       instances: 1,          // MUST be 1 — only one worker runs crons
@@ -58,7 +59,7 @@ module.exports = {
     // ─────────────────────────────────────────────────────────────────────────
     {
       name: 'newsfree365-api',
-      cwd: path.join(root, 'backend'),
+      cwd: path.join(root, 'apps/api'),
       script: 'src/server.js',
       interpreter: 'node',
       instances: 1,
@@ -79,7 +80,7 @@ module.exports = {
     // ─────────────────────────────────────────────────────────────────────────
     {
       name: 'newsfree365-web',
-      cwd: path.join(root, 'frontend'),
+      cwd: path.join(root, 'apps/web'),
       script: path.join(root, 'node_modules', 'next', 'dist', 'bin', 'next'),
       args: `start -p ${webPort}`,
       interpreter: 'node',
@@ -97,6 +98,27 @@ module.exports = {
     },
 
     // ─────────────────────────────────────────────────────────────────────────
+    // ADMIN — Separated Next.js Admin Portal on port 3055 (admin.newsfree365.live)
+    // ─────────────────────────────────────────────────────────────────────────
+    {
+      name: 'newsfree365-admin',
+      cwd: path.join(root, 'apps/admin'),
+      script: path.join(root, 'node_modules', 'next', 'dist', 'bin', 'next'),
+      args: `start -p ${adminPort}`,
+      interpreter: 'node',
+      instances: 1,
+      exec_mode: 'fork',
+      autorestart: true,
+      watch: false,
+      max_memory_restart: '500M',
+      env_production: {
+        NODE_ENV: 'production',
+        ADMIN_PORT: adminPort,
+        PORT: adminPort,
+        ...fileEnv,
+      },
+    },
+
     // ─────────────────────────────────────────────────────────────────────────
     // CADDY REVERSE PROXY — Automatic HTTPS & Edge Routing
     // ─────────────────────────────────────────────────────────────────────────

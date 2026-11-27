@@ -1,0 +1,1088 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --foreground: #0f172a;
+  --background: #fafaf9;
+  --pd-teal: #0d9488;
+  --pd-teal-dark: #0f766e;
+  --pd-hero-mid: #0f172a;
+  --pd-hero-deep: #0a1628;
+  --pd-hero-accent: #115e59;
+}
+
+html {
+  overflow-x: clip;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  overflow-x: clip;
+  max-width: 100vw;
+}
+
+/* When inside admin portal, ensure full screen isolation and hide public header/footer */
+body:has(.admin-portal) header,
+body:has(.admin-portal) footer {
+  display: none !important;
+}
+
+body:has(.admin-portal) {
+  overflow: hidden !important;
+  background: #070b14 !important;
+}
+
+/* Calendar Desk Pages & Loading Skeletons: seamless dark theme background isolation */
+body:has([aria-label*='calendar' i]),
+body:has([aria-label*='Loading calendar' i]) {
+  background: #020617 !important;
+}
+
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   VIBRANT, COLORFUL & ATTRACTIVE CLIENT-SIDE CUSTOM SCROLLBAR
+   Premium multi-hue gradient pill (teal -> emerald -> cyan) with glowing aura
+   ───────────────────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #0d9488 0%, #10b981 50%, #06b6d4 100%);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  box-shadow: inset 0 0 4px rgba(255, 255, 255, 0.4);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #14b8a6 0%, #34d399 50%, #22d3ee 100%);
+  box-shadow: 0 0 14px rgba(45, 212, 191, 0.75), inset 0 0 6px rgba(255, 255, 255, 0.6);
+}
+
+/* Dark theme & desk sections */
+.dark ::-webkit-scrollbar-thumb,
+[data-theme='dark'] ::-webkit-scrollbar-thumb,
+.admin-portal ::-webkit-scrollbar-thumb,
+body:has(.admin-portal) ::-webkit-scrollbar-thumb,
+body:has([aria-label*='calendar' i]) ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #14b8a6 0%, #10b981 50%, #38bdf8 100%);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover,
+[data-theme='dark'] ::-webkit-scrollbar-thumb:hover,
+.admin-portal ::-webkit-scrollbar-thumb:hover,
+body:has(.admin-portal) ::-webkit-scrollbar-thumb:hover,
+body:has([aria-label*='calendar' i]) ::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #2dd4bf 0%, #4ade80 50%, #67e8f9 100%);
+  box-shadow: 0 0 16px rgba(45, 212, 191, 0.85);
+}
+
+/* Firefox scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #0d9488 transparent;
+}
+
+.dark *,
+[data-theme='dark'] *,
+.admin-portal *,
+body:has(.admin-portal) *,
+body:has([aria-label*='calendar' i]) * {
+  scrollbar-color: #14b8a6 transparent;
+}
+
+/** Hide scrollbar but keep overflow scroll where desired */
+@layer utilities {
+  .pd-scrollbar-none,
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .pd-scrollbar-none::-webkit-scrollbar,
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  /* Disable scrollbar appearance completely within Graphic Studio suite */
+  .studio-canvas-editor,
+  .studio-canvas-editor * {
+    -ms-overflow-style: none !important;
+    scrollbar-width: none !important;
+  }
+  .studio-canvas-editor *::-webkit-scrollbar {
+    display: none !important;
+    width: 0px !important;
+    height: 0px !important;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+    margin: 2px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #0d9488 0%, #10b981 100%);
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    background-clip: padding-box;
+    transition: all 0.2s ease;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #14b8a6 0%, #34d399 100%);
+    box-shadow: 0 0 10px rgba(45, 212, 191, 0.7);
+  }
+}
+
+/**
+ * Horizontal story strips: avoid double scrollbars. Framer Motion translateY on cards
+ * can expand overflow on the block axis unless Y overflow is clipped.
+ */
+.pd-scroll-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  padding-bottom: 0.5rem;
+  margin-inline: -1rem;
+  padding-inline: 1rem;
+  scroll-padding-inline: 1rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (min-width: 640px) {
+  .pd-scroll-strip {
+    margin-inline: 0;
+    padding-inline: 0;
+    scroll-padding-inline: 0;
+  }
+}
+
+.pd-scroll-strip::-webkit-scrollbar {
+  height: 5px;
+}
+
+.pd-scroll-strip::-webkit-scrollbar-track {
+  margin-inline: 0.25rem;
+  border-radius: 9999px;
+  background: rgba(241, 245, 249, 0.6);
+}
+
+.pd-scroll-strip::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.6);
+}
+
+.pd-scroll-strip::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.85);
+}
+
+@supports (scrollbar-width: thin) {
+  .pd-scroll-strip {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.6) rgba(241, 245, 249, 0.6);
+  }
+}
+
+.pd-legal-prose h2 {
+  @apply mt-10 text-xl font-semibold tracking-tight text-ink;
+}
+
+.pd-legal-prose h3 {
+  @apply mt-8 text-lg font-semibold text-ink;
+}
+
+.pd-legal-prose p {
+  @apply mt-4 text-base leading-relaxed text-slate-700;
+}
+
+.pd-legal-prose ul {
+  @apply mt-4 list-disc space-y-2 pl-6 text-slate-700;
+}
+
+.pd-legal-prose li {
+  @apply leading-relaxed;
+}
+
+.pd-legal-prose a {
+  @apply font-medium text-accent underline-offset-4 hover:underline;
+}
+
+.pd-legal-prose strong {
+  @apply font-semibold text-ink;
+}
+
+@keyframes pd-loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pd-loader-spin {
+  animation: pd-loader-spin 1.35s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-loader-spin {
+    animation: none;
+  }
+}
+
+/* Homepage hero: dark wash dissolves into paper (no section seam) */
+.pd-hero-fade-mask {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 38%,
+    rgba(0, 0, 0, 0.72) 55%,
+    rgba(0, 0, 0, 0.35) 72%,
+    rgba(0, 0, 0, 0.12) 86%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 38%,
+    rgba(0, 0, 0, 0.72) 55%,
+    rgba(0, 0, 0, 0.35) 72%,
+    rgba(0, 0, 0, 0.12) 86%,
+    transparent 100%
+  );
+}
+@keyframes pd-img-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+.pd-img-blur-wash {
+  background:
+    radial-gradient(120% 80% at 20% 30%, rgb(148 163 184 / 0.45), transparent 55%),
+    radial-gradient(100% 70% at 80% 70%, rgb(100 116 139 / 0.35), transparent 50%),
+    linear-gradient(145deg, #cbd5e1 0%, #94a3b8 45%, #64748b 100%);
+  filter: blur(18px);
+  transform: scale(1.12);
+}
+
+.pd-img-shimmer {
+  background-image: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgb(255 255 255 / 0.45) 50%,
+    transparent 65%
+  );
+  background-size: 220% 100%;
+  animation: pd-img-shimmer 1.35s ease-in-out infinite;
+}
+
+.pd-img-photo {
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease;
+  will-change: opacity, transform;
+}
+
+.pd-img-photo-loading {
+  opacity: 0;
+  transform: scale(1.03);
+}
+
+.pd-img-photo-ready {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-img-shimmer {
+    animation: none;
+  }
+
+  .pd-img-photo {
+    transition: opacity 0.2s ease;
+  }
+
+  .pd-img-photo-loading {
+    transform: none;
+  }
+}
+
+/* Trending page — always-on outline icon motion (GPU composited) */
+@keyframes pd-trend-draw {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.96);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0.35;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes pd-trend-arrow {
+  0%,
+  35% {
+    opacity: 0;
+    transform: translate(-2px, 2px);
+  }
+  50%,
+  75% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-2px, 2px);
+  }
+}
+
+@keyframes pd-trend-pulse {
+  0%,
+  40% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  55%,
+  70% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+.pd-trend-icon {
+  overflow: visible;
+}
+
+.pd-trend-line {
+  transform-origin: center;
+  animation: pd-trend-draw 2.4s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+.pd-trend-arrow {
+  transform-origin: 21px 4px;
+  animation: pd-trend-arrow 2.4s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+.pd-trend-dot {
+  transform-origin: 21px 4px;
+  animation: pd-trend-pulse 2.4s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-trend-line,
+  .pd-trend-arrow,
+  .pd-trend-dot {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.prose-policy h2 {
+  @apply mt-10 text-2xl font-semibold tracking-tight text-ink;
+}
+
+.prose-policy h3 {
+  @apply mt-8 text-xl font-semibold text-ink;
+}
+
+.prose-policy p {
+  @apply mt-4 text-lg leading-relaxed text-slate-700;
+}
+
+.prose-policy ul {
+  @apply mt-4 list-disc pl-6 text-slate-700;
+}
+
+.prose-policy li {
+  @apply mt-2 text-lg leading-relaxed;
+}
+
+.prose-policy a {
+  @apply text-accent underline-offset-4 hover:underline;
+}
+
+.prose-policy img {
+  @apply my-8 w-full rounded-lg border border-slate-200;
+}
+
+/* Article detail reading measure */
+.article-prose {
+  max-width: 42rem;
+}
+
+.article-prose.prose-policy h2:first-of-type {
+  @apply mt-8 sm:mt-9;
+}
+
+/* News article detail: comfortable reading measure on /news/[slug] */
+.article-detail-prose.prose-policy h2 {
+  @apply mt-9 text-[1.35rem] font-semibold tracking-tight text-ink sm:text-2xl;
+}
+
+.article-detail-prose.prose-policy h3 {
+  @apply mt-7 text-lg font-semibold text-ink sm:text-xl;
+}
+
+.article-detail-prose.prose-policy p {
+  @apply mt-3.5 text-[1rem] leading-[1.7] text-slate-700 sm:text-[1.0625rem] sm:leading-[1.75];
+}
+
+.article-detail-prose.prose-policy > p:first-of-type {
+  @apply mt-0 text-[1.0625rem] leading-[1.7] text-slate-800 sm:text-[1.125rem];
+}
+
+.article-detail-prose.prose-policy ul {
+  @apply mt-4 list-disc pl-5 text-[1.0625rem] text-slate-700 sm:text-[1.125rem];
+}
+
+.article-detail-prose.prose-policy li {
+  @apply mt-2 leading-relaxed;
+}
+
+.article-detail-prose.prose-policy ol {
+  @apply mt-4 list-decimal pl-5 text-[1.0625rem] text-slate-700 sm:text-[1.125rem];
+}
+
+.article-detail-prose.prose-policy dl {
+  @apply mt-4 text-[1.0625rem] text-slate-700;
+}
+
+.article-detail-prose.prose-policy dt {
+  @apply mt-2 font-semibold text-ink first:mt-0;
+}
+
+.article-detail-prose.prose-policy dd {
+  @apply mt-1 pl-0;
+}
+
+.article-detail-prose.prose-policy h4 {
+  @apply mt-6 text-base font-semibold text-ink;
+}
+
+.article-detail-prose.prose-policy h5,
+.article-detail-prose.prose-policy h6 {
+  @apply mt-5 text-sm font-semibold text-ink;
+}
+
+.article-detail-prose.prose-policy a {
+  @apply font-medium text-accent underline-offset-[3px] hover:underline;
+}
+
+.article-detail-prose.prose-policy img {
+  @apply my-7 w-full rounded-xl border border-slate-200/90 shadow-sm;
+}
+
+.article-detail-prose.prose-policy blockquote {
+  @apply my-7 border-l-[3px] border-teal-500/70 bg-teal-50/40 py-3 pl-4 pr-3 text-[1.0625rem] italic leading-relaxed text-slate-700 sm:pl-5;
+}
+
+.article-detail-prose.prose-policy table {
+  @apply my-6 w-full border-collapse text-left text-[0.9375rem] text-slate-700;
+}
+
+.article-detail-prose.prose-policy th,
+.article-detail-prose.prose-policy td {
+  @apply border border-slate-200 px-3 py-2 align-top;
+}
+
+.article-detail-prose.prose-policy th {
+  @apply bg-slate-50 font-semibold text-slate-800;
+}
+
+.article-detail-prose.prose-policy hr {
+  @apply my-10 border-slate-200;
+}
+
+.article-detail-prose.prose-policy pre {
+  @apply my-6 overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 p-4 text-[0.8125rem] leading-relaxed text-slate-800;
+}
+
+.article-detail-prose.prose-policy :not(pre) > code {
+  @apply rounded bg-slate-100 px-1 py-px text-[0.85em] text-slate-800;
+}
+
+.article-detail-prose.prose-policy pre code {
+  @apply rounded-none bg-transparent p-0 text-[0.8125rem];
+}
+
+.article-prose.article-detail-prose {
+  max-width: 100%;
+  width: 100%;
+  text-align: left;
+}
+
+.article-detail-prose.prose-policy h2,
+.article-detail-prose.prose-policy h3 {
+  text-align: left;
+}
+
+.article-detail-prose.prose-policy .article-related-callout {
+  @apply my-6 rounded-xl border-l-4 border-teal-500 bg-teal-50/70 p-4 text-sm font-medium leading-relaxed text-slate-800 shadow-sm;
+}
+
+.article-detail-prose.prose-policy .article-section-subhead {
+  @apply mt-8 mb-2 font-display text-lg font-bold tracking-tight text-slate-900 sm:text-xl;
+}
+
+.article-detail-prose.prose-policy h2:first-of-type {
+  @apply mt-2;
+}
+
+/* PWA / launch splash */
+@keyframes pd-splash-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pd-splash-fade-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes pd-splash-mark {
+  0% {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pd-splash-title {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pd-splash-orb {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(12px, -18px) scale(1.08);
+  }
+}
+
+@keyframes pd-splash-bar {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.pd-splash {
+  opacity: 1;
+  transition: opacity 0.35s ease;
+  will-change: opacity;
+}
+
+.pd-splash-exit {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pd-splash-mark {
+  animation: pd-splash-mark 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pd-splash-title {
+  animation: pd-splash-title 0.45s ease-out 0.15s both;
+}
+
+.pd-splash-sub {
+  animation: pd-splash-title 0.45s ease-out 0.28s both;
+}
+
+.pd-splash-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(48px);
+  opacity: 0.45;
+  animation: pd-splash-orb 4.5s ease-in-out infinite;
+}
+
+.pd-splash-orb-a {
+  top: 18%;
+  left: 12%;
+  height: 11rem;
+  width: 11rem;
+  background: rgb(20 184 166 / 0.55);
+}
+
+.pd-splash-orb-b {
+  right: 8%;
+  bottom: 16%;
+  height: 14rem;
+  width: 14rem;
+  background: rgb(15 118 110 / 0.5);
+  animation-delay: -1.5s;
+}
+
+.pd-splash-bar-fill {
+  animation: pd-splash-bar 1.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-splash {
+    transition: none;
+  }
+
+  .pd-splash-mark,
+  .pd-splash-title,
+  .pd-splash-sub,
+  .pd-splash-orb,
+  .pd-splash-bar-fill {
+    animation: none;
+  }
+}
+
+/* Header weather icons */
+@keyframes pd-wx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pd-wx-drift {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(1.5px);
+  }
+}
+
+@keyframes pd-wx-rain {
+  0% {
+    transform: translateY(-2px);
+    opacity: 0.2;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(3px);
+    opacity: 0.15;
+  }
+}
+
+@keyframes pd-wx-snow {
+  0% {
+    transform: translateY(-1px);
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateY(4px);
+    opacity: 0.15;
+  }
+}
+
+@keyframes pd-wx-bolt {
+  0%,
+  70%,
+  100% {
+    opacity: 0.25;
+  }
+  75%,
+  85% {
+    opacity: 1;
+  }
+}
+
+.pd-wx-sun,
+.pd-wx-rays {
+  transform-origin: 12px 12px;
+  animation: pd-wx-spin 12s linear infinite;
+}
+
+.pd-wx-cloud {
+  animation: pd-wx-drift 3.2s ease-in-out infinite;
+}
+
+.pd-wx-rain path {
+  animation: pd-wx-rain 0.85s linear infinite;
+}
+
+.pd-wx-rain path:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.pd-wx-rain path:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+.pd-wx-snow circle {
+  animation: pd-wx-snow 1.4s linear infinite;
+}
+
+.pd-wx-snow circle:nth-child(2) {
+  animation-delay: 0.35s;
+}
+
+.pd-wx-snow circle:nth-child(3) {
+  animation-delay: 0.7s;
+}
+
+.pd-wx-bolt {
+  animation: pd-wx-bolt 1.6s ease-in-out infinite;
+}
+
+.pd-wx-fog {
+  animation: pd-wx-drift 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-wx-sun,
+  .pd-wx-rays,
+  .pd-wx-cloud,
+  .pd-wx-rain path,
+  .pd-wx-snow circle,
+  .pd-wx-bolt,
+  .pd-wx-fog {
+    animation: none;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   SEAMLESS BILINGUAL (ENGLISH / HINDI) TRANSLATION ENGINE OVERRIDES
+   ───────────────────────────────────────────────────────────────────────────── */
+.goog-te-banner-frame,
+.goog-te-banner-frame.skiptranslate,
+#goog-gt-tt,
+.goog-te-balloon-frame {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+body {
+  top: 0px !important;
+  position: static !important;
+}
+
+.goog-tooltip {
+  display: none !important;
+}
+
+.goog-tooltip:hover {
+  display: none !important;
+}
+
+.goog-text-highlight {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.skiptranslate iframe {
+  display: none !important;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   DISTRACTION-FREE EDITORIAL READING MODE STYLES
+   ───────────────────────────────────────────────────────────────────────────── */
+body.pd-reading-mode-active {
+  background-color: #f1f5f9 !important;
+  transition: background-color 0.25s ease;
+}
+
+body.pd-reading-mode-active[data-reading-body-theme='light'] {
+  background-color: #f1f5f9 !important;
+}
+
+body.pd-reading-mode-active[data-reading-body-theme='sepia'] {
+  background-color: #ede3ce !important;
+}
+
+body.pd-reading-mode-active[data-reading-body-theme='dark'] {
+  background-color: #030712 !important;
+}
+
+body.pd-reading-mode-active .pd-site-header,
+body.pd-reading-mode-active .pd-subnav-bar,
+body.pd-reading-mode-active > header,
+body.pd-reading-mode-active footer,
+body.pd-reading-mode-active aside,
+body.pd-reading-mode-active nav[aria-label="Breadcrumb"],
+body.pd-reading-mode-active .pd-sidebar {
+  display: none !important;
+}
+
+/* Center and expand main layout grid without breaking child component grids */
+body.pd-reading-mode-active .pd-article-container,
+body.pd-reading-mode-active .mx-auto.max-w-7xl {
+  max-width: 1040px !important;
+  width: 100% !important;
+  margin-inline: auto !important;
+  padding-inline: 1rem !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+}
+
+body.pd-reading-mode-active .pd-article-layout-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-inline: auto !important;
+  grid-template-columns: 1fr !important;
+}
+
+body.pd-reading-mode-active .pd-article-layout-grid > div:first-child {
+  width: 100% !important;
+  max-width: 1000px !important;
+  margin-inline: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+}
+
+body.pd-reading-mode-active article.pd-main-article {
+  max-width: 1000px !important;
+  width: 100% !important;
+  margin-inline: auto !important;
+  margin-block: 1.5rem 4rem !important;
+  transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Ensure PostCards maintain their tight, authentic card structure and don't inherit reader article margins/paddings */
+article.pd-post-card,
+body.pd-reading-mode-active article.pd-post-card {
+  margin-block: 0 !important;
+  margin-inline: 0 !important;
+  padding: 0 !important;
+  max-width: 100% !important;
+  border-radius: 20px !important;
+  box-shadow: none !important;
+  border: none !important;
+  background-color: transparent !important;
+}
+
+body.pd-reading-mode-active .pd-story-wrapper {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+body.pd-reading-mode-active .article-prose,
+body.pd-reading-mode-active .article-detail-prose {
+  max-width: 100% !important;
+  width: 100% !important;
+}
+
+/* Ensure Related Stories / Multi-Source Coverage Grid stays multi-column */
+body.pd-reading-mode-active section .grid {
+  display: grid !important;
+}
+
+/* Reader Typography Overrides */
+article.pd-main-article[data-reading-font='serif'] {
+  font-family: Georgia, Cambria, 'Times New Roman', Times, serif !important;
+}
+
+article.pd-main-article[data-reading-font='mono'] {
+  font-family: var(--font-markets-mono), ui-monospace, SFMono-Regular, monospace !important;
+}
+
+article.pd-main-article[data-reading-font='sans'] {
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif !important;
+}
+
+/* Reading font sizes and line heights applied to article content */
+article.pd-main-article[data-reading-theme] .pd-story-content,
+article.pd-main-article[data-reading-theme] .article-detail-prose,
+article.pd-main-article[data-reading-theme] .feed-article-body,
+article.pd-main-article[data-reading-theme] #article-excerpt,
+article.pd-main-article[data-reading-theme] .feed-article-body p,
+article.pd-main-article[data-reading-theme] .article-detail-prose p {
+  font-size: var(--pd-reader-font-size, 18px) !important;
+  line-height: var(--pd-reader-line-height, 1.85) !important;
+}
+
+/* ── Light Mode (Paper White Sheet) ── */
+article.pd-main-article[data-reading-theme='light'] {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  padding: 1.25rem 1rem !important;
+  border-radius: 1rem !important;
+  border: 1px solid rgba(226, 232, 240, 0.95) !important;
+  box-shadow: 0 10px 32px -4px rgba(15, 23, 42, 0.08), 0 2px 8px -2px rgba(15, 23, 42, 0.04) !important;
+}
+
+@media (min-width: 640px) {
+  article.pd-main-article[data-reading-theme='light'] {
+    padding: 2.5rem 2rem !important;
+    border-radius: 1.5rem !important;
+  }
+}
+
+article.pd-main-article[data-reading-theme='light'] h1,
+article.pd-main-article[data-reading-theme='light'] #article-headline {
+  color: #020617 !important;
+}
+
+article.pd-main-article[data-reading-theme='light'] #article-excerpt,
+article.pd-main-article[data-reading-theme='light'] .article-detail-prose p,
+article.pd-main-article[data-reading-theme='light'] .feed-article-body p {
+  color: #1e293b !important;
+}
+
+article.pd-main-article[data-reading-theme='light'] .pd-story-wrapper {
+  background-color: #ffffff !important;
+  border-color: rgba(226, 232, 240, 0.85) !important;
+}
+
+/* ── Sepia Mode (Warm Paper Tint) ── */
+article.pd-main-article[data-reading-theme='sepia'] {
+  background-color: #fbf0d9 !important;
+  color: #2c1f14 !important;
+  padding: 1.25rem 1rem !important;
+  border-radius: 1rem !important;
+  border: 1px solid rgba(214, 197, 168, 0.75) !important;
+  box-shadow: 0 10px 32px -4px rgba(67, 52, 34, 0.12) !important;
+}
+
+@media (min-width: 640px) {
+  article.pd-main-article[data-reading-theme='sepia'] {
+    padding: 2.5rem 2rem !important;
+    border-radius: 1.5rem !important;
+  }
+}
+
+article.pd-main-article[data-reading-theme='sepia'] h1,
+article.pd-main-article[data-reading-theme='sepia'] h2,
+article.pd-main-article[data-reading-theme='sepia'] h3,
+article.pd-main-article[data-reading-theme='sepia'] #article-headline {
+  color: #1a1005 !important;
+}
+
+article.pd-main-article[data-reading-theme='sepia'] #article-excerpt,
+article.pd-main-article[data-reading-theme='sepia'] .feed-article-body,
+article.pd-main-article[data-reading-theme='sepia'] .feed-article-body p,
+article.pd-main-article[data-reading-theme='sepia'] .article-detail-prose p,
+article.pd-main-article[data-reading-theme='sepia'] .pd-story-content p {
+  color: #2c1f14 !important;
+}
+
+article.pd-main-article[data-reading-theme='sepia'] .pd-story-wrapper {
+  background-color: #f5ecd4 !important;
+  border-color: rgba(214, 197, 168, 0.6) !important;
+}
+
+/* ── Dark Mode (Deep OLED Night Sheet) ── */
+article.pd-main-article[data-reading-theme='dark'] {
+  background-color: #0b1322 !important;
+  color: #e2e8f0 !important;
+  padding: 1.25rem 1rem !important;
+  border-radius: 1rem !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 16px 48px -8px rgba(0, 0, 0, 0.75) !important;
+}
+
+@media (min-width: 640px) {
+  article.pd-main-article[data-reading-theme='dark'] {
+    padding: 2.5rem 2rem !important;
+    border-radius: 1.5rem !important;
+  }
+}
+
+article.pd-main-article[data-reading-theme='dark'] h1,
+article.pd-main-article[data-reading-theme='dark'] h2,
+article.pd-main-article[data-reading-theme='dark'] h3,
+article.pd-main-article[data-reading-theme='dark'] h4,
+article.pd-main-article[data-reading-theme='dark'] #article-headline {
+  color: #ffffff !important;
+}
+
+article.pd-main-article[data-reading-theme='dark'] #article-excerpt,
+article.pd-main-article[data-reading-theme='dark'] .feed-article-body,
+article.pd-main-article[data-reading-theme='dark'] .feed-article-body p,
+article.pd-main-article[data-reading-theme='dark'] .feed-article-body span,
+article.pd-main-article[data-reading-theme='dark'] .article-detail-prose p,
+article.pd-main-article[data-reading-theme='dark'] .pd-story-content p {
+  color: #e2e8f0 !important;
+}
+
+article.pd-main-article[data-reading-theme='dark'] a {
+  color: #2dd4bf !important;
+}
+
+article.pd-main-article[data-reading-theme='dark'] .pd-story-wrapper {
+  background-color: #0d1728 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Ensure standalone dark widgets maintain their styled dark appearance */
+article.pd-main-article[data-reading-theme] section[aria-label*="Community Channels"] {
+  background-color: #020617 !important;
+  color: #ffffff !important;
+  border-color: rgba(30, 41, 59, 0.8) !important;
+}
+
+article.pd-main-article[data-reading-theme] section[aria-label*="Community Channels"] h3 {
+  color: #ffffff !important;
+}
+
+article[data-reading-theme] section[aria-label*="Community Channels"] p {
+  color: #cbd5e1 !important;
+}
+
+

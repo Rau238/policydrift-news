@@ -1,0 +1,14 @@
+{
+  "name": "@newsfree365/ui",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shared React UI components, design tokens, and canvas editor shared between @newsfree365/web and @newsfree365/admin",
+  "exports": {
+    "./tailwind-preset": "./tailwind-preset.ts",
+    "./*": "./src/*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit"
+  }
+}

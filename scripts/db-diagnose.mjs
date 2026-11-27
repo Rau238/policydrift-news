@@ -1,4 +1,4 @@
-import { pool } from '../backend/src/db/pool.js';
+import { pool } from '../apps/api/src/db/pool.js';
 
 async function main() {
   const [rows] = await pool.query('SHOW FULL PROCESSLIST');

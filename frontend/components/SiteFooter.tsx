@@ -4,14 +4,17 @@ import Link from 'next/link';
 import {
   ArrowUp,
   Building2,
+  FileCode2,
   FileText,
   Fingerprint,
   Globe,
+  Lock,
   Mail,
   Map,
   Rss,
   Scale,
   Shield,
+  Smartphone,
   TrendingUp,
 } from 'lucide-react';
 import { siteName } from '@/lib/site';
@@ -19,13 +22,21 @@ import { CATEGORY_ORDER, categoryHref, categoryLabel, CategoryGlyph } from '@/li
 import { BrandMark } from '@/components/BrandMark';
 import { NewsletterSubscribeBox } from '@/components/NewsletterSubscribeBox';
 
+const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://app.newsfree365.live').replace(/\/$/, '');
+const adminUrl = (process.env.NEXT_PUBLIC_ADMIN_URL || 'https://admin.newsfree365.live').replace(/\/$/, '');
+const apiUrl = (process.env.NEXT_PUBLIC_API_URL || 'https://api.newsfree365.live').replace(/\/$/, '');
+
 const quickLinks = [
-  { href: '/news', label: 'Global Wire', Icon: Globe },
-  { href: '/rss', label: 'RSS Feeds', Icon: Rss },
-  { href: '/trending-india', label: 'Trending Desk', Icon: TrendingUp },
-  { href: '/about', label: 'Newsroom Mission', Icon: Building2 },
-  { href: '/contact', label: 'Editorial Contact', Icon: Mail },
-  { href: '/sitemap.xml', label: 'Sitemap', Icon: Map },
+  { href: '/news', label: 'Global Wire', Icon: Globe, external: false },
+  { href: '/rss', label: 'RSS Feeds', Icon: Rss, external: false },
+  { href: '/trending-india', label: 'Trending Desk', Icon: TrendingUp, external: false },
+  { href: appUrl, label: 'Mobile & Web App', Icon: Smartphone, external: true },
+  { href: `${appUrl}/downloads/newsfree365.apk`, label: 'Android APK', Icon: Smartphone, external: true },
+  { href: adminUrl, label: 'Newsroom Admin', Icon: Lock, external: true },
+  { href: `${apiUrl}/api/docs`, label: 'API Docs', Icon: FileCode2, external: true },
+  { href: '/about', label: 'Newsroom Mission', Icon: Building2, external: false },
+  { href: '/contact', label: 'Editorial Contact', Icon: Mail, external: false },
+  { href: '/sitemap.xml', label: 'Sitemap', Icon: Map, external: false },
 ] as const;
 
 const legalLinks = [
@@ -93,7 +104,7 @@ export function SiteFooter() {
             <div className="mt-4 flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-[11px]">
               <span className="inline-flex items-center gap-1.5 text-slate-300 font-medium">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                8 Desks Operational
+                16 Desks Operational
               </span>
               <span className="rounded bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
                 Live
@@ -135,15 +146,27 @@ export function SiteFooter() {
               Platform
             </p>
             <ul className="mt-3.5 space-y-2 text-xs">
-              {quickLinks.map(({ href, label, Icon }) => (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    className="group inline-flex items-center gap-2 text-slate-400 transition hover:text-white"
-                  >
-                    <Icon className="h-3.5 w-3.5 text-slate-500 transition-colors group-hover:text-cyan-400" aria-hidden />
-                    <span>{label}</span>
-                  </Link>
+              {quickLinks.map(({ href, label, Icon, external }) => (
+                <li key={href + label}>
+                  {external ? (
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group inline-flex items-center gap-2 text-slate-400 transition hover:text-white"
+                    >
+                      <Icon className="h-3.5 w-3.5 text-slate-500 transition-colors group-hover:text-cyan-400" aria-hidden />
+                      <span>{label}</span>
+                    </a>
+                  ) : (
+                    <Link
+                      href={href}
+                      className="group inline-flex items-center gap-2 text-slate-400 transition hover:text-white"
+                    >
+                      <Icon className="h-3.5 w-3.5 text-slate-500 transition-colors group-hover:text-cyan-400" aria-hidden />
+                      <span>{label}</span>
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>

@@ -35,9 +35,22 @@ caddy/
 *.sln
 *.sw?
 
-# ─── TypeScript incremental build cache ───────────────────────────────────────
-frontend/tsconfig.tsbuildinfo
+# ─── TypeScript & Next.js build cache ────────────────────────────────────────
+apps/web/.next*
+apps/admin/.next*
+apps/web/tsconfig.tsbuildinfo
+apps/admin/tsconfig.tsbuildinfo
 *.tsbuildinfo
+
+# ─── Flutter & Mobile builds ──────────────────────────────────────────────────
+apps/mobile/build/
+apps/mobile/.dart_tool/
+apps/mobile/android/.gradle/
+
+# ─── Runtime Storage Media ────────────────────────────────────────────────────
+storage/uploads/
+storage/social-cards/
+storage/downloads/*.apk
 
 # ─── Python ───────────────────────────────────────────────────────────────────
 __pycache__/
@@ -54,17 +67,20 @@ build/
 
 # ─── Playwright / Scraper browser profiles ────────────────────────────────────
 # Large persistent browser profile — NEVER push to git
+services/scraper/cricbuzz_scraper/browser_profile/
 cricbuzz_scraper/browser_profile/
 
 # ─── Live scraped data (runtime-generated, large, constantly changing) ────────
 # These are produced by the scraper daemon at runtime — not source code
+apps/api/data/cricket/
+apps/api/data/football/
 backend/data/cricket/
 backend/data/football/
 
 # DO NOT ignore these — they ARE source code:
-# backend/src/controllers/
-# backend/src/routes/
-# cricbuzz_scraper/*.py
+# apps/api/src/controllers/
+# apps/api/src/routes/
+# services/scraper/cricbuzz_scraper/*.py
 
 # ─── PM2 / ecosystem ──────────────────────────────────────────────────────────
 # ecosystem.config.cjs is deployable config — keep it tracked (remove from here if it was here)

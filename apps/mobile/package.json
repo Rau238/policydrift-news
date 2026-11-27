@@ -1,0 +1,14 @@
+{
+  "name": "@newsfree365/mobile",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "analyze": "flutter analyze",
+    "lint": "flutter analyze",
+    "test": "flutter test",
+    "build:web": "flutter build web --release",
+    "build:apk": "flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/debug-info",
+    "build:apk:debug": "flutter build apk --debug",
+    "build:apk:universal": "flutter build apk --release"
+  }
+}

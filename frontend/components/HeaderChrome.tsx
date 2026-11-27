@@ -8,7 +8,7 @@ import { AnimatedTrendingIcon } from '@/components/AnimatedTrendingIcon';
 import { BrandMark } from '@/components/BrandMark';
 import { LocalConditions } from '@/components/LocalConditions';
 import { SpotlightSearchModal } from '@/components/SpotlightSearchModal';
-import { Search, Command, Award } from 'lucide-react';
+import { Search, Command, Award, Smartphone } from 'lucide-react';
 
 export function HeaderChrome() {
   const [spotlightOpen, setSpotlightOpen] = useState(false);
@@ -68,6 +68,17 @@ export function HeaderChrome() {
                   <AnimatedTrendingIcon className="h-4 w-4 shrink-0" />
                   <span className="whitespace-nowrap">Trending</span>
                 </Link>
+
+                <a
+                  href={process.env.NEXT_PUBLIC_APP_URL || 'https://app.newsfree365.live'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hidden lg:inline-flex h-9 items-center gap-1.5 rounded-xl border border-teal-500/35 bg-teal-500/10 px-3 text-xs font-bold text-teal-300 transition hover:border-teal-400/60 hover:bg-teal-500/20 hover:text-white shadow-xs active:scale-95 shrink-0"
+                  title="Open NewsFree365 Web App or Download Android APK"
+                >
+                  <Smartphone className="h-3.5 w-3.5 text-teal-400 shrink-0" />
+                  <span className="whitespace-nowrap">Get App</span>
+                </a>
 
                 {/* MacBook Spotlight Search Trigger Button */}
                 <button

@@ -1,39 +1,151 @@
-# NewsFree365 Caddyfile — Production Reverse Proxy
-# Automates SSL/TLS certificates and proxies traffic to Next.js and Express backend.
+# NewsFree365 Monorepo Caddyfile — Edge Reverse Proxy & Auto-TLS
 {
 	email policy.drift.yt@gmail.com
 	admin localhost:2019
 }
 
-:80, newsfree365.live, www.newsfree365.live {
-	# Encode with gzip and zstd for optimal compression
+# Apex domain -> canonical WWW website
+newsfree365.live {
+	redir https://www.newsfree365.live{uri} 308
+}
+
+# 1. Public News Website (apps/web on :3050)
+www.newsfree365.live {
 	encode zstd gzip
 
-	# Route /docs and /api/docs to Express backend swagger/docs
+	# Redirect legacy /admin URLs cleanly to the separated Admin Portal
+	handle /admin* {
+		redir https://admin.newsfree365.live{uri} 308
+	}
+
+	# Next.js dynamic image / editor routes
+	handle /api/og* {
+		reverse_proxy 127.0.0.1:3050
+	}
+	handle /api/social/card* {
+		reverse_proxy 127.0.0.1:3050
+	}
+	handle /api/editor/* {
+		reverse_proxy 127.0.0.1:3050
+	}
+
+	# Core API, Swagger docs & shared storage (apps/api on :4050)
 	handle /docs* {
 		reverse_proxy 127.0.0.1:4050
 	}
-
-	# Route health checks to Express backend
 	handle /health* {
 		reverse_proxy 127.0.0.1:4050
 	}
-
-	# Route backend uploads and social cards to Express static files
 	handle /social-cards/* {
 		reverse_proxy 127.0.0.1:4050
 	}
-
 	handle /uploads/* {
 		reverse_proxy 127.0.0.1:4050
 	}
-
-	# Route API endpoints directly to Express backend
+	handle /downloads/* {
+		reverse_proxy 127.0.0.1:4050
+	}
 	handle /api/* {
 		reverse_proxy 127.0.0.1:4050
 	}
 
-	# Route everything else to Next.js frontend (Port 3050)
+	handle {
+		reverse_proxy 127.0.0.1:3050
+	}
+}
+
+# 2. Separated Admin Website (apps/admin on :3055)
+admin.newsfree365.live {
+	encode zstd gzip
+
+	# Shared uploads, social cards & APK downloads
+	handle /uploads/* {
+		reverse_proxy 127.0.0.1:4050
+	}
+	handle /social-cards/* {
+		reverse_proxy 127.0.0.1:4050
+	}
+	handle /downloads/* {
+		reverse_proxy 127.0.0.1:4050
+	}
+
+	# All Admin UI & Admin BFF routes (/login, /dashboard, /api/admin/*, /api/rss/*) -> apps/admin
+	handle {
+		reverse_proxy 127.0.0.1:3055
+	}
+}
+
+# 3. Flutter Web App + APK Downloads + Mobile API Gateway (apps/mobile/build/web)
+app.newsfree365.live {
+	encode zstd gzip
+
+	handle /health* {
+		reverse_proxy 127.0.0.1:4050
+	}
+	handle /api/* {
+		reverse_proxy 127.0.0.1:4050
+	}
+	handle /uploads/* {
+		reverse_proxy 127.0.0.1:4050
+	}
+	handle /social-cards/* {
+		reverse_proxy 127.0.0.1:4050
+	}
+	handle /downloads/* {
+		reverse_proxy 127.0.0.1:4050
+	}
+	handle /download {
+		redir /downloads/newsfree365.apk 302
+	}
+
+	handle {
+		root * F:/RRC/policydrift/policydrift-news/apps/mobile/build/web
+		try_files {path} {path}/ /index.html
+		file_server
+	}
+}
+
+# 4. Dedicated REST API Endpoint (apps/api on :4050)
+api.newsfree365.live {
+	encode zstd gzip
+
+	handle {
+		reverse_proxy 127.0.0.1:4050
+	}
+}
+
+# 5. Local LAN IP / HTTP Fallback (http://192.168.1.12 or http://localhost)
+:80 {
+	encode zstd gzip
+
+	handle /api/og* {
+		reverse_proxy 127.0.0.1:3050
+	}
+	handle /api/social/card* {
+		reverse_proxy 127.0.0.1:3050
+	}
+	handle /api/editor/* {
+		reverse_proxy 127.0.0.1:3050
+	}
+	handle /docs* {
+		reverse_proxy 127.0.0.1:4050
+	}
+	handle /health* {
+		reverse_proxy 127.0.0.1:4050
+	}
+	handle /social-cards/* {
+		reverse_proxy 127.0.0.1:4050
+	}
+	handle /uploads/* {
+		reverse_proxy 127.0.0.1:4050
+	}
+	handle /downloads/* {
+		reverse_proxy 127.0.0.1:4050
+	}
+	handle /api/* {
+		reverse_proxy 127.0.0.1:4050
+	}
+
 	handle {
 		reverse_proxy 127.0.0.1:3050
 	}

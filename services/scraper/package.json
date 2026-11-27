@@ -1,0 +1,11 @@
+{
+  "name": "@newsfree365/scraper",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Python Cricbuzz & Football live sports scraper microservice for NewsFree365",
+  "scripts": {
+    "cricket": "python -m cricbuzz_scraper.cli live",
+    "football": "python -m cricbuzz_scraper.cli football",
+    "lint": "python -m py_compile cricbuzz_scraper/cli.py cricbuzz_scraper/scraper.py cricbuzz_scraper/football_scraper.py"
+  }
+}
