@@ -1,144 +1,191 @@
 import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { AppThemeColors } from '../theme/theme';
 import { PostItem } from '../types/models';
 import { formatRelativeTime, resolveMediaUrl } from '../services/api';
 
-interface CardProps {
+interface NewsCardProps {
   post: PostItem;
-  baseUrl: string;
   theme: AppThemeColors;
+  baseUrl: string;
   bookmarked: boolean;
+  featured?: boolean;
   onPress: () => void;
   onToggleBookmark: () => void;
 }
 
-export function HeroNewsCard({ post, baseUrl, theme, bookmarked, onPress, onToggleBookmark }: CardProps) {
+export function NewsCard({
+  post,
+  theme,
+  baseUrl,
+  bookmarked,
+  featured = false,
+  onPress,
+  onToggleBookmark,
+}: NewsCardProps) {
   const imageUri = resolveMediaUrl(post.imageUrl, baseUrl);
+  const timeLabel = formatRelativeTime(post.publishedAt);
+  const readTime = post.readingTimeMinutes ? `${post.readingTimeMinutes} min read` : '3 min read';
 
-  return (
-    <TouchableOpacity
-      activeOpacity={0.9}
-      onPress={onPress}
-      style={[
-        styles.heroCard,
-        {
-          backgroundColor: theme.surface,
-          borderColor: theme.border,
-        },
-      ]}
-    >
-      <View style={styles.heroImageWrap}>
-        {imageUri ? (
-          <Image source={{ uri: imageUri }} style={styles.heroImage} resizeMode="cover" />
-        ) : (
-          <View style={[styles.heroImage, { backgroundColor: theme.surfaceAlt, alignItems: 'center', justifyContent: 'center' }]}>
-            <Ionicons name="newspaper-outline" size={38} color={theme.textMuted} />
+  if (featured) {
+    return (
+      <TouchableOpacity
+        activeOpacity={0.9}
+        onPress={onPress}
+        style={[
+          styles.featuredCard,
+          { backgroundColor: theme.surface, borderColor: theme.border },
+        ]}
+      >
+        <View style={styles.featuredMediaWrap}>
+          {imageUri ? (
+            <Image source={{ uri: imageUri }} style={styles.featuredImage} resizeMode="cover" />
+          ) : (
+            <View style={[styles.featuredPlaceholder, { backgroundColor: theme.surfaceAlt }]}>
+              <Text style={[styles.placeholderBrand, { color: theme.primary }]}>NewsFree365</Text>
+            </View>
+          )}
+          <View style={styles.featuredTopRow}>
+            <View style={[styles.catBadge, { backgroundColor: theme.primary }]}>
+              <Text style={styles.catBadgeText}>{post.category || 'Top Story'}</Text>
+            </View>
+            {post.isBreaking && (
+              <View style={[styles.breakingBadge, { backgroundColor: theme.danger }]}>
+                <Text style={styles.breakingText}>LIVE</Text>
+              </View>
+            )}
           </View>
-        )}
-        <View style={styles.heroTopRow}>
-          <View style={[styles.badgePill, { backgroundColor: post.isBreaking ? theme.danger : theme.primary }]}>
-            <Text style={styles.badgeText}>{post.isBreaking ? `LIVE • ${post.category}` : post.category}</Text>
-          </View>
-          <TouchableOpacity onPress={onToggleBookmark} style={styles.floatingHeart}>
-            <Ionicons
-              name={bookmarked ? 'bookmark' : 'bookmark-outline'}
-              size={18}
-              color={bookmarked ? theme.accentLime : '#FFFFFF'}
-            />
-          </TouchableOpacity>
         </View>
-      </View>
 
-      <View style={styles.heroBody}>
-        <Text style={[styles.heroTitle, { color: theme.text }]} numberOfLines={3}>
-          {post.title}
-        </Text>
-        {!!post.excerpt && (
-          <Text style={[styles.heroExcerpt, { color: theme.textMuted }]} numberOfLines={2}>
-            {post.excerpt}
+        <View style={styles.featuredBody}>
+          <Text style={[styles.featuredTitle, { color: theme.text }]} numberOfLines={3}>
+            {post.title}
           </Text>
-        )}
-        <View style={[styles.metaRow, { borderTopColor: theme.border }]}>
-          <View style={styles.metaLeft}>
-            <Ionicons name="time-outline" size={14} color={theme.textMuted} />
-            <Text style={[styles.metaText, { color: theme.textMuted }]}>
-              {post.readingTimeMinutes ?? 3} min read • {formatRelativeTime(post.publishedAt)}
+          {!!post.excerpt && (
+            <Text style={[styles.featuredExcerpt, { color: theme.textMuted }]} numberOfLines={2}>
+              {post.excerpt}
             </Text>
+          )}
+          <View style={styles.metaRow}>
+            <Text style={[styles.metaText, { color: theme.textSubtle }]}>
+              {timeLabel} • {readTime}
+            </Text>
+            <TouchableOpacity
+              onPress={onToggleBookmark}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              style={[
+                styles.bookmarkPill,
+                {
+                  backgroundColor: bookmarked ? theme.primarySoft : theme.surfaceAlt,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.bookmarkText,
+                  { color: bookmarked ? theme.primary : theme.textMuted },
+                ]}
+              >
+                {bookmarked ? 'Saved' : 'Save'}
+              </Text>
+            </TouchableOpacity>
           </View>
-          <Text style={[styles.metaText, { color: theme.textMuted }]}>{post.viewCount ?? 0} views</Text>
         </View>
-      </View>
-    </TouchableOpacity>
-  );
-}
-
-export function CompactNewsCard({ post, baseUrl, theme, bookmarked, onPress, onToggleBookmark }: CardProps) {
-  const imageUri = resolveMediaUrl(post.imageUrl, baseUrl);
+      </TouchableOpacity>
+    );
+  }
 
   return (
     <TouchableOpacity
-      activeOpacity={0.88}
+      activeOpacity={0.86}
       onPress={onPress}
       style={[
-        styles.compactCard,
-        {
-          backgroundColor: theme.surface,
-          borderColor: theme.border,
-        },
+        styles.card,
+        { backgroundColor: theme.surface, borderColor: theme.border },
       ]}
     >
-      <View style={styles.compactLeft}>
-        <View style={styles.compactTopMeta}>
-          <Text style={[styles.compactCat, { color: post.isBreaking ? theme.danger : theme.primary }]}>
-            {post.category.toUpperCase()}
-          </Text>
-          <Text style={[styles.metaText, { color: theme.textMuted }]}>• {formatRelativeTime(post.publishedAt)}</Text>
-        </View>
-        <Text style={[styles.compactTitle, { color: theme.text }]} numberOfLines={3}>
-          {post.title}
-        </Text>
-        <View style={styles.compactFooter}>
-          <Text style={[styles.metaText, { color: theme.textMuted }]}>
-            {post.readingTimeMinutes ?? 2}m read • {post.viewCount ?? 0} views
-          </Text>
-          <TouchableOpacity onPress={onToggleBookmark} hitSlop={8}>
-            <Ionicons
-              name={bookmarked ? 'bookmark' : 'bookmark-outline'}
-              size={18}
-              color={bookmarked ? theme.primary : theme.textMuted}
-            />
-          </TouchableOpacity>
-        </View>
-      </View>
+      <View style={styles.cardRow}>
+        <View style={styles.cardContent}>
+          <View style={styles.cardTags}>
+            <Text style={[styles.cardCategory, { color: theme.primary }]}>
+              {(post.category || 'News').toUpperCase()}
+            </Text>
+            {post.isBreaking && (
+              <View style={[styles.dotSep, { backgroundColor: theme.danger }]} />
+            )}
+            {post.isBreaking && (
+              <Text style={[styles.breakingInline, { color: theme.danger }]}>BREAKING</Text>
+            )}
+          </View>
 
-      {imageUri ? (
-        <Image source={{ uri: imageUri }} style={styles.compactThumb} resizeMode="cover" />
-      ) : (
-        <View style={[styles.compactThumb, { backgroundColor: theme.surfaceAlt, alignItems: 'center', justifyContent: 'center' }]}>
-          <Ionicons name="image-outline" size={24} color={theme.textMuted} />
+          <Text style={[styles.cardTitle, { color: theme.text }]} numberOfLines={3}>
+            {post.title}
+          </Text>
+
+          <View style={styles.metaRow}>
+            <Text style={[styles.metaText, { color: theme.textSubtle }]}>
+              {timeLabel} • {readTime}
+            </Text>
+            <TouchableOpacity
+              onPress={onToggleBookmark}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <Text
+                style={[
+                  styles.bookmarkText,
+                  { color: bookmarked ? theme.primary : theme.textSubtle },
+                ]}
+              >
+                {bookmarked ? '★ Saved' : '☆ Save'}
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
-      )}
+
+        {imageUri ? (
+          <Image source={{ uri: imageUri }} style={styles.thumb} resizeMode="cover" />
+        ) : (
+          <View style={[styles.thumbPlaceholder, { backgroundColor: theme.surfaceAlt }]}>
+            <Text style={[styles.thumbPlaceholderText, { color: theme.primary }]}>365</Text>
+          </View>
+        )}
+      </View>
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
-  heroCard: {
+  featuredCard: {
     borderRadius: 22,
     borderWidth: 1,
     overflow: 'hidden',
     marginBottom: 14,
+    shadowColor: '#000',
+    shadowOpacity: 0.06,
+    shadowRadius: 14,
+    elevation: 3,
   },
-  heroImageWrap: {
+  featuredMediaWrap: {
     position: 'relative',
-  },
-  heroImage: {
-    width: '100%',
     height: 205,
+    width: '100%',
   },
-  heroTopRow: {
+  featuredImage: {
+    width: '100%',
+    height: '100%',
+  },
+  featuredPlaceholder: {
+    width: '100%',
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  placeholderBrand: {
+    fontSize: 22,
+    fontWeight: '900',
+    opacity: 0.4,
+  },
+  featuredTopRow: {
     position: 'absolute',
     top: 12,
     left: 12,
@@ -147,94 +194,118 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  badgePill: {
+  catBadge: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 999,
+    borderRadius: 8,
   },
-  badgeText: {
+  catBadgeText: {
     color: '#FFFFFF',
     fontSize: 11,
     fontWeight: '800',
-    letterSpacing: 0.3,
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
   },
-  floatingHeart: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: 'rgba(15,23,42,0.55)',
-    alignItems: 'center',
-    justifyContent: 'center',
+  breakingBadge: {
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 6,
   },
-  heroBody: {
+  breakingText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: '900',
+    letterSpacing: 1,
+  },
+  featuredBody: {
     padding: 16,
   },
-  heroTitle: {
+  featuredTitle: {
     fontSize: 19,
     fontWeight: '800',
     lineHeight: 25,
     letterSpacing: -0.3,
+    marginBottom: 8,
   },
-  heroExcerpt: {
-    fontSize: 13.5,
-    lineHeight: 19,
-    marginTop: 6,
+  featuredExcerpt: {
+    fontSize: 14,
+    lineHeight: 20,
+    marginBottom: 12,
   },
-  metaRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    borderTopWidth: 1,
-    marginTop: 12,
-    paddingTop: 10,
-  },
-  metaLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-  },
-  metaText: {
-    fontSize: 11.5,
-    fontWeight: '500',
-  },
-  compactCard: {
+  card: {
     borderRadius: 18,
     borderWidth: 1,
     padding: 14,
+    marginBottom: 11,
+  },
+  cardRow: {
     flexDirection: 'row',
     gap: 12,
-    marginBottom: 12,
+    alignItems: 'center',
   },
-  compactLeft: {
+  cardContent: {
     flex: 1,
-    justifyContent: 'space-between',
   },
-  compactTopMeta: {
+  cardTags: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     marginBottom: 6,
   },
-  compactCat: {
-    fontSize: 10.5,
+  cardCategory: {
+    fontSize: 11,
     fontWeight: '800',
-    letterSpacing: 0.5,
+    letterSpacing: 0.7,
   },
-  compactTitle: {
-    fontSize: 14.5,
+  dotSep: {
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
+  },
+  breakingInline: {
+    fontSize: 10,
+    fontWeight: '900',
+    letterSpacing: 0.8,
+  },
+  cardTitle: {
+    fontSize: 15,
     fontWeight: '700',
-    lineHeight: 20,
-    letterSpacing: -0.15,
+    lineHeight: 21,
+    marginBottom: 10,
   },
-  compactFooter: {
+  thumb: {
+    width: 92,
+    height: 92,
+    borderRadius: 14,
+  },
+  thumbPlaceholder: {
+    width: 92,
+    height: 92,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  thumbPlaceholderText: {
+    fontSize: 16,
+    fontWeight: '900',
+    opacity: 0.45,
+  },
+  metaRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 10,
   },
-  compactThumb: {
-    width: 98,
-    height: 92,
-    borderRadius: 14,
+  metaText: {
+    fontSize: 12,
+    fontWeight: '500',
+  },
+  bookmarkPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  bookmarkText: {
+    fontSize: 12,
+    fontWeight: '700',
   },
 });

@@ -1,65 +1,107 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import {
+  ActivityIndicator,
+  Image,
+  Modal,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { AppThemeColors } from '../theme/theme';
 import { PostItem } from '../types/models';
 import { fetchPostDetail, formatRelativeTime, resolveMediaUrl } from '../services/api';
 
-interface Props {
+interface ArticleModalProps {
   post: PostItem | null;
-  baseUrl: string;
   theme: AppThemeColors;
+  baseUrl: string;
+  bookmarked: boolean;
   onClose: () => void;
+  onToggleBookmark: (post: PostItem) => void;
 }
 
-export function ArticleModal({ post, baseUrl, theme, onClose }: Props) {
-  const [fullPost, setFullPost] = useState<PostItem | null>(post);
+export function ArticleModal({
+  post,
+  theme,
+  baseUrl,
+  bookmarked,
+  onClose,
+  onToggleBookmark,
+}: ArticleModalProps) {
+  const [detail, setDetail] = useState<PostItem | null>(post);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    setFullPost(post);
+    setDetail(post);
     if (!post) return;
-    let cancelled = false;
     setLoading(true);
-    fetchPostDetail(baseUrl, post.slug ?? post.id)
-      .then((detail) => {
-        if (!cancelled && detail) setFullPost(detail);
+    fetchPostDetail(baseUrl, post.slug || post.id)
+      .then((res) => {
+        if (res) setDetail(res);
       })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [post, baseUrl]);
+      .finally(() => setLoading(false));
+  }, [baseUrl, post]);
 
-  if (!fullPost) return null;
-  const imageUri = resolveMediaUrl(fullPost.imageUrl, baseUrl);
+  if (!post) return null;
+  const active = detail || post;
+  const imageUri = resolveMediaUrl(active.imageUrl, baseUrl);
+  const bodyText = (active.content || active.excerpt || 'Full story content is loading from the newsroom.')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 
   return (
-    <Modal visible animationType="slide" onRequestClose={onClose}>
+    <Modal visible={!!post} animationType="slide" onRequestClose={onClose}>
       <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
         <View style={[styles.topBar, { borderBottomColor: theme.border }]}>
-          <TouchableOpacity onPress={onClose} style={[styles.backBtn, { backgroundColor: theme.surface }]}>
-            <Ionicons name="arrow-back" size={20} color={theme.text} />
+          <TouchableOpacity
+            onPress={onClose}
+            style={[styles.topBtn, { backgroundColor: theme.surfaceAlt }]}
+          >
+            <Text style={[styles.topBtnText, { color: theme.text }]}>← Back</Text>
           </TouchableOpacity>
-          <Text style={[styles.catLabel, { color: theme.primary }]}>{fullPost.category.toUpperCase()}</Text>
-          <View style={{ width: 38 }} />
+
+          <TouchableOpacity
+            onPress={() => onToggleBookmark(active)}
+            style={[
+              styles.topBtn,
+              { backgroundColor: bookmarked ? theme.primarySoft : theme.surfaceAlt },
+            ]}
+          >
+            <Text
+              style={[
+                styles.topBtnText,
+                { color: bookmarked ? theme.primary : theme.text },
+              ]}
+            >
+              {bookmarked ? '★ Saved' : '☆ Save'}
+            </Text>
+          </TouchableOpacity>
         </View>
 
-        <ScrollView contentContainerStyle={styles.body}>
-          {imageUri && <Image source={{ uri: imageUri }} style={styles.hero} resizeMode="cover" />}
-          <Text style={[styles.title, { color: theme.text }]}>{fullPost.title}</Text>
-          <Text style={[styles.meta, { color: theme.textMuted }]}>
-            {fullPost.readingTimeMinutes ?? 3} min read • {formatRelativeTime(fullPost.publishedAt)}
-          </Text>
-          {loading && !fullPost.content ? (
+        <ScrollView contentContainerStyle={styles.scrollContent}>
+          <View style={styles.metaTop}>
+            <View style={[styles.catBadge, { backgroundColor: theme.primary }]}>
+              <Text style={styles.catText}>{active.category || 'News'}</Text>
+            </View>
+            <Text style={[styles.timeText, { color: theme.textSubtle }]}>
+              {formatRelativeTime(active.publishedAt)}
+            </Text>
+          </View>
+
+          <Text style={[styles.title, { color: theme.text }]}>{active.title}</Text>
+
+          {!!imageUri && (
+            <Image source={{ uri: imageUri }} style={styles.heroImage} resizeMode="cover" />
+          )}
+
+          {loading && !active.content ? (
             <ActivityIndicator size="small" color={theme.primary} style={{ marginVertical: 20 }} />
           ) : (
-            <Text style={[styles.content, { color: theme.text }]}>
-              {fullPost.content?.replace(/<[^>]+>/g, '') || fullPost.excerpt || 'Full story available on NewsFree365.'}
-            </Text>
+            <Text style={[styles.body, { color: theme.textMuted }]}>{bodyText}</Text>
           )}
         </ScrollView>
       </SafeAreaView>
@@ -71,23 +113,62 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   topBar: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
+    alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingVertical: 12,
     borderBottomWidth: 1,
   },
-  backBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    alignItems: 'center',
-    justifyContent: 'center',
+  topBtn: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 12,
   },
-  catLabel: { fontSize: 12, fontWeight: '800', letterSpacing: 0.8 },
-  body: { padding: 16, paddingBottom: 40 },
-  hero: { width: '100%', height: 220, borderRadius: 18, marginBottom: 16 },
-  title: { fontSize: 23, fontWeight: '800', lineHeight: 30, letterSpacing: -0.4 },
-  meta: { fontSize: 12.5, marginTop: 8, marginBottom: 16 },
-  content: { fontSize: 16, lineHeight: 25 },
+  topBtnText: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  scrollContent: {
+    padding: 18,
+    paddingBottom: 40,
+  },
+  metaTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 12,
+  },
+  catBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  catText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '800',
+    textTransform: 'uppercase',
+  },
+  timeText: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: '900',
+    lineHeight: 31,
+    letterSpacing: -0.4,
+    marginBottom: 16,
+  },
+  heroImage: {
+    width: '100%',
+    height: 290,
+    borderRadius: 0,
+    marginBottom: 18,
+  },
+  body: {
+    fontSize: 16,
+    lineHeight: 26,
+    fontWeight: '400',
+  },
 });

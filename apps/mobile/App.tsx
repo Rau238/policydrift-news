@@ -1,9 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, StatusBar, StyleSheet, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { StatusBar } from 'expo-status-bar';
-import { Ionicons } from '@expo/vector-icons';
 import { darkTheme, lightTheme } from './src/theme/theme';
 import { DEFAULT_API_BASE_URL } from './src/services/api';
 import { PostItem } from './src/types/models';
@@ -12,31 +10,70 @@ import { SportsScreen } from './src/screens/SportsScreen';
 import { MarketsScreen } from './src/screens/MarketsScreen';
 import { HubScreen } from './src/screens/HubScreen';
 import { ArticleModal } from './src/screens/ArticleModal';
+import { SplashScreen } from './src/screens/SplashScreen';
+import { OnboardingScreen } from './src/screens/OnboardingScreen';
+import { AnimatedTabBar } from './src/components/AnimatedTabBar';
+import { SidebarDrawer } from './src/components/SidebarDrawer';
+import LinearGradient from 'react-native-linear-gradient';
 
 type TabKey = 'news' | 'sports' | 'markets' | 'hub';
 
 export default function App() {
-  const [isDark, setIsDark] = useState(false);
+  const systemScheme = useColorScheme();
+  const [themeOverride, setThemeOverride] = useState<'light' | 'dark' | null>(null);
+  const [showSplash, setShowSplash] = useState(true);
+  const [onboarded, setOnboarded] = useState<boolean | null>(null);
   const [tab, setTab] = useState<TabKey>('news');
   const [baseUrl, setBaseUrl] = useState(DEFAULT_API_BASE_URL);
   const [bookmarks, setBookmarks] = useState<(string | number)[]>([]);
   const [activePost, setActivePost] = useState<PostItem | null>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
-    AsyncStorage.getItem('nf365_theme').then((v) => {
-      if (v === 'dark') setIsDark(true);
-    });
-    AsyncStorage.getItem('nf365_api_url').then((v) => {
-      if (v) setBaseUrl(v);
-    });
+    AsyncStorage.getItem('nf365_theme')
+      .then((v) => {
+        if (v === 'dark' || v === 'light') setThemeOverride(v);
+      })
+      .catch(() => {});
+    AsyncStorage.getItem('nf365_onboarded')
+      .then((v) => {
+        setOnboarded(v === 'true');
+      })
+      .catch(() => setOnboarded(true));
   }, []);
 
+  const isDark = themeOverride ? themeOverride === 'dark' : systemScheme === 'dark';
   const theme = isDark ? darkTheme : lightTheme;
+  const fadeAnim = useRef(new Animated.Value(1)).current;
+
+  if (showSplash) {
+    return (
+      <SafeAreaProvider>
+        <StatusBar barStyle="light-content" backgroundColor="#041C1B" />
+        <SplashScreen onFinish={() => setShowSplash(false)} />
+      </SafeAreaProvider>
+    );
+  }
+
+  if (onboarded === false) {
+    return (
+      <SafeAreaProvider>
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={theme.background} />
+        <OnboardingScreen
+          theme={theme}
+          onDone={() => {
+            setOnboarded(true);
+            AsyncStorage.setItem('nf365_onboarded', 'true');
+          }}
+        />
+      </SafeAreaProvider>
+    );
+  }
 
   const toggleTheme = () => {
-    const next = !isDark;
-    setIsDark(next);
-    AsyncStorage.setItem('nf365_theme', next ? 'dark' : 'light');
+    const next = isDark ? 'light' : 'dark';
+    setThemeOverride(next);
+    AsyncStorage.setItem('nf365_theme', next).catch(() => {});
   };
 
   const saveBaseUrl = (url: string) => {
@@ -50,21 +87,57 @@ export default function App() {
     );
   };
 
-  const navItems: { key: TabKey; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
-    { key: 'news', label: 'News', icon: 'newspaper-outline' },
-    { key: 'sports', label: 'Sports', icon: 'football-outline' },
-    { key: 'markets', label: 'Markets', icon: 'stats-chart-outline' },
-    { key: 'hub', label: 'Hub', icon: 'grid-outline' },
+  const navItems: { key: TabKey; label: string; icon: string }[] = [
+    { key: 'news', label: 'Home', icon: 'home' },
+    { key: 'sports', label: 'Trending', icon: 'flame' },
+    { key: 'markets', label: 'Categories', icon: 'apps' },
+    { key: 'hub', label: 'Settings', icon: 'settings' },
   ];
+
+  const switchTab = (next: TabKey) => {
+    if (next === tab) return;
+    fadeAnim.setValue(0.35);
+    setTab(next);
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: 220,
+      useNativeDriver: true,
+    }).start();
+  };
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={[styles.root, { backgroundColor: theme.background }]} edges={['top']}>
-        <StatusBar style={isDark ? 'light' : 'dark'} />
+      <LinearGradient
+        colors={
+          isDark
+            ? ['#050811', '#0F172A', '#1E1B4B', '#2A1806']
+            : ['#FFFFFF', '#FFF3E0', '#FF9100']
+        }
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0.45 }}
+        style={styles.root}
+      >
+        <SafeAreaView style={styles.root} edges={['top']}>
+          <StatusBar
+            barStyle={isDark ? 'light-content' : 'dark-content'}
+            backgroundColor="transparent"
+            translucent
+          />
 
-        <View style={styles.content}>
-          {tab === 'news' && (
-            <NewsScreen
+          <Animated.View style={[styles.content, { opacity: fadeAnim }]}>
+            {tab === 'news' && (
+              <NewsScreen
+                theme={theme}
+                baseUrl={baseUrl}
+                bookmarks={bookmarks}
+                onToggleTheme={toggleTheme}
+                onToggleBookmark={toggleBookmark}
+                onOpenArticle={setActivePost}
+                onOpenMenu={() => setSidebarOpen(true)}
+              />
+            )}
+          {tab === 'sports' && (
+            <SportsScreen
               theme={theme}
               baseUrl={baseUrl}
               bookmarks={bookmarks}
@@ -73,16 +146,16 @@ export default function App() {
               onOpenArticle={setActivePost}
             />
           )}
-          {tab === 'sports' && (
-            <SportsScreen
+          {tab === 'markets' && (
+            <MarketsScreen
               theme={theme}
               baseUrl={baseUrl}
               bookmarks={bookmarks}
+              onToggleTheme={toggleTheme}
               onToggleBookmark={toggleBookmark}
               onOpenArticle={setActivePost}
             />
           )}
-          {tab === 'markets' && <MarketsScreen theme={theme} baseUrl={baseUrl} />}
           {tab === 'hub' && (
             <HubScreen
               theme={theme}
@@ -92,40 +165,33 @@ export default function App() {
               onSaveBaseUrl={saveBaseUrl}
             />
           )}
-        </View>
+        </Animated.View>
 
-        <View style={[styles.floatingNav, { backgroundColor: theme.navBg }]}>
-          {navItems.map((item) => {
-            const active = tab === item.key;
-            return (
-              <TouchableOpacity
-                key={item.key}
-                onPress={() => setTab(item.key)}
-                style={[
-                  styles.navItem,
-                  active && { backgroundColor: theme.navActiveBg },
-                ]}
-              >
-                <Ionicons
-                  name={item.icon}
-                  size={19}
-                  color={active ? theme.navActiveText : '#9CA3AF'}
-                />
-                {active && (
-                  <Text style={[styles.navLabel, { color: theme.navActiveText }]}>{item.label}</Text>
-                )}
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+        <AnimatedTabBar
+          items={navItems}
+          activeKey={tab}
+          theme={theme}
+          onSelect={switchTab}
+        />
 
         <ArticleModal
           post={activePost}
           baseUrl={baseUrl}
           theme={theme}
+          bookmarked={activePost ? bookmarks.includes(activePost.id) : false}
+          onToggleBookmark={toggleBookmark}
           onClose={() => setActivePost(null)}
         />
+        <SidebarDrawer
+          visible={sidebarOpen}
+          theme={theme}
+          activeTab={tab}
+          onClose={() => setSidebarOpen(false)}
+          onSelectTab={switchTab}
+          onToggleTheme={toggleTheme}
+        />
       </SafeAreaView>
+      </LinearGradient>
     </SafeAreaProvider>
   );
 }

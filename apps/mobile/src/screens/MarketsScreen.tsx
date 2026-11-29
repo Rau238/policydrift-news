@@ -1,51 +1,143 @@
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  FlatList,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { AppThemeColors } from '../theme/theme';
-import { MarketItem } from '../types/models';
-import { fetchMarkets } from '../services/api';
+import { PostItem } from '../types/models';
+import { fetchPosts } from '../services/api';
+import { DynamicHeader } from '../components/DynamicHeader';
+import { NewsCard } from '../components/NewsCard';
+import { SkeletonLoader } from '../components/SkeletonLoader';
 
-interface Props {
+interface MarketsScreenProps {
   theme: AppThemeColors;
   baseUrl: string;
+  bookmarks?: (string | number)[];
+  onToggleTheme: () => void;
+  onToggleBookmark?: (post: PostItem) => void;
+  onOpenArticle?: (post: PostItem) => void;
 }
 
-export function MarketsScreen({ theme, baseUrl }: Props) {
-  const [items, setItems] = useState<MarketItem[]>([]);
+const CATEGORY_LIST = ['All', 'Business', 'World', 'India', 'Tech', 'Policy', 'Science', 'Sports', 'Auto'];
+
+export function MarketsScreen({
+  theme,
+  baseUrl,
+  bookmarks = [],
+  onToggleTheme,
+  onToggleBookmark,
+  onOpenArticle,
+}: MarketsScreenProps) {
+  const [selectedCat, setSelectedCat] = useState('All');
+  const [posts, setPosts] = useState<PostItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const load = useCallback(
+    async (isRefresh = false) => {
+      if (isRefresh) setRefreshing(true);
+      else setLoading(true);
+      try {
+        const items = await fetchPosts(baseUrl, {
+          category: selectedCat === 'All' ? undefined : selectedCat,
+          limit: 25,
+        });
+        setPosts(items);
+      } catch {
+        setPosts([]);
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    },
+    [baseUrl, selectedCat]
+  );
 
   useEffect(() => {
-    fetchMarkets(baseUrl)
-      .then(setItems)
-      .catch(() => setItems([]))
-      .finally(() => setLoading(false));
-  }, [baseUrl]);
+    load();
+  }, [load]);
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
-      <Text style={[styles.title, { color: theme.text }]}>Markets</Text>
-      {loading ? (
-        <ActivityIndicator size="large" color={theme.primary} style={{ marginTop: 40 }} />
-      ) : (
-        <ScrollView contentContainerStyle={styles.list}>
-          {items.length === 0 ? (
-            <Text style={{ color: theme.textMuted }}>No market quotes available.</Text>
-          ) : (
-            items.map((m, idx) => (
-              <View key={`${m.symbol}-${idx}`} style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-                <View>
-                  <Text style={[styles.symbol, { color: theme.text }]}>{m.symbol}</Text>
-                  {!!m.name && <Text style={{ color: theme.textMuted, fontSize: 12 }}>{m.name}</Text>}
-                </View>
-                <View style={{ alignItems: 'flex-end' }}>
-                  <Text style={[styles.price, { color: theme.text }]}>{m.price ?? '--'}</Text>
-                  <Text style={{ color: theme.primary, fontSize: 12, fontWeight: '700' }}>
-                    {m.changePercent ?? '0.00%'}
-                  </Text>
-                </View>
-              </View>
-            ))
-          )}
+    <View style={styles.container}>
+      <DynamicHeader
+        theme={theme}
+        title="Categories"
+        subtitle="Browse All News Sections"
+        icon="apps-outline"
+        rightBadge="EXPLORE"
+        onToggleTheme={onToggleTheme}
+      />
+
+      <View>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.chipsRow}
+        >
+          {CATEGORY_LIST.map((cat) => {
+            const active = cat === selectedCat;
+            return (
+              <TouchableOpacity
+                key={cat}
+                activeOpacity={0.8}
+                onPress={() => setSelectedCat(cat)}
+                style={[
+                  styles.chip,
+                  {
+                    backgroundColor: active ? '#FF9100' : theme.surface,
+                    borderColor: active ? '#FF9100' : theme.border,
+                  },
+                ]}
+              >
+                <Text style={[styles.chipText, { color: active ? '#FFFFFF' : theme.textMuted }]}>
+                  {cat}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </ScrollView>
+      </View>
+
+      {loading ? (
+        <SkeletonLoader theme={theme} variant="list" />
+      ) : (
+        <FlatList
+          data={posts}
+          keyExtractor={(item) => String(item.id)}
+          contentContainerStyle={styles.listContent}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => load(true)}
+              tintColor={theme.primary}
+            />
+          }
+          ListEmptyComponent={
+            <View style={styles.center}>
+              <Text style={[styles.emptyTitle, { color: theme.text }]}>No Market Stories</Text>
+              <Text style={[styles.emptyText, { color: theme.textMuted }]}>
+                Pull down to refresh from {baseUrl}
+              </Text>
+            </View>
+          }
+          renderItem={({ item, index }) => (
+            <NewsCard
+              post={item}
+              theme={theme}
+              baseUrl={baseUrl}
+              featured={index === 0}
+              bookmarked={bookmarks.includes(item.id)}
+              onPress={() => onOpenArticle?.(item)}
+              onToggleBookmark={() => onToggleBookmark?.(item)}
+            />
+          )}
+        />
       )}
     </View>
   );
@@ -53,16 +145,38 @@ export function MarketsScreen({ theme, baseUrl }: Props) {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  title: { fontSize: 24, fontWeight: '800', paddingHorizontal: 16, paddingTop: 14, paddingBottom: 8 },
-  list: { padding: 16, paddingBottom: 110, gap: 10 },
-  card: {
-    borderRadius: 16,
-    borderWidth: 1,
-    padding: 14,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+  chipsRow: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    gap: 8,
   },
-  symbol: { fontSize: 15, fontWeight: '800' },
-  price: { fontSize: 15, fontWeight: '700' },
+  chip: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
+    borderWidth: 1,
+  },
+  chipText: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  listContent: {
+    padding: 16,
+    paddingBottom: 110,
+  },
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 32,
+  },
+  emptyTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    marginBottom: 6,
+  },
+  emptyText: {
+    fontSize: 13,
+    textAlign: 'center',
+  },
 });

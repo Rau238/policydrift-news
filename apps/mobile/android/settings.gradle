@@ -1,0 +1,25 @@
+pluginManagement {
+    includeBuild(new File(["node", "--print", "require.resolve('@react-native/gradle-plugin/package.json', { paths: [require.resolve('react-native/package.json')] })"].execute(null, rootDir).text.trim()).getParentFile().toString())
+}
+plugins { id("com.facebook.react.settings") }
+
+extensions.configure(com.facebook.react.ReactSettingsExtension) { ex ->
+    ex.autolinkLibrariesFromCommand()
+}
+
+rootProject.name = 'NewsFree365'
+
+dependencyResolutionManagement {
+    versionCatalogs {
+        reactAndroidLibs {
+            from(files(new File(["node", "--print", "require.resolve('react-native/package.json')"].execute(null, rootDir).text.trim(), "../gradle/libs.versions.toml")))
+        }
+    }
+}
+
+include ':app'
+project(':react-native-async-storage_async-storage').projectDir = new File(rootDir, '../../../node_modules/@react-native-async-storage/async-storage/android')
+project(':react-native-safe-area-context').projectDir = new File(rootDir, '../../../node_modules/react-native-safe-area-context/android')
+project(':react-native-vector-icons').projectDir = new File(rootDir, '../node_modules/react-native-vector-icons/android')
+project(':react-native-linear-gradient').projectDir = new File(rootDir, '../node_modules/react-native-linear-gradient/android')
+includeBuild(new File(["node", "--print", "require.resolve('@react-native/gradle-plugin/package.json', { paths: [require.resolve('react-native/package.json')] })"].execute(null, rootDir).text.trim()).getParentFile().toString())

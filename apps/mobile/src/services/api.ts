@@ -1,6 +1,6 @@
 import { PostItem, MarketItem } from '../types/models';
 
-export const DEFAULT_API_BASE_URL = 'https://api.newsfree365.live';
+export const DEFAULT_API_BASE_URL = 'http://127.0.0.1:4001';
 
 export function resolveMediaUrl(url: string | null | undefined, baseUrl: string): string | null {
   if (!url) return null;
@@ -21,21 +21,39 @@ export function formatRelativeTime(iso?: string | null): string {
   return `${days}d ago`;
 }
 
+function normalizePost(raw: any): PostItem {
+  return {
+    ...raw,
+    imageUrl: raw.imageUrl ?? raw.image_url ?? null,
+    publishedAt: raw.publishedAt ?? raw.published_at ?? null,
+    readingTimeMinutes: raw.readingTimeMinutes ?? raw.reading_time_minutes ?? undefined,
+    viewCount: raw.viewCount ?? raw.view_count ?? undefined,
+    isBreaking: Boolean(raw.isBreaking ?? raw.is_breaking),
+  };
+}
+
 export async function fetchPosts(
   baseUrl: string,
   opts?: { category?: string; feed?: string; q?: string; limit?: number }
 ): Promise<PostItem[]> {
   const cleanBase = baseUrl.replace(/\/+$/, '');
-  const params = new URLSearchParams();
-  if (opts?.category && opts.category !== 'All') params.set('category', opts.category);
-  if (opts?.feed) params.set('feed', opts.feed);
-  if (opts?.q && opts.q.trim()) params.set('q', opts.q.trim());
-  params.set('limit', String(opts?.limit ?? 20));
+  const parts: string[] = [];
+  if (opts?.category && opts.category !== 'All') {
+    parts.push(`category=${encodeURIComponent(opts.category)}`);
+  }
+  if (opts?.feed) {
+    parts.push(`feed=${encodeURIComponent(opts.feed)}`);
+  }
+  if (opts?.q && opts.q.trim()) {
+    parts.push(`q=${encodeURIComponent(opts.q.trim())}`);
+  }
+  parts.push(`limit=${encodeURIComponent(String(opts?.limit ?? 20))}`);
 
-  const res = await fetch(`${cleanBase}/api/posts?${params.toString()}`);
+  const res = await fetch(`${cleanBase}/api/posts?${parts.join('&')}`);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const data = await res.json();
-  return Array.isArray(data) ? data : data.posts ?? data.items ?? [];
+  const list = Array.isArray(data) ? data : data.posts ?? data.items ?? [];
+  return list.map(normalizePost);
 }
 
 export async function fetchPostDetail(baseUrl: string, slugOrId: string | number): Promise<PostItem | null> {
@@ -43,7 +61,8 @@ export async function fetchPostDetail(baseUrl: string, slugOrId: string | number
   const res = await fetch(`${cleanBase}/api/posts/${encodeURIComponent(String(slugOrId))}`);
   if (!res.ok) return null;
   const data = await res.json();
-  return data.post ?? data ?? null;
+  const raw = data.post ?? data ?? null;
+  return raw ? normalizePost(raw) : null;
 }
 
 export async function checkApiHealth(baseUrl: string): Promise<boolean> {

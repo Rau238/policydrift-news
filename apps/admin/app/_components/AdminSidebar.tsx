@@ -182,33 +182,33 @@ function AdminSidebarInner({
       items: [
         {
           label: 'Dashboard',
-          href: '/',
+          href: '/dashboard',
           icon: <LayoutDashboard size={18} />,
           badge: null,
         },
         {
           label: 'Write Story',
-          href: '/',
+          href: '/create',
           icon: <Plus size={18} />,
           badge: 'Studio',
           badgeColor: 'bg-teal-500/20 text-teal-300 border border-teal-500/30',
         },
         {
           label: 'All Articles',
-          href: '/?status=all',
+          href: '/dashboard?status=all',
           icon: <Newspaper size={18} />,
           badge: null,
         },
         {
           label: 'Visual Stories',
-          href: '/?status=visual_stories',
+          href: '/dashboard?status=visual_stories',
           icon: <Sparkles size={18} />,
           badge: 'Takes',
           badgeColor: 'bg-gradient-to-r from-rose-500 to-amber-500 text-white border-0 shadow-xs font-bold',
         },
         {
           label: 'Review Queue',
-          href: '/?status=pending',
+          href: '/dashboard?status=pending',
           icon: <Clock size={18} />,
           badge: pendingCount && pendingCount > 0 ? pendingCount : null,
           badgeColor: 'bg-amber-500/20 text-amber-300 border border-amber-500/30',
@@ -220,26 +220,26 @@ function AdminSidebarInner({
       items: [
         {
           label: 'Social Media Hub',
-          href: '/',
+          href: '/social',
           icon: <Share2 size={18} />,
           badge: null,
         },
         {
           label: 'Email Newsletter',
-          href: '/',
+          href: '/newsletter',
           icon: <Mail size={18} />,
           badge: null,
         },
         {
           label: 'Calendar Desk',
-          href: '/',
+          href: '/calendar',
           icon: <CalendarDays size={18} />,
           badge: 'Live',
           badgeColor: 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30',
         },
         {
           label: 'Daily Quiz',
-          href: '/',
+          href: '/quiz',
           icon: <Trophy size={18} />,
           badge: null,
         },
@@ -250,19 +250,19 @@ function AdminSidebarInner({
       items: [
         {
           label: 'RSS Feeds & Sources',
-          href: '/',
+          href: '/sources',
           icon: <Radio size={18} />,
           badge: null,
         },
         {
           label: 'Workers & Activity',
-          href: '/',
+          href: '/activity',
           icon: <Activity size={18} />,
           badge: null,
         },
         {
           label: 'System Health',
-          href: '/',
+          href: '/health',
           icon: <ShieldCheck size={18} />,
           badge: 'Live',
           badgeColor: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30',
@@ -362,13 +362,11 @@ function AdminSidebarInner({
                       href={item.href}
                       onClick={onCloseMobile}
                       title={item.label}
-                      className={`group relative flex items-center rounded-xl p-2.5 text-xs font-semibold transition-all ${
-                        isCollapsed ? 'justify-center w-11 h-11 mx-auto my-0.5' : 'justify-between px-3'
-                      } ${
-                        active
+                      className={`group relative flex items-center rounded-xl p-2.5 text-xs font-semibold transition-all ${isCollapsed ? 'justify-center w-11 h-11 mx-auto my-0.5' : 'justify-between px-3'
+                        } ${active
                           ? 'bg-gradient-to-r from-teal-600/90 to-teal-700 text-white shadow-sm shadow-teal-900/40 ring-1 ring-teal-500/40'
                           : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'
-                      }`}
+                        }`}
                     >
                       <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'gap-3'}`}>
                         <span
