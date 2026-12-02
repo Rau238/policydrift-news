@@ -11,9 +11,11 @@ import { MarketsScreen } from './src/screens/MarketsScreen';
 import { HubScreen } from './src/screens/HubScreen';
 import { ArticleModal } from './src/screens/ArticleModal';
 import { SplashScreen } from './src/screens/SplashScreen';
-import { OnboardingScreen } from './src/screens/OnboardingScreen';
 import { AnimatedTabBar } from './src/components/AnimatedTabBar';
 import { SidebarDrawer } from './src/components/SidebarDrawer';
+import { LegalModal, LegalPageKey } from './src/screens/LegalModal';
+import { TrendingIndiaModal, TrendingSectionTab } from './src/screens/TrendingIndiaModal';
+import { CalendarModal } from './src/screens/CalendarModal';
 import LinearGradient from 'react-native-linear-gradient';
 
 type TabKey = 'news' | 'sports' | 'markets' | 'hub';
@@ -22,29 +24,38 @@ export default function App() {
   const systemScheme = useColorScheme();
   const [themeOverride, setThemeOverride] = useState<'light' | 'dark' | null>(null);
   const [showSplash, setShowSplash] = useState(true);
-  const [onboarded, setOnboarded] = useState<boolean | null>(null);
   const [tab, setTab] = useState<TabKey>('news');
   const [baseUrl, setBaseUrl] = useState(DEFAULT_API_BASE_URL);
   const [bookmarks, setBookmarks] = useState<(string | number)[]>([]);
   const [activePost, setActivePost] = useState<PostItem | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [selectedDesk, setSelectedDesk] = useState<string>('All');
+  const [trendingModal, setTrendingModal] = useState<{ visible: boolean; tab: TrendingSectionTab }>({
+    visible: false,
+    tab: 'trending-india',
+  });
+  const [legalPage, setLegalPage] = useState<LegalPageKey | null>(null);
+  const [calendarOpen, setCalendarOpen] = useState(false);
 
   useEffect(() => {
+    AsyncStorage.getItem('nf365_api_url')
+      .then((saved) => {
+        if (saved) setBaseUrl(saved);
+        else setBaseUrl(DEFAULT_API_BASE_URL);
+      })
+      .catch(() => setBaseUrl(DEFAULT_API_BASE_URL));
+
     AsyncStorage.getItem('nf365_theme')
       .then((v) => {
         if (v === 'dark' || v === 'light') setThemeOverride(v);
       })
-      .catch(() => {});
-    AsyncStorage.getItem('nf365_onboarded')
-      .then((v) => {
-        setOnboarded(v === 'true');
-      })
-      .catch(() => setOnboarded(true));
+      .catch(() => { });
   }, []);
 
   const isDark = themeOverride ? themeOverride === 'dark' : systemScheme === 'dark';
   const theme = isDark ? darkTheme : lightTheme;
   const fadeAnim = useRef(new Animated.Value(1)).current;
+  const slideAnim = useRef(new Animated.Value(0)).current;
 
   if (showSplash) {
     return (
@@ -55,25 +66,10 @@ export default function App() {
     );
   }
 
-  if (onboarded === false) {
-    return (
-      <SafeAreaProvider>
-        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={theme.background} />
-        <OnboardingScreen
-          theme={theme}
-          onDone={() => {
-            setOnboarded(true);
-            AsyncStorage.setItem('nf365_onboarded', 'true');
-          }}
-        />
-      </SafeAreaProvider>
-    );
-  }
-
   const toggleTheme = () => {
     const next = isDark ? 'light' : 'dark';
     setThemeOverride(next);
-    AsyncStorage.setItem('nf365_theme', next).catch(() => {});
+    AsyncStorage.setItem('nf365_theme', next).catch(() => { });
   };
 
   const saveBaseUrl = (url: string) => {
@@ -97,12 +93,21 @@ export default function App() {
   const switchTab = (next: TabKey) => {
     if (next === tab) return;
     fadeAnim.setValue(0.35);
+    slideAnim.setValue(10);
     setTab(next);
-    Animated.timing(fadeAnim, {
-      toValue: 1,
-      duration: 220,
-      useNativeDriver: true,
-    }).start();
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 240,
+        useNativeDriver: true,
+      }),
+      Animated.spring(slideAnim, {
+        toValue: 0,
+        tension: 70,
+        friction: 10,
+        useNativeDriver: true,
+      }),
+    ]).start();
   };
 
   return (
@@ -124,73 +129,119 @@ export default function App() {
             translucent
           />
 
-          <Animated.View style={[styles.content, { opacity: fadeAnim }]}>
+          <Animated.View
+            style={[
+              styles.content,
+              { opacity: fadeAnim, transform: [{ translateY: slideAnim }] },
+            ]}
+          >
             {tab === 'news' && (
               <NewsScreen
                 theme={theme}
                 baseUrl={baseUrl}
                 bookmarks={bookmarks}
+                selectedDesk={selectedDesk}
                 onToggleTheme={toggleTheme}
                 onToggleBookmark={toggleBookmark}
                 onOpenArticle={setActivePost}
                 onOpenMenu={() => setSidebarOpen(true)}
               />
             )}
-          {tab === 'sports' && (
-            <SportsScreen
-              theme={theme}
-              baseUrl={baseUrl}
-              bookmarks={bookmarks}
-              onToggleTheme={toggleTheme}
-              onToggleBookmark={toggleBookmark}
-              onOpenArticle={setActivePost}
-            />
-          )}
-          {tab === 'markets' && (
-            <MarketsScreen
-              theme={theme}
-              baseUrl={baseUrl}
-              bookmarks={bookmarks}
-              onToggleTheme={toggleTheme}
-              onToggleBookmark={toggleBookmark}
-              onOpenArticle={setActivePost}
-            />
-          )}
-          {tab === 'hub' && (
-            <HubScreen
-              theme={theme}
-              baseUrl={baseUrl}
-              bookmarkCount={bookmarks.length}
-              onToggleTheme={toggleTheme}
-              onSaveBaseUrl={saveBaseUrl}
-            />
-          )}
-        </Animated.View>
+            {tab === 'sports' && (
+              <SportsScreen
+                theme={theme}
+                baseUrl={baseUrl}
+                bookmarks={bookmarks}
+                onToggleTheme={toggleTheme}
+                onToggleBookmark={toggleBookmark}
+                onOpenArticle={setActivePost}
+              />
+            )}
+            {tab === 'markets' && (
+              <MarketsScreen
+                theme={theme}
+                baseUrl={baseUrl}
+                bookmarks={bookmarks}
+                onToggleTheme={toggleTheme}
+                onToggleBookmark={toggleBookmark}
+                onOpenArticle={setActivePost}
+              />
+            )}
+            {tab === 'hub' && (
+              <HubScreen
+                theme={theme}
+                baseUrl={baseUrl}
+                bookmarkCount={bookmarks.length}
+                onToggleTheme={toggleTheme}
+                onSaveBaseUrl={saveBaseUrl}
+                onOpenLegal={(page) => setLegalPage(page)}
+                onOpenCalendar={() => setCalendarOpen(true)}
+                onOpenTrendingSection={(section) =>
+                  setTrendingModal({ visible: true, tab: section })
+                }
+                onClearBookmarks={() => {
+                  setBookmarks([]);
+                }}
+              />
+            )}
+          </Animated.View>
 
-        <AnimatedTabBar
-          items={navItems}
-          activeKey={tab}
-          theme={theme}
-          onSelect={switchTab}
-        />
+          <AnimatedTabBar
+            items={navItems}
+            activeKey={tab}
+            theme={theme}
+            onSelect={switchTab}
+          />
 
-        <ArticleModal
-          post={activePost}
-          baseUrl={baseUrl}
-          theme={theme}
-          bookmarked={activePost ? bookmarks.includes(activePost.id) : false}
-          onToggleBookmark={toggleBookmark}
-          onClose={() => setActivePost(null)}
-        />
-        <SidebarDrawer
-          visible={sidebarOpen}
-          theme={theme}
-          activeTab={tab}
-          onClose={() => setSidebarOpen(false)}
-          onSelectTab={switchTab}
-          onToggleTheme={toggleTheme}
-        />
-      </SafeAreaView>
+          <ArticleModal
+            post={activePost}
+            baseUrl={baseUrl}
+            theme={theme}
+            bookmarked={activePost ? bookmarks.includes(activePost.id) : false}
+            onToggleBookmark={toggleBookmark}
+            onClose={() => setActivePost(null)}
+          />
+          <SidebarDrawer
+            visible={sidebarOpen}
+            theme={theme}
+            activeTab={tab}
+            onClose={() => setSidebarOpen(false)}
+            onSelectTab={switchTab}
+            onSelectDesk={(deskKey) => {
+              setSelectedDesk(deskKey);
+              switchTab('news');
+            }}
+            onOpenTrendingSection={(section) =>
+              setTrendingModal({ visible: true, tab: section })
+            }
+            onOpenCalendar={() => setCalendarOpen(true)}
+            onOpenLegal={(page) => setLegalPage(page)}
+            onToggleTheme={toggleTheme}
+          />
+          <TrendingIndiaModal
+            visible={trendingModal.visible}
+            initialTab={trendingModal.tab}
+            theme={theme}
+            baseUrl={baseUrl}
+            onClose={() => setTrendingModal((prev) => ({ ...prev, visible: false }))}
+            onOpenArticle={(post) => {
+              setTrendingModal((prev) => ({ ...prev, visible: false }));
+              setActivePost(post);
+            }}
+          />
+          <LegalModal
+            visible={legalPage !== null}
+            page={legalPage}
+            theme={theme}
+            onClose={() => setLegalPage(null)}
+          />
+          <CalendarModal
+            visible={calendarOpen}
+            theme={theme}
+            baseUrl={baseUrl}
+            onClose={() => setCalendarOpen(false)}
+          />
+        </SafeAreaView>
       </LinearGradient>
     </SafeAreaProvider>
   );

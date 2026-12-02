@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
   Image,
   Modal,
   SafeAreaView,
@@ -12,7 +11,8 @@ import {
 } from 'react-native';
 import { AppThemeColors } from '../theme/theme';
 import { PostItem } from '../types/models';
-import { fetchPostDetail, formatRelativeTime, resolveMediaUrl } from '../services/api';
+import { fetchPostDetail, formatRelativeTime, resolveMediaUrl, trackArticleEvent } from '../services/api';
+import { SkeletonLoader } from '../components/SkeletonLoader';
 
 interface ArticleModalProps {
   post: PostItem | null;
@@ -38,6 +38,7 @@ export function ArticleModal({
     setDetail(post);
     if (!post) return;
     setLoading(true);
+    trackArticleEvent(baseUrl, post.id, 'view').catch(() => {});
     fetchPostDetail(baseUrl, post.slug || post.id)
       .then((res) => {
         if (res) setDetail(res);
@@ -99,7 +100,7 @@ export function ArticleModal({
           )}
 
           {loading && !active.content ? (
-            <ActivityIndicator size="small" color={theme.primary} style={{ marginVertical: 20 }} />
+            <SkeletonLoader theme={theme} variant="article" />
           ) : (
             <Text style={[styles.body, { color: theme.textMuted }]}>{bodyText}</Text>
           )}

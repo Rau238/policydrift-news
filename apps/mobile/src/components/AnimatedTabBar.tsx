@@ -94,10 +94,11 @@ export function AnimatedTabBar<T extends string>({
             >
               <Animated.View
                 style={[
-                  styles.iconWrap,
+                  active ? styles.iconWrap : styles.iconWrapInactive,
                   {
                     transform: [{ translateY }, { scale: circleScale }],
-                    shadowOpacity: active ? 0.65 : 0,
+                    shadowOpacity: active ? 0.55 : 0,
+                    elevation: active ? 8 : 0,
                   },
                 ]}
               >
@@ -184,7 +185,14 @@ const styles = StyleSheet.create({
     height: '100%',
     alignItems: 'center',
     justifyContent: 'flex-end',
-    paddingBottom: 7,
+    paddingBottom: 9,
+  },
+  iconWrapInactive: {
+    width: 24,
+    height: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 2,
   },
   iconWrap: {
     width: 40,
@@ -192,11 +200,10 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 2,
+    marginBottom: 1,
     shadowColor: '#FF9100',
-    shadowRadius: 12,
+    shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
-    elevation: 8,
   },
   gradCircle: {
     width: 40,

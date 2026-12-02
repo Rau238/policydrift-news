@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Modal,
@@ -7,10 +7,15 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { AppThemeColors } from '../theme/theme';
+import { GLOBAL_COVERAGE_DESKS } from '../constants/desks';
+import { LegalPageKey } from '../screens/LegalModal';
+import { TrendingSectionTab } from '../screens/TrendingIndiaModal';
+import { BrandLogo } from './BrandLogo';
 
 interface SidebarDrawerProps {
   visible: boolean;
@@ -18,6 +23,10 @@ interface SidebarDrawerProps {
   activeTab: string;
   onClose: () => void;
   onSelectTab: (tab: 'news' | 'sports' | 'markets' | 'hub') => void;
+  onSelectDesk?: (deskKey: string) => void;
+  onOpenTrendingSection?: (section: TrendingSectionTab) => void;
+  onOpenCalendar?: () => void;
+  onOpenLegal?: (page: LegalPageKey) => void;
   onToggleTheme: () => void;
 }
 
@@ -34,8 +43,19 @@ export function SidebarDrawer({
   activeTab,
   onClose,
   onSelectTab,
+  onSelectDesk,
+  onOpenTrendingSection,
+  onOpenCalendar,
+  onOpenLegal,
   onToggleTheme,
 }: SidebarDrawerProps) {
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+  const drawerWidth = Math.min(285, Math.round(screenWidth * 0.74));
+  const topOffset = Math.max(40, Math.round(screenHeight * 0.05));
+  const bottomOffset = Math.max(92, Math.round(screenHeight * 0.115));
+  const drawerHeight = screenHeight - topOffset - bottomOffset;
+
+  const [desksExpanded, setDesksExpanded] = useState(false);
   const slideX = useRef(new Animated.Value(-310)).current;
   const borderAnim = useRef(new Animated.Value(0)).current;
 
@@ -70,11 +90,15 @@ export function SidebarDrawer({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
+      <View style={[styles.backdrop, { paddingTop: topOffset }]}>
         <Animated.View
           style={[
             styles.drawerOuter,
-            { transform: [{ translateX: slideX }] },
+            {
+              width: drawerWidth,
+              height: drawerHeight,
+              transform: [{ translateX: slideX }],
+            },
           ]}
         >
           <Animated.View
@@ -87,9 +111,7 @@ export function SidebarDrawer({
             ]}
           >
           <View style={styles.brandHeader}>
-            <View style={[styles.brandBadge, { backgroundColor: '#FF9100' }]}>
-              <Text style={styles.brandBadgeText}>365</Text>
-            </View>
+            <BrandLogo size={38} />
             <View style={{ flex: 1 }}>
               <Text style={[styles.brandTitle, { color: theme.text }]}>NewsFree365</Text>
               <Text style={[styles.brandSub, { color: theme.textMuted }]}>Global Edition</Text>
@@ -99,7 +121,13 @@ export function SidebarDrawer({
             </TouchableOpacity>
           </View>
 
-          <ScrollView style={styles.menuList}>
+          <ScrollView
+            style={styles.menuList}
+            contentContainerStyle={{ paddingBottom: 32 }}
+            showsVerticalScrollIndicator={false}
+            showsHorizontalScrollIndicator={false}
+            bounces
+          >
             <Text style={[styles.sectionLabel, { color: theme.textSubtle }]}>NAVIGATION</Text>
             {MENU_ITEMS.map((item) => {
               const active = item.key === activeTab;
@@ -131,21 +159,81 @@ export function SidebarDrawer({
                 </TouchableOpacity>
               );
             })}
-          </ScrollView>
 
-          <TouchableOpacity
-            onPress={onToggleTheme}
-            style={[styles.themeFooter, { borderTopColor: theme.border }]}
-          >
-            <Ionicons
-              name={theme.isDark ? 'sunny-outline' : 'moon-outline'}
-              size={20}
-              color="#FF9100"
-            />
-            <Text style={[styles.themeFooterText, { color: theme.text }]}>
-              {theme.isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            <Text style={[styles.sectionLabel, { color: theme.textSubtle, marginTop: 14 }]}>
+              TRENDING & DISCOVER
             </Text>
-          </TouchableOpacity>
+            {[
+              { key: 'trending-india' as TrendingSectionTab, label: 'Trending India', icon: 'flag-outline' },
+              { key: 'quiz' as TrendingSectionTab, label: 'Trending Quiz', icon: 'help-circle-outline' },
+              { key: 'top-trending' as TrendingSectionTab, label: 'Top Trending', icon: 'flame-outline' },
+              { key: 'most-popular' as TrendingSectionTab, label: 'Most Popular', icon: 'star-outline' },
+            ].map((item) => (
+              <TouchableOpacity
+                key={item.key}
+                onPress={() => {
+                  onOpenTrendingSection?.(item.key);
+                  onClose();
+                }}
+                style={styles.menuItem}
+              >
+                <Ionicons name={item.icon} size={18} color={theme.textMuted} />
+                <Text style={[styles.menuText, { color: theme.text }]}>{item.label}</Text>
+              </TouchableOpacity>
+            ))}
+
+            <TouchableOpacity
+              onPress={() => {
+                onSelectDesk?.('All');
+                onClose();
+              }}
+              style={styles.menuItem}
+            >
+              <Ionicons name="newspaper-outline" size={18} color={theme.textMuted} />
+              <Text style={[styles.menuText, { color: theme.text }]}>Latest across desks</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => {
+                onOpenCalendar?.();
+                onClose();
+              }}
+              style={styles.menuItem}
+            >
+              <Ionicons name="calendar-outline" size={18} color={theme.textMuted} />
+              <Text style={[styles.menuText, { color: theme.text }]}>Economic Calendar</Text>
+            </TouchableOpacity>
+
+            <Text style={[styles.sectionLabel, { color: theme.textSubtle, marginTop: 14 }]}>
+              STANDARDS & LEGAL
+            </Text>
+            {(
+              [
+                { key: 'editorial', label: 'Editorial Standards', icon: 'shield-checkmark-outline' },
+                { key: 'privacy', label: 'Privacy Standards', icon: 'lock-closed-outline' },
+                { key: 'terms', label: 'Terms of Use', icon: 'document-text-outline' },
+                { key: 'cookies', label: 'Cookie Settings', icon: 'options-outline' },
+              ] as { key: LegalPageKey; label: string; icon: string }[]
+            ).map((item) => (
+              <TouchableOpacity
+                key={item.key}
+                onPress={() => {
+                  onOpenLegal?.(item.key);
+                  onClose();
+                }}
+                style={[styles.menuItem, { paddingVertical: 8 }]}
+              >
+                <Ionicons name={item.icon} size={17} color={theme.textMuted} />
+                <Text style={[styles.menuText, { color: theme.text, fontSize: 13 }]}>
+                  {item.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+
+            <Text style={[styles.tagline, { color: theme.textSubtle }]}>
+              Clear, verified reporting. Every report links directly to primary sources.
+            </Text>
+          </ScrollView>
           </Animated.View>
         </Animated.View>
 
@@ -159,18 +247,18 @@ const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
     flexDirection: 'row',
+    alignItems: 'flex-start',
     backgroundColor: 'rgba(0,0,0,0.45)',
-    paddingVertical: 24,
     paddingLeft: 12,
   },
   drawerOuter: {
     width: 245,
-    height: '100%',
   },
   drawer: {
     flex: 1,
     borderWidth: 2,
     borderRadius: 24,
+    overflow: 'hidden',
     paddingTop: 22,
     paddingHorizontal: 14,
     paddingBottom: 18,
@@ -186,7 +274,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    marginBottom: 20,
+    marginBottom: 16,
+    paddingBottom: 14,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: 'rgba(148, 163, 184, 0.25)',
   },
   brandBadge: {
     width: 34,
@@ -244,5 +335,12 @@ const styles = StyleSheet.create({
   themeFooterText: {
     fontSize: 13,
     fontWeight: '700',
+  },
+  tagline: {
+    fontSize: 11,
+    lineHeight: 15,
+    marginTop: 12,
+    marginBottom: 16,
+    paddingHorizontal: 8,
   },
 });
