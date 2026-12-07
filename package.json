@@ -45,7 +45,7 @@
     "admin:dev": "dotenv -e .env.development -- npm run dev -w @newsfree365/admin"
   },
   "devDependencies": {
-    "concurrently": "^9.1.2",
+    "concurrently": "^9.2.5",
     "cross-env": "^7.0.3",
     "dotenv-cli": "^8.0.0"
   }

@@ -1,8 +1,12 @@
 import express from 'express';
+import relationshipRoutes from './modules/relationships/relationship.routes.js';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
-import { env } from './config/env.js';
+import { env, getExpectedAdminSecret } from './config/env.js';
+import { requireAdmin, signJwtHs256 } from './middleware/auth.middleware.js';
+import { errorHandler } from './middleware/errorHandler.js';
+import { requestIdMiddleware } from './middleware/requestId.js';
 import { resolveStorageDir } from './utils/paths.js';
 import postRoutes from './routes/post.routes.js';
 import metaRoutes from './routes/meta.routes.js';
@@ -17,6 +21,14 @@ import calendarRoutes from './routes/calendar.routes.js';
 import pollRoutes from './routes/poll.routes.js';
 import quizRoutes from './routes/quiz.routes.js';
 import docsRoutes from './routes/docs.routes.js';
+import countryRoutes from './modules/countries/country.routes.js';
+import completenessRoutes from './modules/completeness/completeness.routes.js';
+import securityRoutes from './routes/security.routes.js';
+import adminHealthRoutes from './routes/adminHealth.routes.js';
+import summitsRoutes from './modules/summits/summits.routes.js';
+import mapRoutes from './modules/map/map.routes.js';
+import { requestLogger } from './middleware/requestLogger.js';
+import { errorLogger } from './middleware/errorLogger.js';
 
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -25,6 +37,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+app.use(requestIdMiddleware);
+app.use(requestLogger);
 
 app.use(
   helmet({
@@ -58,8 +72,82 @@ app.get('/health', (_req, res) => {
   res.json({ ok: true, service: 'newsfree365-api' });
 });
 
-app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, service: 'newsfree365-api' });
+app.get('/api/health', async (_req, res) => {
+  let db = 'disconnected';
+  try {
+    const { pool } = await import('./db/pool.js');
+    await pool.query('SELECT 1');
+    db = 'connected';
+  } catch {
+    db = 'disconnected';
+  }
+  res.json({
+    status: 'ok',
+    db,
+    uptime: Math.floor(process.uptime()),
+  });
+});
+
+/**
+ * POST /api/auth/login
+ * Validates admin secret and issues an HS256 JWT (plus httpOnly pd_admin cookie).
+ * Response contract: { token, user: { id, username, role }, expiresIn }
+ */
+app.post('/api/auth/login', (req, res) => {
+  const secret = String(req.body?.secret || '').trim();
+  const expected = getExpectedAdminSecret();
+  if (!secret || secret !== expected) {
+    return res.status(401).json({ error: 'invalid_credentials', message: 'Invalid admin secret' });
+  }
+
+  const role = req.body?.role === 'editor' ? 'editor' : 'admin';
+  const username = String(req.body?.username || (role === 'editor' ? 'editor' : 'admin'));
+  const user = { id: username, username, role };
+  const expiresIn = 900; // 15 minutes
+  const token = signJwtHs256(user, expected, expiresIn);
+
+  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  res.cookie('pd_admin', token, {
+    httpOnly: true,
+    secure: Boolean(isHttps),
+    sameSite: 'lax',
+    path: '/',
+    maxAge: expiresIn * 1000,
+  });
+
+  return res.json({ token, user, expiresIn });
+});
+
+app.get('/api/auth/verify', requireAdmin, (req, res) => {
+  res.json({
+    valid: true,
+    user: {
+      id: req.user?.id || 'admin',
+      role: req.user?.role || 'admin',
+    },
+  });
+});
+
+app.get('/api/health/countries', async (_req, res, next) => {
+  try {
+    const { pool } = await import('./db/pool.js');
+    const [[counts]] = await pool.query(`
+      SELECT
+        (SELECT COUNT(*) FROM countries WHERE iso_alpha3 IS NOT NULL AND iso_alpha3 != '') AS total_countries,
+        (SELECT COUNT(*) FROM country_profiles) AS total_profiles,
+        (SELECT COUNT(*) FROM country_profiles WHERE economy_gdp IS NOT NULL) AS with_economy,
+        (SELECT COUNT(*) FROM country_profiles WHERE military_expenditure IS NOT NULL) AS with_military,
+        (SELECT COUNT(*) FROM country_profiles WHERE imports_exports IS NOT NULL) AS with_trade,
+        (SELECT COUNT(*) FROM country_profiles WHERE sanctions IS NOT NULL) AS with_sanctions,
+        (SELECT COUNT(*) FROM country_organizations) AS total_organizations,
+        (SELECT COUNT(*) FROM pending_updates WHERE status = 'pending') AS pending_updates,
+        (SELECT MAX(last_synced_at) FROM country_profiles) AS last_profile_sync,
+        (SELECT MAX(fetched_at) FROM country_sources) AS last_source_fetch
+    `);
+    res.json({ ok: true, ...counts });
+  } catch (err) {
+    next(err);
+  }
 });
 
 // Dynamic social card endpoint fallback
@@ -112,11 +200,17 @@ app.use('/api/polls', pollRoutes);
 app.use('/api/quiz', quizRoutes);
 // Interactive OpenAPI / Swagger Documentation
 app.use('/api/docs', docsRoutes);
+app.use('/api/countries', countryRoutes);
+app.use('/api/completeness', completenessRoutes);
+app.use('/api/security', securityRoutes);
+app.use('/api/admin', adminHealthRoutes);
+app.use('/api/relationships', relationshipRoutes);
+app.use('/api/summits', summitsRoutes);
+app.use('/api/map', mapRoutes);
+app.use('/api/security', securityRoutes);
 app.use('/docs', docsRoutes);
 
-app.use((err, _req, res, _next) => {
-  console.error(err);
-  res.status(500).json({ error: 'Internal server error' });
-});
+app.use(errorLogger);
+app.use(errorHandler);
 
 export default app;

@@ -130,7 +130,7 @@ export async function proxyPassthrough(
 ) {
   const url = `${getPrimaryBackendUrl()}${backendPathWithQuery}`;
   const headers: Record<string, string> = {};
-  req.headers.forEach((val, key) => {
+  req.headers.forEach((val: string, key: string) => {
     if (!['host', 'connection', 'content-length'].includes(key.toLowerCase())) {
       headers[key] = val;
     }

@@ -34,6 +34,7 @@ import {
 import { AdminSidebar } from '../_components/AdminSidebar';
 import { AdminConfirmModal, type ConfirmDialogState } from '@/components/AdminConfirmModal';
 import { CountryFlag } from '@newsfree365/ui/components/CountryFlag';
+import { apiFetch } from '@/lib/api';
 
 // ─── Interfaces ──────────────────────────────────────────────────────────────
 
@@ -183,7 +184,7 @@ export default function AdminCalendarPage() {
     setLoading(true);
     setFetchError(null);
     try {
-      const res = await fetch('/api/admin/calendar?status=all&limit=500');
+      const res = await apiFetch('/api/admin/calendar?status=all&limit=500');
       if (res.status === 401) {
         router.push('/');
         return;
@@ -283,7 +284,7 @@ export default function AdminCalendarPage() {
   const handleLiveSync = async (forceSeed = false) => {
     setSyncing(true);
     try {
-      const res = await fetch('/api/admin/calendar/sync', {
+      const res = await apiFetch('/api/admin/calendar/sync', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ forceSeed }),
@@ -303,7 +304,7 @@ export default function AdminCalendarPage() {
 
   const handleToggleActive = async (id: string, currentStatus?: boolean) => {
     try {
-      const res = await fetch(`/api/admin/calendar/${id}/toggle`, { method: 'POST' });
+      const res = await apiFetch(`/api/admin/calendar/${id}/toggle`, { method: 'POST' });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to toggle status');
 
@@ -328,7 +329,7 @@ export default function AdminCalendarPage() {
       intent: 'danger',
       onConfirm: async () => {
         try {
-          const res = await fetch(`/api/admin/calendar/${event.id}`, { method: 'DELETE' });
+          const res = await apiFetch(`/api/admin/calendar/${event.id}`, { method: 'DELETE' });
           if (!res.ok) throw new Error('Failed to delete event');
           setEvents((prev) => prev.filter((item) => item.id !== event.id));
           showToast('success', `Deleted "${event.title}"`);
@@ -431,7 +432,7 @@ export default function AdminCalendarPage() {
       const url = editingEvent ? `/api/admin/calendar/${editingEvent.id}` : '/api/admin/calendar';
       const method = editingEvent ? 'PUT' : 'POST';
 
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

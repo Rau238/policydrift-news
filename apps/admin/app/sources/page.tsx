@@ -34,6 +34,7 @@ import { AdminSidebar } from '../_components/AdminSidebar';
 import { CategoryGlyph, categoryLabel } from '@newsfree365/ui/lib/category-theme';
 import { getDarkCategoryBadge } from '../_components/DashboardCharts';
 import { AdminConfirmModal, type ConfirmDialogState } from '@/components/AdminConfirmModal';
+import { apiFetch } from '@/lib/api';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -195,7 +196,7 @@ function AdminSourcesContent() {
     setLoading(true);
     setFetchError(null);
     try {
-      const res = await fetch('/api/admin/sources?all=true');
+      const res = await apiFetch('/api/admin/sources?all=true');
       if (res.status === 401) {
         router.push('/');
         return;
@@ -244,7 +245,7 @@ function AdminSourcesContent() {
   async function handleSyncCuratedFeeds() {
     setSyncingCurated(true);
     try {
-      const res = await fetch('/api/admin/sources/sync-curated', { method: 'POST' });
+      const res = await apiFetch('/api/admin/sources/sync-curated', { method: 'POST' });
       const data = await res.json();
       if (res.ok && data.ok) {
         showToast('success', data.message || `Synced ${data.total} curated feeds into database!`);
@@ -268,7 +269,7 @@ function AdminSourcesContent() {
     setRowAction(key);
 
     try {
-      const res = await fetch(`/api/admin/sources/${source.id}`, {
+      const res = await apiFetch(`/api/admin/sources/${source.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ is_active: nextState ? 1 : 0, enabled: nextState }),
@@ -292,7 +293,7 @@ function AdminSourcesContent() {
   async function handleTestSource(source: Source) {
     setTestingId(source.id);
     try {
-      const res = await fetch(`/api/admin/sources/${source.id}/test`, { method: 'POST' });
+      const res = await apiFetch(`/api/admin/sources/${source.id}/test`, { method: 'POST' });
       const data = (await res.json()) as TestFeedResult;
       if (res.ok && data.ok) {
         setTestResult({ sourceName: source.name, data });
@@ -314,7 +315,7 @@ function AdminSourcesContent() {
     setUrlTestSuccess(null);
 
     try {
-      const res = await fetch('/api/admin/sources/test-url', {
+      const res = await apiFetch('/api/admin/sources/test-url', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: form.rss_url.trim(), category: form.category }),
@@ -347,7 +348,7 @@ function AdminSourcesContent() {
     setTesterResult(null);
 
     try {
-      const res = await fetch('/api/admin/sources/test-url', {
+      const res = await apiFetch('/api/admin/sources/test-url', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: testerUrl.trim(), category: testerCategory }),
@@ -370,7 +371,7 @@ function AdminSourcesContent() {
   async function handleFetchSource(source: Source) {
     setFetchingId(source.id);
     try {
-      const res = await fetch(`/api/admin/sources/${source.id}/fetch`, { method: 'POST' });
+      const res = await apiFetch(`/api/admin/sources/${source.id}/fetch`, { method: 'POST' });
       const data = await res.json();
       if (res.ok && data.ok !== false) {
         showToast('success', data.message || `Ingested feed for "${source.name}"`);
@@ -401,7 +402,7 @@ function AdminSourcesContent() {
         setRowAction(key);
 
         try {
-          const res = await fetch(`/api/admin/sources/${source.id}`, { method: 'DELETE' });
+          const res = await apiFetch(`/api/admin/sources/${source.id}`, { method: 'DELETE' });
           const data = await res.json();
           if (res.ok && data.ok !== false) {
             showToast('success', data.message || 'Source deleted');
@@ -432,7 +433,7 @@ function AdminSourcesContent() {
         : '/api/admin/sources';
       const method = editingSource ? 'PUT' : 'POST';
 
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),

@@ -45,6 +45,7 @@ import {
 import { PushBroadcastModal } from '@/components/PushBroadcastModal';
 import type { SocialArticleInput } from '@/lib/social-copy';
 import { categoryLabel } from '@newsfree365/ui/lib/category-theme';
+import { apiFetch } from '@/lib/api';
 
 interface ArticleItem {
   id: number | string;
@@ -141,7 +142,7 @@ export default function AdminSocialPage() {
     setLoading(true);
     try {
       // 1. Fetch published articles
-      const artRes = await fetch('/api/admin/articles?status=published&limit=30');
+      const artRes = await apiFetch('/api/admin/articles?status=published&limit=30');
       if (artRes.status === 401) {
         router.push('/');
         return;
@@ -152,7 +153,7 @@ export default function AdminSocialPage() {
       }
 
       // 2. Fetch social accounts telemetry
-      const socRes = await fetch('/api/admin/social/status');
+      const socRes = await apiFetch('/api/admin/social/status');
       if (socRes.ok) {
         const socData = await socRes.json();
         if (socData.channels) {
@@ -184,7 +185,7 @@ export default function AdminSocialPage() {
   const fetchLogs = useCallback(async () => {
     setLogsLoading(true);
     try {
-      const res = await fetch('/api/admin/social/logs?limit=50');
+      const res = await apiFetch('/api/admin/social/logs?limit=50');
       if (res.ok) {
         const data = await res.json();
         if (data.logs) setLogs(data.logs);
@@ -236,7 +237,7 @@ export default function AdminSocialPage() {
   const handleDeleteLog = async (id: number) => {
     if (!confirm('Are you sure you want to delete this dispatch log?')) return;
     try {
-      const res = await fetch(`/api/admin/social/logs/${id}`, { method: 'DELETE' });
+      const res = await apiFetch(`/api/admin/social/logs/${id}`, { method: 'DELETE' });
       if (res.ok) {
         setLogs((prev) => prev.filter((l) => l.id !== id));
         showToast('success', 'Log removed successfully.');
@@ -249,7 +250,7 @@ export default function AdminSocialPage() {
   const handleClearAllLogs = async () => {
     if (!confirm('Are you sure you want to clear all dispatch logs? This cannot be undone.')) return;
     try {
-      const res = await fetch('/api/admin/social/logs', { method: 'DELETE' });
+      const res = await apiFetch('/api/admin/social/logs', { method: 'DELETE' });
       if (res.ok) {
         setLogs([]);
         showToast('success', 'All social logs cleared.');
@@ -281,7 +282,7 @@ export default function AdminSocialPage() {
         }
       }
 
-      const res = await fetch('/api/admin/social/test-connection', {
+      const res = await apiFetch('/api/admin/social/test-connection', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ channel: channelName, credentials: creds }),
@@ -307,7 +308,7 @@ export default function AdminSocialPage() {
   const handleSaveCredentials = async () => {
     setSavingSettings(true);
     try {
-      const res = await fetch('/api/admin/social/credentials', {
+      const res = await apiFetch('/api/admin/social/credentials', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ credentials: configCredentials }),

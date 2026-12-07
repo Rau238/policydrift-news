@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { categoryLabel } from '@newsfree365/ui/lib/category-theme';
 import { decodeHtmlEntities } from '@newsfree365/ui/lib/format';
+import { apiFetch } from '@/lib/api';
 
 interface StoryOption {
   id: number;
@@ -65,7 +66,7 @@ export function NewsletterBroadcastModal({
   const [result, setResult] = useState<{ ok: boolean; message: string; sent?: number } | null>(null);
 
   useEffect(() => {
-    fetch('/api/admin/newsletter/stats')
+    apiFetch('/api/admin/newsletter/stats')
       .then((res) => res.json())
       .then((data) => {
         if (data.ok) {
@@ -89,7 +90,7 @@ export function NewsletterBroadcastModal({
         params.set('search', storySearch.trim());
       }
 
-      fetch(`/api/admin/newsletter/stories?${params.toString()}`)
+      apiFetch(`/api/admin/newsletter/stories?${params.toString()}`)
         .then((res) => res.json())
         .then((data) => {
           if (data.ok && Array.isArray(data.stories)) {
@@ -136,7 +137,7 @@ export function NewsletterBroadcastModal({
     setResult(null);
 
     try {
-      const res = await fetch('/api/admin/newsletter/broadcast', {
+      const res = await apiFetch('/api/admin/newsletter/broadcast', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

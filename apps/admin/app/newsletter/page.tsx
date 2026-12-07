@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { AdminSidebar } from '../_components/AdminSidebar';
 import { NewsletterBroadcastModal } from '@/components/NewsletterBroadcastModal';
+import { apiFetch } from '@/lib/api';
 
 interface Subscriber {
   id: number;
@@ -50,7 +51,7 @@ export default function AdminNewsletterPage() {
     setLoading(true);
     try {
       const q = new URLSearchParams({ page: String(page), limit: '25', search });
-      const res = await fetch(`/api/admin/newsletter/subscribers?${q}`);
+      const res = await apiFetch(`/api/admin/newsletter/subscribers?${q}`);
       const data = await res.json();
       if (data.ok) {
         setSubscribers(data.subscribers || []);
@@ -66,7 +67,7 @@ export default function AdminNewsletterPage() {
 
   const fetchStats = useCallback(async () => {
     try {
-      const res = await fetch('/api/admin/newsletter/stats');
+      const res = await apiFetch('/api/admin/newsletter/stats');
       const data = await res.json();
       if (data.ok) {
         setStats(data);

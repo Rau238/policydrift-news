@@ -53,6 +53,7 @@ import { SocialPublishModal } from '@/components/SocialPublishModal';
 import { PushBroadcastModal } from '@/components/PushBroadcastModal';
 import { NewsletterBroadcastModal } from '@/components/NewsletterBroadcastModal';
 import { publicSiteOrigin } from '@/lib/site';
+import { apiFetch } from '@/lib/api';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -385,7 +386,7 @@ function DashboardContent() {
 
   const fetchStats = useCallback(async () => {
     try {
-      const res = await fetch('/api/admin/stats');
+      const res = await apiFetch('/api/admin/stats');
       if (res.ok) {
         const data = await res.json();
         setStats(data);
@@ -422,7 +423,7 @@ function DashboardContent() {
           params.set('search', debouncedSearch);
         }
 
-        const res = await fetch(`/api/admin/articles?${params.toString()}`);
+        const res = await apiFetch(`/api/admin/articles?${params.toString()}`);
         if (res.status === 401) {
           router.push('/');
           return;
@@ -513,7 +514,7 @@ function DashboardContent() {
     );
 
     try {
-      const res = await fetch(`/api/admin/articles/${id}/${action}`, {
+      const res = await apiFetch(`/api/admin/articles/${id}/${action}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(params),
@@ -545,7 +546,7 @@ function DashboardContent() {
     );
 
     try {
-      const res = await fetch(`/api/admin/articles/${id}/priority`, {
+      const res = await apiFetch(`/api/admin/articles/${id}/priority`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ priority }),
@@ -587,7 +588,7 @@ function DashboardContent() {
           const url = isArchived
             ? `/api/admin/articles/${id}?permanent=true`
             : `/api/admin/articles/${id}`;
-          const res = await fetch(url, { method: 'DELETE' });
+          const res = await apiFetch(url, { method: 'DELETE' });
           const data = await res.json();
           if (res.ok && data.ok !== false) {
             showFeedback('success', data.message || (isArchived ? 'Article permanently deleted' : 'Article archived'));
@@ -618,7 +619,7 @@ function DashboardContent() {
     setBulkExecuting(true);
 
     try {
-      const res = await fetch('/api/admin/articles/bulk', {
+      const res = await apiFetch('/api/admin/articles/bulk', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -663,7 +664,7 @@ function DashboardContent() {
         setConfirmDialog((prev) => (prev ? { ...prev, isLoading: true } : null));
         setPublishingAllPending(true);
         try {
-          const res = await fetch('/api/admin/articles/publish-all-pending', {
+          const res = await apiFetch('/api/admin/articles/publish-all-pending', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
           });
@@ -693,7 +694,7 @@ function DashboardContent() {
   async function handleTriggerWorker(worker: 'ingest' | 'ranking' | 'metrics' | 'scheduler') {
     setWorkerRunning(worker);
     try {
-      const res = await fetch(`/api/admin/${worker}`, { method: 'POST' });
+      const res = await apiFetch(`/api/admin/${worker}`, { method: 'POST' });
       const data = await res.json();
       if (res.ok && data.ok !== false) {
         showFeedback('success', data.message || `Pipeline trigger "${worker}" executed`);

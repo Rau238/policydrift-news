@@ -30,6 +30,7 @@ import {
 } from '@/lib/social-copy';
 import { categoryLabel } from '@newsfree365/ui/lib/category-theme';
 import { extractArticleImages } from '@newsfree365/ui/lib/story-image';
+import { apiFetch } from '@/lib/api';
 
 // Official Social Platform Icons (Pixel-perfect SVGs)
 export function TelegramIcon({ className = 'w-4 h-4', fill = 'currentColor' }: { className?: string; fill?: string }) {
@@ -168,7 +169,7 @@ export function SocialPublishModal({
   // 1. Fetch real-time channel connection status & restore user preferences from localStorage
   useEffect(() => {
     if (isOpen) {
-      fetch('/api/admin/social/status')
+      apiFetch('/api/admin/social/status')
         .then((r) => r.json())
         .then((d) => {
           if (d.channels) setChannelStatus(d.channels);
@@ -399,7 +400,7 @@ export function SocialPublishModal({
         cardDataUrl: generatedDataUrl,
       };
 
-      const res = await fetch('/api/admin/social/publish', {
+      const res = await apiFetch('/api/admin/social/publish', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

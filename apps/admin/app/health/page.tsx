@@ -24,6 +24,7 @@ import {
   Menu,
 } from 'lucide-react';
 import { AdminSidebar } from '../_components/AdminSidebar';
+import { apiFetch } from '@/lib/api';
 
 interface HealthData {
   ok: boolean;
@@ -105,7 +106,7 @@ export default function AdminHealthPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/admin/health');
+      const res = await apiFetch('/api/admin/health');
       if (res.status === 401) {
         router.push('/');
         return;

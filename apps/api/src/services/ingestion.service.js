@@ -10,6 +10,8 @@ import { getFeedEntries, RSS_FEEDS_BY_CATEGORY } from '../config/rss-feeds.js';
 import { submitNewUrlsToIndexNow } from './indexnow.service.js';
 import { buildKeyTakeawaysForCategory } from '../utils/key-takeaways.js';
 import { eventBus } from './events.service.js';
+import { tagCountries, tagRelationships } from '../lib/countryTagger.js';
+import { pool } from '../db/pool.js';
 
 const slugCache = new Set();
 
@@ -226,6 +228,52 @@ export async function ingestFromRss({ sourceId = null, category = null } = {}) {
 
         created++;
         sourceCreated++;
+
+        // Phase 4: Tag countries and emit country:news
+        const countryTags = tagCountries(title, excerpt);
+        if (countryTags) {
+          await pool.query(`UPDATE posts SET country_tags = ? WHERE id = ?`, [countryTags, newPostId]);
+          const codes = countryTags.split(',').filter(Boolean);
+          const articlePayload = {
+            id: newPostId,
+            title,
+            summary: excerpt,
+            published_at: publishedAt,
+            url: link,
+            slug,
+          };
+          for (const code of codes) {
+            eventBus.emit('country:news', { code, article: articlePayload });
+            if (globalThis.__newsfreeIo) {
+              globalThis.__newsfreeIo.to(`country:${code}`).emit('country:news', {
+                code,
+                article: articlePayload,
+              });
+            }
+          }
+        }
+
+        // Phase 6.5: Tag relationships and emit relationship:news
+        const relTags = tagRelationships(title, excerpt);
+        if (relTags) {
+          await pool.query(`UPDATE posts SET relationship_tags = ? WHERE id = ?`, [relTags, newPostId]).catch(() => {});
+          const articlePayload = {
+            id: newPostId,
+            title,
+            summary: excerpt,
+            published_at: publishedAt,
+            url: link,
+          };
+          for (const pair of relTags.split(',').filter(Boolean)) {
+            eventBus.emit('relationship:news', { pair, article: articlePayload });
+            if (globalThis.__newsfreeIo) {
+              globalThis.__newsfreeIo.to(`rel:${pair}`).emit('relationship:news', {
+                pair,
+                article: articlePayload,
+              });
+            }
+          }
+        }
 
         eventBus.emitNewArticle({
           articleId: newPostId,

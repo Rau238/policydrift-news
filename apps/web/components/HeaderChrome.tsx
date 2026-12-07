@@ -69,6 +69,14 @@ export function HeaderChrome() {
                   <span className="whitespace-nowrap">Trending</span>
                 </Link>
 
+                <Link
+                  href="/intelligence"
+                  className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 text-xs font-bold text-indigo-300 transition hover:border-indigo-400/60 hover:bg-indigo-500/20 hover:text-indigo-200 shadow-xs active:scale-95 shrink-0"
+                  title="Global Geopolitical Intelligence Hub"
+                >
+                  <span className="whitespace-nowrap">Intelligence</span>
+                </Link>
+
                 <a
                   href={process.env.NEXT_PUBLIC_APP_URL || 'https://app.newsfree365.live'}
                   target="_blank"

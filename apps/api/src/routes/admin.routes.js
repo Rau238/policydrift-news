@@ -1,26 +1,20 @@
 import { Router } from 'express';
-import { requireAdmin } from '../middleware/auth.middleware.js';
+import { extractAdminToken, requireAdmin, verifyAdminToken } from '../middleware/auth.middleware.js';
 import * as adminController from '../controllers/admin.controller.js';
 import * as socialController from '../controllers/social.controller.js';
 import * as pushController from '../controllers/push.controller.js';
 import * as newsletterController from '../controllers/newsletter.controller.js';
 import * as quizController from '../controllers/quiz.controller.js';
+import * as errorLogsController from '../controllers/error-logs.controller.js';
 import { env, getExpectedAdminSecret } from '../config/env.js';
 
 const router = Router();
 
 // ── Authentication Endpoints ──────────────────────────────────────────────────
 router.get('/auth', (req, res) => {
-  const secret = getExpectedAdminSecret();
-  const header = req.headers['x-admin-secret'];
-  const bearer = (req.headers['authorization'] || '').replace(/^Bearer\s+/i, '').trim();
-  const cookieHeader = req.headers.cookie || '';
-  const cookieMatch = cookieHeader.match(/(?:^|;\s*)pd_admin=([^;]+)/);
-  const cookieVal = cookieMatch ? decodeURIComponent(cookieMatch[1]).trim() : '';
+  const token = extractAdminToken(req);
 
-  const token = header || bearer || cookieVal;
-
-  if (token && token === secret) {
+  if (verifyAdminToken(token)) {
     return res.json({ authenticated: true });
   }
   return res.status(401).json({ authenticated: false });
@@ -59,6 +53,9 @@ router.get('/health',                      adminController.getSystemHealth);
 router.get('/health-check',                adminController.getSystemHealth);
 router.get('/stats',                       adminController.getStats);
 router.get('/activity',                    adminController.getActivity);
+router.get('/error-logs/stats',            errorLogsController.getErrorLogStats);
+router.get('/error-logs',                  errorLogsController.listErrorLogs);
+router.get('/error-logs/:id',              errorLogsController.getErrorLogById);
 
 // ── Articles ──────────────────────────────────────────────────────────────────
 router.get('/articles',                    adminController.listArticles);

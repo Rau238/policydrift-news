@@ -78,6 +78,7 @@ import { StoryTimeline, type TimelineItem, extractTimelineFromContent } from '@n
 import { ParticleStoryImageStack } from '@newsfree365/ui/components/ParticleStoryImageStack';
 import { RichStoryBody } from '@newsfree365/ui/components/RichStoryBody';
 import { productionShareUrl } from '@/lib/site';
+import { apiFetch } from '@/lib/api';
 
 // ── Curated High-Quality Local Category Curated Editorial Presets ─────────────
 const IMAGE_PRESETS = [
@@ -236,7 +237,7 @@ function AdminCreateArticleContent() {
   const fetchAiConfig = async () => {
     setAiConfigLoading(true);
     try {
-      const res = await fetch('/api/admin/ai/config');
+      const res = await apiFetch('/api/admin/ai/config');
       const json = await res.json();
       if (json.ok && json.data) {
         setAiConfigData(json.data);
@@ -269,7 +270,7 @@ function AdminCreateArticleContent() {
   const handleTestProvider = async (provider: string, apiKey?: string, model?: string) => {
     setTestResults((prev) => ({ ...prev, [provider]: { loading: true } }));
     try {
-      const res = await fetch('/api/admin/ai/test', {
+      const res = await apiFetch('/api/admin/ai/test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -325,7 +326,7 @@ function AdminCreateArticleContent() {
       if (geminiKeyInput && !geminiKeyInput.includes('••••')) payload.gemini_api_key = geminiKeyInput;
       if (openaiKeyInput && !openaiKeyInput.includes('••••')) payload.openai_api_key = openaiKeyInput;
 
-      const res = await fetch('/api/admin/ai/config', {
+      const res = await apiFetch('/api/admin/ai/config', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -361,7 +362,7 @@ function AdminCreateArticleContent() {
     setAiError(null);
 
     try {
-      const res = await fetch('/api/admin/ai/generate-article', {
+      const res = await apiFetch('/api/admin/ai/generate-article', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -407,7 +408,7 @@ function AdminCreateArticleContent() {
 
     setAiPolishing(true);
     try {
-      const res = await fetch('/api/admin/ai/improve-content', {
+      const res = await apiFetch('/api/admin/ai/improve-content', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -440,7 +441,7 @@ function AdminCreateArticleContent() {
     async function loadArticle() {
       setLoadingEdit(true);
       try {
-        const res = await fetch(`/api/admin/articles/${editId}`);
+        const res = await apiFetch(`/api/admin/articles/${editId}`);
         if (!res.ok) throw new Error('Article not found');
         const post = await res.json();
         if (!isMounted) return;
@@ -538,7 +539,7 @@ function AdminCreateArticleContent() {
         formData.append('files', files[i]);
       }
 
-      const res = await fetch('/api/admin/upload', {
+      const res = await apiFetch('/api/admin/upload', {
         method: 'POST',
         body: formData,
       });
@@ -849,7 +850,7 @@ function AdminCreateArticleContent() {
       const endpoint = editId ? `/api/admin/articles/${editId}` : '/api/admin/articles';
       const method = editId ? 'PUT' : 'POST';
 
-      const res = await fetch(endpoint, {
+      const res = await apiFetch(endpoint, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

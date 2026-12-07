@@ -100,6 +100,14 @@ export const env = {
   VIEW_DEDUP_WINDOW_MINUTES: parseInt(process.env.VIEW_DEDUP_WINDOW_MINUTES || '30', 10) || 30,
   RANKING_TRENDING_DAYS: parseInt(process.env.RANKING_TRENDING_DAYS || '2', 10) || 2,
   RANKING_TOP_DAYS: parseInt(process.env.RANKING_TOP_DAYS || '7', 10) || 7,
+
+  // ── Country Data Sync APIs ──────────────────────────────────────────────
+  RESTCOUNTRIES_BASE: (process.env.RESTCOUNTRIES_BASE || 'https://restcountries.com/v3.1').trim().replace(/\/+$/, ''),
+  WORLDBANK_BASE: (process.env.WORLDBANK_BASE || 'https://api.worldbank.org/v2').trim().replace(/\/+$/, ''),
+  SIPRI_BASE: (process.env.SIPRI_BASE || 'https://cdn.jsdelivr.net/gh/owid/owid-datasets@master/datasets/Military%20expenditure%20(SIPRI%2C%202019)/Military%20expenditure%20(SIPRI%2C%202019).csv').trim(),
+  COMTRADE_BASE: (process.env.COMTRADE_BASE || 'https://comtradeapi.un.org/public/v1/preview/C/A/HS').trim().replace(/\/+$/, ''),
+  OPENSANCTIONS_BASE: (process.env.OPENSANCTIONS_BASE || 'https://api.opensanctions.org').trim().replace(/\/+$/, ''),
+  OPENSANCTIONS_API_KEY: (process.env.OPENSANCTIONS_API_KEY || '').trim(),
 };
 
 /** Single canonical helper for admin secret verification across routes & middleware. */

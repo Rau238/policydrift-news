@@ -626,7 +626,7 @@ export function DashboardCharts({
                 const barWidth = Math.round((source.count / maxSource) * 100);
 
                 return (
-                  <div key={source.name} className="rounded-lg border border-slate-800/60 bg-slate-900/40 p-2.5 transition hover:border-slate-700">
+                  <div key={`${source.name}-${idx}`} className="rounded-lg border border-slate-800/60 bg-slate-900/40 p-2.5 transition hover:border-slate-700">
                     <div className="flex items-center justify-between text-xs">
                       <div className="flex items-center gap-2 min-w-0">
                         <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-slate-800 text-[10px] font-bold text-slate-300">

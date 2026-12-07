@@ -65,10 +65,13 @@ export async function POST(req: NextRequest) {
     // Generate secure HMAC-signed session token
     const sessionToken = generateAdminSessionToken();
 
+    const isHttps =
+      req.headers.get('x-forwarded-proto') === 'https' || req.nextUrl.protocol === 'https:';
+
     const cookieStore = cookies();
     cookieStore.set('pd_admin', sessionToken, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: isHttps,
       sameSite: 'lax',
       path: '/',
       maxAge: 60 * 60 * 24, // 24 hours

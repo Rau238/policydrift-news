@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { BrandMark } from '@newsfree365/ui/components/BrandMark';
 import { apiSiteOrigin } from '@/lib/site';
+import { apiFetch } from '@/lib/api';
 
 interface ApiEndpointDef {
   id: string;
@@ -295,7 +296,7 @@ export default function AdminApiDocsPage() {
         options.body = testBodies[endpointId];
       }
 
-      const res = await fetch(fullUrl, options);
+      const res = await apiFetch(fullUrl, options);
       const endTime = performance.now();
       const timeMs = Math.round(endTime - startTime);
 

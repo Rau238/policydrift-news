@@ -7,6 +7,7 @@ import { Loader2, ShieldCheck, AlertCircle, Eye, EyeOff, KeyRound, ArrowLeft } f
 import { BrandMark } from '@newsfree365/ui/components/BrandMark';
 import { AnimatedBackButton } from '@newsfree365/ui/components/AnimatedBackButton';
 import { publicSiteOrigin } from '@/lib/site';
+import { apiFetch } from '@/lib/api';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -20,7 +21,7 @@ export default function AdminLoginPage() {
   useEffect(() => {
     async function checkAuth() {
       try {
-        const res = await fetch('/api/admin/auth', { credentials: 'include' });
+        const res = await apiFetch('/api/admin/auth', { credentials: 'include' });
         if (res.ok) {
           const data = (await res.json()) as { authenticated?: boolean };
           if (data.authenticated) {
@@ -45,7 +46,7 @@ export default function AdminLoginPage() {
     setError(null);
 
     try {
-      const res = await fetch('/api/admin/auth', {
+      const res = await apiFetch('/api/admin/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',

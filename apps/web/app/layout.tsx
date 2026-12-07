@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
-import { Sora, JetBrains_Mono } from 'next/font/google';
+import { Inter, Outfit, Newsreader, JetBrains_Mono } from 'next/font/google';
 
 const NextScript = Script as React.ComponentType<any>;
 import './globals.css';
@@ -14,11 +14,25 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { storyFallbackImageUrl } from '@newsfree365/ui/lib/story-image';
 import { absoluteUrl, publicSiteOrigin, siteDescription, siteName } from '@/lib/site';
 
-const sora = Sora({
+const inter = Inter({
   subsets: ['latin'],
   variable: '--font-geist-sans',
   display: 'swap',
   weight: ['400', '500', '600', '700', '800'],
+});
+
+const outfit = Outfit({
+  subsets: ['latin'],
+  variable: '--font-display',
+  display: 'swap',
+  weight: ['500', '600', '700'],
+});
+
+const newsreader = Newsreader({
+  subsets: ['latin'],
+  variable: '--font-serif',
+  display: 'swap',
+  weight: ['400', '500', '600', '700'],
 });
 
 const jetbrainsMarketsMono = JetBrains_Mono({
@@ -141,7 +155,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${sora.variable} ${jetbrainsMarketsMono.variable}`}
+      className={`${inter.variable} ${outfit.variable} ${newsreader.variable} ${jetbrainsMarketsMono.variable}`}
       suppressHydrationWarning
     >
       <head>

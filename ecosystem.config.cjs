@@ -49,7 +49,184 @@ module.exports = {
       env_production: {
         NODE_ENV: 'production',
         API_PORT: apiPort,
+        PORT: apiPort,
         WORKER_ENABLED: 'true',
+        ...fileEnv,
+      },
+    },
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // COUNTRY DATA SYNC — Weekly Phase 2 worker (runs once and exits)
+    // ─────────────────────────────────────────────────────────────────────────
+    {
+      name: 'country-data-sync',
+      cwd: path.join(root, 'apps/api'),
+      script: 'src/workers/countryDataSync.worker.js',
+      interpreter: 'node',
+      cron_restart: '0 3 * * 1',   // every Monday 03:00
+      autorestart: false,
+      instances: 1,
+      exec_mode: 'fork',
+      env_production: {
+        NODE_ENV: 'production',
+        ...fileEnv,
+      },
+    },
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // COMPLETENESS RECOMPUTE — Nightly safety net (02:00)
+    // ─────────────────────────────────────────────────────────────────────────
+    {
+      name: 'recompute-completeness',
+      cwd: root,
+      script: 'scripts/recompute-all-completeness.js',
+      interpreter: 'node',
+      cron_restart: '0 2 * * *',   // daily at 02:00
+      autorestart: false,
+      instances: 1,
+      exec_mode: 'fork',
+      env_production: {
+        NODE_ENV: 'production',
+        ...fileEnv,
+      },
+    },
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // RELATIONSHIP SYNC — Weekly Phase 6.5 worker (Tuesday 05:00)
+    // ─────────────────────────────────────────────────────────────────────────
+    {
+      name: 'relationship-sync',
+      cwd: path.join(root, 'apps/api'),
+      script: 'src/workers/relationshipSync.worker.js',
+      interpreter: 'node',
+      cron_restart: '0 5 * * 2',   // every Tuesday 05:00
+      autorestart: false,
+      instances: 1,
+      exec_mode: 'fork',
+      env_production: {
+        NODE_ENV: 'production',
+        ...fileEnv,
+      },
+    },
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // COMPLETENESS RECOMPUTE — Nightly safety net (02:00)
+    // ─────────────────────────────────────────────────────────────────────────
+    {
+      name: 'recompute-completeness',
+      cwd: root,
+      script: 'scripts/recompute-all-completeness.js',
+      interpreter: 'node',
+      cron_restart: '0 2 * * *',   // daily at 02:00
+      autorestart: false,
+      instances: 1,
+      exec_mode: 'fork',
+      env_production: {
+        NODE_ENV: 'production',
+        ...fileEnv,
+      },
+    },
+    {
+      name: 'security-sync',
+      cwd: path.join(root, 'apps/api'),
+      script: 'src/workers/securitySync.worker.js',
+      interpreter: 'node',
+      cron_restart: '0 6 * * *',   // daily at 06:00
+      autorestart: false,
+      instances: 1,
+      exec_mode: 'fork',
+      env_production: {
+        NODE_ENV: 'production',
+        ...fileEnv,
+      },
+    },
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // COMPLETENESS RECOMPUTE — Nightly safety net (02:00)
+    // ─────────────────────────────────────────────────────────────────────────
+    {
+      name: 'recompute-completeness',
+      cwd: root,
+      script: 'scripts/recompute-all-completeness.js',
+      interpreter: 'node',
+      cron_restart: '0 2 * * *',   // daily at 02:00
+      autorestart: false,
+      instances: 1,
+      exec_mode: 'fork',
+      env_production: {
+        NODE_ENV: 'production',
+        ...fileEnv,
+      },
+    },
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // SECURITY SYNC — Daily ACLED security events worker (06:00)
+    // ─────────────────────────────────────────────────────────────────────────
+    {
+      name: 'security-sync',
+      cwd: path.join(root, 'apps/api'),
+      script: 'src/workers/securitySync.worker.js',
+      interpreter: 'node',
+      cron_restart: '0 6 * * *',   // daily at 06:00
+      autorestart: false,
+      instances: 1,
+      exec_mode: 'fork',
+      env_production: {
+        NODE_ENV: 'production',
+        ...fileEnv,
+      },
+    },
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // COMPLETENESS RECOMPUTE — Nightly safety net (02:00)
+    // ─────────────────────────────────────────────────────────────────────────
+    {
+      name: 'recompute-completeness',
+      cwd: root,
+      script: 'scripts/recompute-all-completeness.js',
+      interpreter: 'node',
+      cron_restart: '0 2 * * *',   // daily at 02:00
+      autorestart: false,
+      instances: 1,
+      exec_mode: 'fork',
+      env_production: {
+        NODE_ENV: 'production',
+        ...fileEnv,
+      },
+    },
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // LEADER SCRAPER — Weekly Head-of-State review queue worker
+    // ─────────────────────────────────────────────────────────────────────────
+    {
+      name: 'leader-scraper',
+      cwd: path.join(root, 'apps/api'),
+      script: 'src/workers/leaderScraper.worker.js',
+      interpreter: 'node',
+      cron_restart: '0 4 * * 1',   // every Monday 04:00
+      autorestart: false,
+      instances: 1,
+      exec_mode: 'fork',
+      env_production: {
+        NODE_ENV: 'production',
+        ...fileEnv,
+      },
+    },
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // COMPLETENESS RECOMPUTE — Nightly safety net (02:00)
+    // ─────────────────────────────────────────────────────────────────────────
+    {
+      name: 'recompute-completeness',
+      cwd: root,
+      script: 'scripts/recompute-all-completeness.js',
+      interpreter: 'node',
+      cron_restart: '0 2 * * *',   // daily at 02:00
+      autorestart: false,
+      instances: 1,
+      exec_mode: 'fork',
+      env_production: {
+        NODE_ENV: 'production',
         ...fileEnv,
       },
     },
@@ -70,7 +247,184 @@ module.exports = {
       env_production: {
         NODE_ENV: 'production',
         API_PORT: apiPort,
+        PORT: apiPort,
         WORKER_ENABLED: 'true',
+        ...fileEnv,
+      },
+    },
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // COUNTRY DATA SYNC — Weekly Phase 2 worker (runs once and exits)
+    // ─────────────────────────────────────────────────────────────────────────
+    {
+      name: 'country-data-sync',
+      cwd: path.join(root, 'apps/api'),
+      script: 'src/workers/countryDataSync.worker.js',
+      interpreter: 'node',
+      cron_restart: '0 3 * * 1',   // every Monday 03:00
+      autorestart: false,
+      instances: 1,
+      exec_mode: 'fork',
+      env_production: {
+        NODE_ENV: 'production',
+        ...fileEnv,
+      },
+    },
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // COMPLETENESS RECOMPUTE — Nightly safety net (02:00)
+    // ─────────────────────────────────────────────────────────────────────────
+    {
+      name: 'recompute-completeness',
+      cwd: root,
+      script: 'scripts/recompute-all-completeness.js',
+      interpreter: 'node',
+      cron_restart: '0 2 * * *',   // daily at 02:00
+      autorestart: false,
+      instances: 1,
+      exec_mode: 'fork',
+      env_production: {
+        NODE_ENV: 'production',
+        ...fileEnv,
+      },
+    },
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // RELATIONSHIP SYNC — Weekly Phase 6.5 worker (Tuesday 05:00)
+    // ─────────────────────────────────────────────────────────────────────────
+    {
+      name: 'relationship-sync',
+      cwd: path.join(root, 'apps/api'),
+      script: 'src/workers/relationshipSync.worker.js',
+      interpreter: 'node',
+      cron_restart: '0 5 * * 2',   // every Tuesday 05:00
+      autorestart: false,
+      instances: 1,
+      exec_mode: 'fork',
+      env_production: {
+        NODE_ENV: 'production',
+        ...fileEnv,
+      },
+    },
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // COMPLETENESS RECOMPUTE — Nightly safety net (02:00)
+    // ─────────────────────────────────────────────────────────────────────────
+    {
+      name: 'recompute-completeness',
+      cwd: root,
+      script: 'scripts/recompute-all-completeness.js',
+      interpreter: 'node',
+      cron_restart: '0 2 * * *',   // daily at 02:00
+      autorestart: false,
+      instances: 1,
+      exec_mode: 'fork',
+      env_production: {
+        NODE_ENV: 'production',
+        ...fileEnv,
+      },
+    },
+    {
+      name: 'security-sync',
+      cwd: path.join(root, 'apps/api'),
+      script: 'src/workers/securitySync.worker.js',
+      interpreter: 'node',
+      cron_restart: '0 6 * * *',   // daily at 06:00
+      autorestart: false,
+      instances: 1,
+      exec_mode: 'fork',
+      env_production: {
+        NODE_ENV: 'production',
+        ...fileEnv,
+      },
+    },
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // COMPLETENESS RECOMPUTE — Nightly safety net (02:00)
+    // ─────────────────────────────────────────────────────────────────────────
+    {
+      name: 'recompute-completeness',
+      cwd: root,
+      script: 'scripts/recompute-all-completeness.js',
+      interpreter: 'node',
+      cron_restart: '0 2 * * *',   // daily at 02:00
+      autorestart: false,
+      instances: 1,
+      exec_mode: 'fork',
+      env_production: {
+        NODE_ENV: 'production',
+        ...fileEnv,
+      },
+    },
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // SECURITY SYNC — Daily ACLED security events worker (06:00)
+    // ─────────────────────────────────────────────────────────────────────────
+    {
+      name: 'security-sync',
+      cwd: path.join(root, 'apps/api'),
+      script: 'src/workers/securitySync.worker.js',
+      interpreter: 'node',
+      cron_restart: '0 6 * * *',   // daily at 06:00
+      autorestart: false,
+      instances: 1,
+      exec_mode: 'fork',
+      env_production: {
+        NODE_ENV: 'production',
+        ...fileEnv,
+      },
+    },
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // COMPLETENESS RECOMPUTE — Nightly safety net (02:00)
+    // ─────────────────────────────────────────────────────────────────────────
+    {
+      name: 'recompute-completeness',
+      cwd: root,
+      script: 'scripts/recompute-all-completeness.js',
+      interpreter: 'node',
+      cron_restart: '0 2 * * *',   // daily at 02:00
+      autorestart: false,
+      instances: 1,
+      exec_mode: 'fork',
+      env_production: {
+        NODE_ENV: 'production',
+        ...fileEnv,
+      },
+    },
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // LEADER SCRAPER — Weekly Head-of-State review queue worker
+    // ─────────────────────────────────────────────────────────────────────────
+    {
+      name: 'leader-scraper',
+      cwd: path.join(root, 'apps/api'),
+      script: 'src/workers/leaderScraper.worker.js',
+      interpreter: 'node',
+      cron_restart: '0 4 * * 1',   // every Monday 04:00
+      autorestart: false,
+      instances: 1,
+      exec_mode: 'fork',
+      env_production: {
+        NODE_ENV: 'production',
+        ...fileEnv,
+      },
+    },
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // COMPLETENESS RECOMPUTE — Nightly safety net (02:00)
+    // ─────────────────────────────────────────────────────────────────────────
+    {
+      name: 'recompute-completeness',
+      cwd: root,
+      script: 'scripts/recompute-all-completeness.js',
+      interpreter: 'node',
+      cron_restart: '0 2 * * *',   // daily at 02:00
+      autorestart: false,
+      instances: 1,
+      exec_mode: 'fork',
+      env_production: {
+        NODE_ENV: 'production',
         ...fileEnv,
       },
     },

@@ -20,6 +20,7 @@ import {
   Menu,
 } from 'lucide-react';
 import { AdminSidebar } from '../_components/AdminSidebar';
+import { apiFetch } from '@/lib/api';
 
 interface ActivityData {
   recentArticles: {
@@ -84,7 +85,7 @@ export default function AdminActivityPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/admin/activity');
+      const res = await apiFetch('/api/admin/activity');
       if (res.status === 401) {
         router.push('/');
         return;
@@ -107,7 +108,7 @@ export default function AdminActivityPage() {
     setRunningWorker(name);
     try {
       const start = Date.now();
-      const res = await fetch(`/api/admin/${endpoint}`, { method: 'POST' });
+      const res = await apiFetch(`/api/admin/${endpoint}`, { method: 'POST' });
       const result = await res.json();
       const duration = Date.now() - start;
 

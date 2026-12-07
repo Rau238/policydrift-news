@@ -1984,15 +1984,15 @@ router.get('/', (req, res) => {
       <div class="sidebar-section-title">API Modules</div>
       <div id="sidebarCategories">
         ${serverTags.map(tag => {
-          const count = serverEndpoints.filter(e => e.tag === tag).length;
-          const tagSlug = tag.replace(/[^a-zA-Z0-9]/g, '-');
-          return `
+    const count = serverEndpoints.filter(e => e.tag === tag).length;
+    const tagSlug = tag.replace(/[^a-zA-Z0-9]/g, '-');
+    return `
             <a href="#cat-${tagSlug}" class="sidebar-item" onclick="selectSidebarItem(this)">
               <span>${tag}</span>
               <span class="sidebar-count">${count}</span>
             </a>
           `;
-        }).join('')}
+  }).join('')}
       </div>
     </aside>
 
@@ -2009,10 +2009,10 @@ router.get('/', (req, res) => {
       <!-- Endpoints List -->
       <div id="endpointsContainer">
         ${serverTags.map(tag => {
-          const tagSlug = tag.replace(/[^a-zA-Z0-9]/g, '-');
-          const tagEndpoints = serverEndpoints.filter(ep => ep.tag === tag);
-          if (tagEndpoints.length === 0) return '';
-          return `
+    const tagSlug = tag.replace(/[^a-zA-Z0-9]/g, '-');
+    const tagEndpoints = serverEndpoints.filter(ep => ep.tag === tag);
+    if (tagEndpoints.length === 0) return '';
+    return `
             <section id="cat-${tagSlug}" class="category-group">
               <div class="category-header">
                 <div>
@@ -2021,9 +2021,9 @@ router.get('/', (req, res) => {
                 </div>
               </div>
               ${tagEndpoints.map(ep => {
-                const methodClass = 'method-' + ep.method.toLowerCase();
-                const hasAuth = ep.security && ep.security.length > 0;
-                return `
+      const methodClass = 'method-' + ep.method.toLowerCase();
+      const hasAuth = ep.security && ep.security.length > 0;
+      return `
                   <div class="endpoint-card" id="${ep.id}">
                     <div class="endpoint-header" onclick="toggleCard('${ep.id}')">
                       <div class="endpoint-summary-left">
@@ -2128,10 +2128,10 @@ router.get('/', (req, res) => {
                     </div>
                   </div>
                 `;
-              }).join('')}
+    }).join('')}
             </section>
           `;
-        }).join('')}
+  }).join('')}
       </div>
     </main>
   </div>

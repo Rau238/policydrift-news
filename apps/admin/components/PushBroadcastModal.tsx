@@ -15,6 +15,7 @@ import {
   Image as ImageIcon,
 } from 'lucide-react';
 import { siteName } from '@/lib/site';
+import { apiFetch } from '@/lib/api';
 
 export interface PushArticleInput {
   id?: number | string;
@@ -57,7 +58,7 @@ export function PushBroadcastModal({
 
   // Fetch current subscriber count from backend MySQL
   useState(() => {
-    fetch('/api/admin/push/status')
+    apiFetch('/api/admin/push/status')
       .then((res) => res.json())
       .then((data) => {
         if (data.ok && typeof data.subscribersCount === 'number') {
@@ -75,7 +76,7 @@ export function PushBroadcastModal({
     setResult(null);
 
     try {
-      const res = await fetch('/api/admin/push/broadcast', {
+      const res = await apiFetch('/api/admin/push/broadcast', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

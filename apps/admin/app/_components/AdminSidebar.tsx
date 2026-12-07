@@ -28,10 +28,13 @@ import {
   Trophy,
   ShieldCheck,
   FileCode2,
+  Globe,
+  Upload,
 } from 'lucide-react';
 import { BrandMark } from '@newsfree365/ui/components/BrandMark';
 import { AdminConfirmModal, type ConfirmDialogState } from '@/components/AdminConfirmModal';
 import { publicSiteOrigin } from '@/lib/site';
+import { apiFetch } from '@/lib/api';
 
 interface AdminSidebarProps {
   onIngest?: () => void;
@@ -137,7 +140,7 @@ function AdminSidebarInner({
   async function handleLogout() {
     setLoggingOut(true);
     try {
-      await fetch('/api/admin/auth', { method: 'DELETE' });
+      await apiFetch('/api/admin/auth', { method: 'DELETE' });
     } finally {
       router.push('/');
       router.refresh();
@@ -164,7 +167,7 @@ function AdminSidebarInner({
     setRankingLoading(true);
     setRankingResult(null);
     try {
-      const res = await fetch('/api/admin/ranking', { method: 'POST' });
+      const res = await apiFetch('/api/admin/ranking', { method: 'POST' });
       const data = (await res.json()) as { ok?: boolean; message?: string; ranked?: number };
       setRankingResult(data.message || `Ranked ${data.ranked || 0} articles`);
       setTimeout(() => setRankingResult(null), 4050);
@@ -273,6 +276,41 @@ function AdminSidebarInner({
           icon: <FileCode2 size={18} />,
           badge: 'v2.0',
           badgeColor: 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30',
+        },
+      ],
+    },
+    {
+      title: 'Geopolitical',
+      items: [
+        {
+          label: 'Countries',
+          href: '/countries',
+          icon: <Globe size={18} />,
+          badge: null,
+        },
+        {
+          label: 'Relationships',
+          href: '/relationships',
+          icon: <Share2 size={18} />,
+          badge: null,
+        },
+        {
+          label: 'Import CSV',
+          href: '/countries/import',
+          icon: <Upload size={18} />,
+          badge: null,
+        },
+        {
+          label: 'Summits',
+          href: '/summits',
+          icon: <Sparkles size={18} />,
+          badge: null,
+        },
+        {
+          label: 'Security',
+          href: '/security',
+          icon: <Shield size={18} />,
+          badge: null,
         },
       ],
     },

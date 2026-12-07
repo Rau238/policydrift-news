@@ -35,6 +35,7 @@ import {
 } from 'lucide-react';
 import { AdminSidebar } from '../_components/AdminSidebar';
 import { AdminConfirmModal, type ConfirmDialogState } from '@/components/AdminConfirmModal';
+import { apiFetch } from '@/lib/api';
 
 // ─── Interfaces ──────────────────────────────────────────────────────────────
 
@@ -116,7 +117,7 @@ export default function AdminQuizPage() {
       if (search.trim()) params.set('search', search.trim());
       params.set('limit', '100');
 
-      const res = await fetch(`/api/admin/quiz?${params.toString()}`);
+      const res = await apiFetch(`/api/admin/quiz?${params.toString()}`);
       if (res.status === 401) {
         router.push('/');
         return;
@@ -238,7 +239,7 @@ export default function AdminQuizPage() {
       const url = editingQuestion ? `/api/admin/quiz/${editingQuestion.id}` : '/api/admin/quiz';
       const method = editingQuestion ? 'PUT' : 'POST';
 
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -262,7 +263,7 @@ export default function AdminQuizPage() {
   // ── Toggle Active ──────────────────────────────────────────────────────────
   const handleToggle = async (q: QuizQuestion) => {
     try {
-      const res = await fetch(`/api/admin/quiz/${q.id}/toggle`, { method: 'POST' });
+      const res = await apiFetch(`/api/admin/quiz/${q.id}/toggle`, { method: 'POST' });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || 'Toggle failed');
       setActionSuccess(`Question #${q.id} status updated.`);
@@ -286,7 +287,7 @@ export default function AdminQuizPage() {
       onConfirm: async () => {
         setConfirmDialog((prev) => (prev ? { ...prev, isLoading: true } : null));
         try {
-          const res = await fetch(`/api/admin/quiz/${q.id}`, { method: 'DELETE' });
+          const res = await apiFetch(`/api/admin/quiz/${q.id}`, { method: 'DELETE' });
           const data = await res.json();
           if (!res.ok || !data.ok) throw new Error(data.error || 'Delete failed');
           setActionSuccess(`Question #${q.id} deleted permanently.`);
@@ -313,7 +314,7 @@ export default function AdminQuizPage() {
       onConfirm: async () => {
         setConfirmDialog((prev) => (prev ? { ...prev, isLoading: true } : null));
         try {
-          const res = await fetch('/api/admin/quiz/seed-defaults', {
+          const res = await apiFetch('/api/admin/quiz/seed-defaults', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ date: selectedDate || new Date().toISOString().slice(0, 10) }),

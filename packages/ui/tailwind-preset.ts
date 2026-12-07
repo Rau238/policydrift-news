@@ -6,6 +6,8 @@ const newsfreePreset: Partial<Config> = {
       fontFamily: {
         sans: ['var(--font-geist-sans)', 'var(--font-sans)', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
         display: ['var(--font-geist-sans)', 'var(--font-sans)', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        serif: ['var(--font-serif)', 'Newsreader', 'Georgia', 'Cambria', 'Times New Roman', 'Times', 'serif'],
+        mono: ['var(--font-markets-mono)', 'var(--font-mono)', 'JetBrains Mono', 'ui-monospace', 'monospace'],
         markets: ['var(--font-geist-sans)', 'var(--font-sans)', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
         'markets-mono': ['var(--font-markets-mono)', 'var(--font-mono)', 'ui-monospace', 'monospace'],
       },

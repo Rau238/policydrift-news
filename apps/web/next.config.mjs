@@ -55,7 +55,10 @@ const nextConfig = {
     ];
   },
   async rewrites() {
-    const rules = [];
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4050';
+    const rules = [
+      { source: '/api/:path*', destination: `${apiBase}/api/:path*` },
+    ];
     // IndexNow verification file
     if (indexnowKey && /^[0-9a-zA-Z_-]{8,128}$/.test(indexnowKey)) {
       rules.push({ source: `/${indexnowKey}.txt`, destination: '/api/indexnow/verify' });
