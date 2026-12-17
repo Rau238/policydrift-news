@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { publicSiteOrigin } from '@/lib/site';
-import { AdminSidebar } from '@/app/_components/AdminSidebar';
+import { AdminShell } from '@/app/_components/AdminShell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -771,9 +771,8 @@ export default function AdminRelationshipsListPage() {
   );
 
   return (
-    <div className="flex h-screen bg-slate-950 text-slate-100">
-      <AdminSidebar />
-      <main className="flex-1 overflow-y-auto p-6">
+    <AdminShell title="Relationships" subtitle={`${total} geopolitical pairs`}>
+      <div className="p-3 sm:p-6 text-slate-100">
         <div className="flex min-h-full w-full flex-col gap-5">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
             <div className="flex items-center gap-3">
@@ -1223,7 +1222,7 @@ export default function AdminRelationshipsListPage() {
             </Button>
           </div>
         )}
-      </main>
+      </div>
 
       {/* Re-sync Confirm Modal */}
       <AlertDialog open={Boolean(resyncTarget)} onOpenChange={(open) => { if (!open) setResyncTarget(null); }}>
@@ -1376,6 +1375,6 @@ export default function AdminRelationshipsListPage() {
           </form>
         </DialogContent>
       </Dialog>
-    </div>
+    </AdminShell>
   );
 }

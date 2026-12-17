@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, useMemo, Suspense, useRef } from 'react';
 import Link from 'next/link';
+import { ContestedEntriesCard } from '@/components/country/ContestedEntriesCard';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Newspaper,
@@ -47,6 +48,8 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { AdminSidebar } from '../_components/AdminSidebar';
+import { AdminMobileHeader } from '../_components/AdminMobileHeader';
+import { AdminBottomNav } from '../_components/AdminBottomNav';
 import { DashboardCharts } from '../_components/DashboardCharts';
 import { AdminConfirmModal, type ConfirmDialogState } from '@/components/AdminConfirmModal';
 import { SocialPublishModal } from '@/components/SocialPublishModal';
@@ -254,8 +257,8 @@ function MetricCard({
     <div
       onClick={onClick}
       className={`relative overflow-hidden rounded-xl border p-4 transition-all duration-200 ${active
-          ? 'border-teal-500/60 bg-teal-950/20 shadow-lg shadow-teal-950/40 ring-1 ring-teal-500/30'
-          : 'border-slate-800/80 bg-[#0c1220]/80 hover:border-slate-700/80 hover:bg-[#0f172a]/80'
+        ? 'border-teal-500/60 bg-teal-950/20 shadow-lg shadow-teal-950/40 ring-1 ring-teal-500/30'
+        : 'border-slate-800/80 bg-[#0c1220]/80 hover:border-slate-700/80 hover:bg-[#0f172a]/80'
         } ${onClick ? 'cursor-pointer' : ''}`}
     >
       <div className="flex items-center justify-between">
@@ -373,7 +376,7 @@ function DashboardContent() {
       params.delete('status');
     }
     const query = params.toString();
-    router.replace(`/${query ? `?${query}` : ''}`, { scroll: false });
+    router.replace(`/dashboard${query ? `?${query}` : ''}`, { scroll: false });
   };
 
   // Floating Toast Helper (never causes layout shift)
@@ -723,9 +726,14 @@ function DashboardContent() {
       />
 
       {/* Main Container */}
-      <main className="flex flex-1 min-w-0 w-full flex-col overflow-y-auto bg-[#070b14]">
-        {/* Header Bar */}
-        <header className="sticky top-0 z-20 border-b border-slate-800/80 bg-[#090d16]/95 px-4 sm:px-6 py-4 backdrop-blur-md">
+      <main className="flex flex-1 min-w-0 w-full flex-col overflow-y-auto overflow-x-hidden bg-[#070b14] pb-20 md:pb-6">
+        <AdminMobileHeader
+          title="Editorial Dashboard"
+          subtitle="Live Operations"
+          onOpenMenu={() => setMobileNavOpen(true)}
+        />
+        {/* Desktop Header Bar */}
+        <header className="hidden md:block sticky top-0 z-20 border-b border-slate-800/80 bg-[#090d16]/95 px-6 py-4 backdrop-blur-md">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               {/* Mobile Sidebar Hamburger Toggle */}
@@ -761,8 +769,8 @@ function DashboardContent() {
               <button
                 onClick={() => router.push('/', { scroll: false })}
                 className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition ${!statusParam
-                    ? 'bg-teal-600 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-teal-600 text-white shadow-sm'
+                  : 'text-slate-400 hover:text-slate-200'
                   }`}
               >
                 <BarChart3 size={14} />
@@ -771,8 +779,8 @@ function DashboardContent() {
               <button
                 onClick={() => handleStatusChange('all')}
                 className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition ${statusParam && statusParam !== 'pending'
-                    ? 'bg-teal-600 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-teal-600 text-white shadow-sm'
+                  : 'text-slate-400 hover:text-slate-200'
                   }`}
               >
                 <Newspaper size={14} />
@@ -781,8 +789,8 @@ function DashboardContent() {
               <button
                 onClick={() => handleStatusChange('pending')}
                 className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition ${statusParam === 'pending'
-                    ? 'bg-amber-600 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-amber-600 text-white shadow-sm'
+                  : 'text-slate-400 hover:text-slate-200'
                   }`}
               >
                 <Clock size={14} />
@@ -975,37 +983,35 @@ function DashboardContent() {
 
               {/* Visual Stories Curation Banner */}
               {statusFilter === 'visual_stories' && (
-                <div className="rounded-xl border border-fuchsia-500/30 bg-gradient-to-r from-fuchsia-950/40 via-purple-950/20 to-slate-900/60 p-4 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-start gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30">
-                      <Sparkles size={18} className="animate-pulse" />
+                <div className="rounded-xl border border-fuchsia-500/25 bg-gradient-to-r from-fuchsia-950/30 via-[#0c1220] to-[#0c1220] px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/25">
+                      <Sparkles size={14} />
                     </span>
-                    <div>
-                      <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                        Visual Stories Desk Curation
-                        <span className="rounded-full bg-gradient-to-r from-rose-500 to-amber-500 px-2 py-0.5 text-[9px] font-extrabold uppercase text-white">
-                          Fast Takes
-                        </span>
-                      </h4>
-                      <p className="text-xs text-slate-300 mt-0.5 max-w-2xl">
-                        Articles pinned with the <Sparkles size={11} className="inline text-fuchsia-300" /> button (or priority set to <strong>Pinned</strong>) immediately appear as the #1 slide and cover photo for that category circle in the top Visual Stories tray. When no articles are pinned, categories automatically display the top-viewed and latest stories.
-                      </p>
+                    <div className="min-w-0 flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                      <span className="text-xs font-semibold text-white">Visual Stories Curation</span>
+                      <span className="rounded-full bg-gradient-to-r from-rose-500 to-amber-500 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">
+                        Fast Takes
+                      </span>
+                      <span className="text-xs text-slate-400 truncate">
+                        Pinned stories appear first as the #1 slide & cover photo in the top tray.
+                      </span>
                     </div>
                   </div>
                   <a
                     href={publicSiteOrigin()}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/5 hover:bg-white/10 px-3 py-1.5 text-xs font-semibold text-slate-200 transition"
+                    className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900/80 hover:bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition"
                   >
-                    <span>View Live Stories</span>
-                    <ExternalLink size={13} />
+                    <span>View Live</span>
+                    <ExternalLink size={12} />
                   </a>
                 </div>
               )}
 
               {/* Table Container */}
-              <section className="relative rounded-xl border border-slate-800/80 bg-[#0c1220]/90 shadow-xl backdrop-blur-md min-h-[500px]">
+              <section className="relative flex flex-col rounded-xl border border-slate-800/80 bg-[#0c1220]/90 shadow-xl backdrop-blur-md min-h-[calc(100vh-14rem)]">
                 {/* Filter Toolbar */}
                 <div className="border-b border-slate-800/80 p-4 space-y-3">
                   {/* Top Row: Search & Filters */}
@@ -1095,8 +1101,8 @@ function DashboardContent() {
                           key={tab.key}
                           onClick={() => handleStatusChange(tab.key)}
                           className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${statusFilter === tab.key
-                              ? 'bg-teal-500/20 text-teal-300 border border-teal-500/40 shadow-sm'
-                              : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 border border-transparent'
+                            ? 'bg-teal-500/20 text-teal-300 border border-teal-500/40 shadow-sm'
+                            : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 border border-transparent'
                             }`}
                         >
                           <span>{tab.label}</span>
@@ -1197,7 +1203,7 @@ function DashboardContent() {
                     <tbody className="divide-y divide-slate-800/60">
                       {loading ? (
                         // Stable Skeleton Rows (prevents layout collapse)
-                        Array.from({ length: 8 }).map((_, idx) => (
+                        Array.from({ length: 12 }).map((_, idx) => (
                           <tr key={idx} className="h-16 animate-pulse bg-slate-900/20">
                             <td className="px-4 py-3 text-center">
                               <div className="mx-auto h-4 w-4 rounded bg-slate-800" />
@@ -1348,8 +1354,8 @@ function DashboardContent() {
                                         : 'Pin to Visual Stories (Top Slide in Category)'
                                     }
                                     className={`rounded p-1 transition ${item.editorial_priority === 'pinned'
-                                        ? 'bg-fuchsia-500/25 text-fuchsia-300 border border-fuchsia-500/40 shadow-xs'
-                                        : 'text-slate-600 hover:text-slate-300'
+                                      ? 'bg-fuchsia-500/25 text-fuchsia-300 border border-fuchsia-500/40 shadow-xs'
+                                      : 'text-slate-600 hover:text-slate-300'
                                       }`}
                                   >
                                     <Sparkles size={13} className={item.editorial_priority === 'pinned' ? 'fill-fuchsia-400 text-fuchsia-300 animate-pulse' : ''} />
@@ -1367,8 +1373,8 @@ function DashboardContent() {
                                     disabled={isRowLoading}
                                     title={item.is_featured ? 'Click to unfeature' : 'Feature for 24h'}
                                     className={`rounded p-1 transition ${item.is_featured
-                                        ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                                        : 'text-slate-600 hover:text-slate-300'
+                                      ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                                      : 'text-slate-600 hover:text-slate-300'
                                       }`}
                                   >
                                     <Star size={13} className={item.is_featured ? 'fill-amber-400 text-amber-400' : ''} />
@@ -1386,8 +1392,8 @@ function DashboardContent() {
                                     disabled={isRowLoading}
                                     title={item.is_breaking ? 'Click to unmark breaking' : 'Mark breaking for 2h'}
                                     className={`rounded p-1 transition ${item.is_breaking
-                                        ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
-                                        : 'text-slate-600 hover:text-slate-300'
+                                      ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+                                      : 'text-slate-600 hover:text-slate-300'
                                       }`}
                                   >
                                     <Zap size={13} className={item.is_breaking ? 'fill-rose-400 text-rose-400' : ''} />
@@ -1479,11 +1485,10 @@ function DashboardContent() {
                                     onClick={() => handleDeleteArticle(item.id, item.status)}
                                     disabled={isRowLoading}
                                     title={item.status === 'archived' ? 'Permanently delete article' : 'Archive article'}
-                                    className={`rounded p-1 transition ${
-                                      item.status === 'archived'
-                                        ? 'text-rose-400 hover:bg-rose-950/60 hover:text-rose-300'
-                                        : 'text-slate-500 hover:bg-rose-950/40 hover:text-rose-400'
-                                    }`}
+                                    className={`rounded p-1 transition ${item.status === 'archived'
+                                      ? 'text-rose-400 hover:bg-rose-950/60 hover:text-rose-300'
+                                      : 'text-slate-500 hover:bg-rose-950/40 hover:text-rose-400'
+                                      }`}
                                   >
                                     <Trash2 size={13} />
                                   </button>
@@ -1498,7 +1503,7 @@ function DashboardContent() {
                 </div>
 
                 {/* Pagination Toolbar */}
-                <div className="flex flex-col gap-3 border-t border-slate-800/80 p-4 sm:flex-row sm:items-center sm:justify-between text-xs text-slate-400">
+                <div className="mt-auto flex flex-col gap-3 border-t border-slate-800/80 p-4 sm:flex-row sm:items-center sm:justify-between text-xs text-slate-400">
                   <div className="flex items-center gap-2">
                     <span>
                       Showing <strong className="text-white">{articles.length ? (page - 1) * limit + 1 : 0}</strong> to{' '}
@@ -1771,8 +1776,8 @@ function DashboardContent() {
         <div className="fixed bottom-6 right-6 z-50 pointer-events-none">
           <div
             className={`pointer-events-auto flex items-center justify-between gap-3 rounded-xl border p-4 text-xs font-semibold shadow-2xl backdrop-blur-xl animate-in fade-in slide-in-from-bottom-3 ${feedback.type === 'success'
-                ? 'border-emerald-500/40 bg-slate-900/95 text-emerald-300'
-                : 'border-rose-500/40 bg-slate-900/95 text-rose-300'
+              ? 'border-emerald-500/40 bg-slate-900/95 text-emerald-300'
+              : 'border-rose-500/40 bg-slate-900/95 text-rose-300'
               }`}
           >
             <div className="flex items-center gap-2.5">
@@ -1957,11 +1962,10 @@ function DashboardContent() {
 
                 <button
                   onClick={() => handleDeleteArticle(previewArticle.id, previewArticle.status)}
-                  className={`rounded-lg border px-3 py-2 text-xs font-semibold transition ${
-                    previewArticle.status === 'archived'
-                      ? 'border-rose-500/60 bg-rose-950/40 text-rose-300 hover:bg-rose-900/60'
-                      : 'border-rose-500/30 text-rose-400 hover:bg-rose-950/30'
-                  }`}
+                  className={`rounded-lg border px-3 py-2 text-xs font-semibold transition ${previewArticle.status === 'archived'
+                    ? 'border-rose-500/60 bg-rose-950/40 text-rose-300 hover:bg-rose-900/60'
+                    : 'border-rose-500/30 text-rose-400 hover:bg-rose-950/30'
+                    }`}
                 >
                   {previewArticle.status === 'archived' ? 'Delete Permanently' : 'Archive'}
                 </button>
@@ -2021,6 +2025,12 @@ function DashboardContent() {
         dialog={confirmDialog}
         onClose={() => setConfirmDialog(null)}
       />
+
+      <div className="px-4 pb-6 md:px-6">
+        <ContestedEntriesCard />
+      </div>
+
+      <AdminBottomNav onOpenMenu={() => setMobileNavOpen(true)} />
     </div>
   );
 }

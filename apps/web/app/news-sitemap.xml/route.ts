@@ -25,17 +25,13 @@ export async function GET() {
     const cutoffTime = Date.now() - 48 * 60 * 60 * 1000; // 48 hours ago
 
     // Filter to articles in the last 48 hours (Google News requirement)
-    let recentPosts = posts.filter((p) => {
-      const dateStr = p.published_at || p.lastmod;
-      const pubDate = dateStr ? new Date(dateStr).getTime() : 0;
-      return pubDate >= cutoffTime;
-    });
-
-    if (recentPosts.length === 0 && posts.length > 0) {
-      recentPosts = posts.slice(0, 1000);
-    } else if (recentPosts.length > 1000) {
-      recentPosts = recentPosts.slice(0, 1000);
-    }
+    const recentPosts = posts
+      .filter((p) => {
+        const dateStr = p.published_at || p.lastmod;
+        const pubDate = dateStr ? new Date(dateStr).getTime() : 0;
+        return pubDate >= cutoffTime;
+      })
+      .slice(0, 1000);
 
     const newsEntries: GoogleNewsSitemapEntry[] = recentPosts.map((post) => ({
       loc: absoluteUrl(`/news/${post.slug}`),

@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Calendar as CalendarIcon, Check, ChevronDown, ExternalLink, Eye, Globe2, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
-import { AdminSidebar } from '@/app/_components/AdminSidebar';
+import { AdminShell } from '@/app/_components/AdminShell';
 import { CountryFlag } from '../../../../packages/ui/src/components/CountryFlag';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -363,10 +363,9 @@ export default function AdminSummitsPage() {
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-1 overflow-hidden bg-[#070b14] text-slate-100">
-      <AdminSidebar />
-      <main className="flex flex-1 flex-col overflow-hidden p-6">
-        <div className="flex flex-1 flex-col overflow-hidden w-full space-y-6">
+    <AdminShell title="International Summits" subtitle="Manage global summits">
+      <div className="flex flex-1 flex-col p-3 sm:p-6 text-slate-100">
+        <div className="flex flex-1 flex-col w-full space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h1 className="text-2xl font-bold text-white flex items-center gap-2">
@@ -633,11 +632,10 @@ export default function AdminSummitsPage() {
                                 key={c.code}
                                 type="button"
                                 onClick={() => toggleParticipant(c.code)}
-                                className={`flex w-full items-center justify-between rounded px-2.5 py-1.5 text-xs transition-colors ${
-                                  checked
-                                    ? 'bg-teal-500/20 text-teal-300 font-medium'
-                                    : 'text-slate-200 hover:bg-slate-800'
-                                }`}
+                                className={`flex w-full items-center justify-between rounded px-2.5 py-1.5 text-xs transition-colors ${checked
+                                  ? 'bg-teal-500/20 text-teal-300 font-medium'
+                                  : 'text-slate-200 hover:bg-slate-800'
+                                  }`}
                               >
                                 <span className="flex items-center gap-2 truncate">
                                   {countryFlagMap[c.code.toUpperCase()] ? (
@@ -998,7 +996,7 @@ export default function AdminSummitsPage() {
             </AlertDialogContent>
           </AlertDialog>
         </div>
-      </main>
-    </div>
+      </div>
+    </AdminShell>
   );
 }

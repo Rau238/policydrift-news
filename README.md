@@ -1,237 +1,196 @@
 # NewsFree365
 
-An enterprise-grade, full-stack intelligence and real-time news platform engineered with **Next.js 14 (App Router)**, **Express.js (Node.js)**, **MySQL 8**, and an autonomous **Python Sports Hub**.
+An enterprise-grade, full-stack intelligence and real-time news platform engineered as a monorepo with **Next.js 14 (App Router)**, **Express.js (Node.js ESM)**, **MySQL 8 / MariaDB**, **React Native**, and an autonomous **Python Sports Scraper**.
 
-Designed for high availability, sub-second latency, zero-downtime production deployments, rich interactive readers, real-time sports telemetry, economic agenda tracking, and automated RSS multi-source news synthesis.
+Designed for high availability, sub-second latency, zero-downtime production deployments, rich interactive readers, real-time sports telemetry, macro-economic calendars, and automated multi-source RSS news synthesis.
 
 ---
 
-## 🏛️ System Architecture
+## Architecture
 
 ```mermaid
 flowchart TB
-    subgraph Clients["Clients & Edge"]
+    subgraph Edge["Edge & Clients"]
         User["Web & Mobile Users"]
-        SearchEngines["Google / IndexNow Crawlers"]
-        PushSubscribers["Web Push Subscribers"]
+        Crawlers["Search & IndexNow Crawlers"]
+        Push["Web Push Subscribers"]
     end
 
-    subgraph WebTier["Frontend Web Tier (Next.js 14)"]
-        NextApp["Next.js App Router (Port 3050)<br/>SSR + React Server Components"]
-        ImageEditor["Interactive Graphic Studio"]
-        ReaderMode["Distraction-Free Reading Mode"]
-        CalendarUI["Financial & Macro Calendars"]
+    subgraph Proxy["Reverse Proxy"]
+        Caddy["Caddy (Caddyfile)"]
     end
 
-    subgraph APITier["Backend API Tier (Express.js)"]
-        ExpressAPI["Express API Server (Port 4050)"]
-        RankEngine["5-Factor News Ranking Engine"]
-        RSSManager["Multi-Source RSS Ingestion Service"]
-        NewsletterService["Automated 10 AM Digest Service"]
-        PushService["VAPID Native Push Broadcaster"]
+    subgraph Apps["Monorepo Applications"]
+        Web["@newsfree365/web<br/>Next.js 14 Public Portal (Port 3050)"]
+        Admin["@newsfree365/admin<br/>Next.js 14 Admin Console (Port 3055)"]
+        Mobile["@newsfree365/mobile<br/>React Native 0.76 Android App"]
+        API["@newsfree365/api<br/>Express.js REST API (Port 4050)"]
     end
 
-    subgraph SportsHub["Autonomous Sports Scraper (Python)"]
-        PyHub["Python Sports Hub (hub.py)"]
-        CricScraper["Cricbuzz Live Cricket Scraper"]
-        FootScraper["Tribuna Football Scraper"]
+    subgraph Workers["Background Workers & Services"]
+        Worker["newsfree365-worker<br/>RSS Ingestion & Cron"]
+        SyncWorkers["Data Sync Workers<br/>country-data-sync, relationship-sync,<br/>security-sync, leader-scraper, completeness"]
+        Scraper["services/scraper<br/>Python Sports Hub (Cricbuzz / Football)"]
     end
 
-    subgraph Storage["Data & Cache Layer"]
-        MySQL[("MySQL 8 Database<br/>Indexed Posts, Sources, Telemetry")]
-        DiskCache["Static Storage & Social Media Cards"]
+    subgraph Data["Data & Storage"]
+        MySQL[("MySQL 8 / MariaDB<br/>Port 3306")]
+        Storage["storage/<br/>Static Media & Generated Cards"]
     end
 
-    User --> NextApp
-    SearchEngines --> NextApp
-    NextApp --> ExpressAPI
-    ExpressAPI --> MySQL
-    PyHub --> CricScraper & FootScraper
-    CricScraper & FootScraper --> ExpressAPI
-    PushService --> PushSubscribers
+    User --> Caddy
+    Crawlers --> Caddy
+    Caddy --> Web
+    Caddy --> Admin
+    Caddy --> API
+    Mobile --> API
+    Web --> API
+    Admin --> API
+    API --> MySQL
+    API --> Storage
+    Worker --> MySQL
+    SyncWorkers --> MySQL
+    Scraper --> API
+    API --> Push
 ```
 
 ---
 
-## ⚡ Key Highlights & Capabilities
+## Monorepo Structure
 
-### 📰 1. Real-Time Multi-Source News Engine
-- **Automated RSS Monitoring**: Continuous background ingestion across global news agencies (BBC, Reuters, Mint, TechCrunch, etc.).
-- **URL & Content Deduplication**: Dual-hash SHA-256 canonical URL & title normalization to prevent duplicate stories.
-- **5-Factor Dynamic Ranking**: Real-time scoring factoring in freshness decay, view velocity, reader engagement, source authority, and breaking editorial weight.
-- **Rich Article Views**: Interactive reader with Text-To-Speech (TTS), distraction-free focus mode, timeline extractions, key takeaways, and social sharing.
-
-### 🏏 2. Unified Sports Intelligence Hub
-- **Live Cricket Telemetry**: Autonomous Playwright/Async scraper extracting live ball-by-ball commentary, wagon wheels, partnership charts, and mini-scorecards.
-- **Football Match Center**: Real-time fixtures, live score updates, standings, and match commentary via Tribuna scrapers.
-- **Zero Rate-Limiting Overhead**: Smart adaptive sync loops that automatically throttle polling rates during inactive match periods.
-
-### 📅 3. Economic & Market Calendars
-- **Macro Economic Calendar**: RBI Repo Rate, US Federal Reserve FOMC, CPI Inflation, GDP, and Industrial Production releases.
-- **Market & Exchange Holidays**: Trading session hours, special Muhurat sessions, and holidays for NSE, BSE, MCX, and NYSE.
-- **Commodities & Energy Agenda**: OPEC+ output quotas, US EIA crude inventories, and bullion contract expiries.
-
-### 📬 4. Multi-Channel Distribution & Engagement
-- **Self-Hosted Native Web Push**: High-throughput VAPID web push engine with OneSignal integration.
-- **Automated Newsletter Broadcasts**: SMTP-powered 10:00 AM daily briefing engine with manual admin broadcast capabilities.
-- **Interactive Newsroom Community**: Poll of the Day and Daily News Intelligence Quiz with real-time tallying.
-- **Graphic Design Studio**: Built-in canvas image editor for creating social media banners, quotes, and branded visual cards.
-
----
-
-## 📁 Repository Structure
-
-```
+```text
 policydrift-news/
-├── backend/                      # Express.js REST API
-│   ├── sql/                      # MySQL database schemas & migration scripts
-│   ├── src/
-│   │   ├── config/               # Environment, symbols, and RSS feed configs
-│   │   ├── controllers/          # Request controllers (admin, news, cricket, etc.)
-│   │   ├── db/                   # MySQL connection pool & storage metrics
-│   │   ├── middleware/           # Auth, rate limiting, and admin protection
-│   │   ├── models/               # Data access layer (posts, sources, polls, quiz)
-│   │   ├── routes/               # Express route definitions
-│   │   ├── services/             # Ingestion, ranking, push, email, sports services
-│   │   ├── workers/              # Dedicated standalone cron worker (worker.js)
-│   │   └── server.js             # API entrypoint
-├── frontend/                     # Next.js 14 App Router
-│   ├── app/                      # Routes (/, /news/[slug], /calendar, /editor, etc.)
-│   ├── components/               # UI components (Header, Footer, ReadingMode, etc.)
-│   ├── lib/                      # API clients, formatting, sanitization, theme tokens
-│   └── types/                    # TypeScript interfaces & types
-├── cricbuzz_scraper/             # Autonomous Python Sports Scraper Hub
-│   ├── hub.py                    # Multi-sport orchestrator
-│   ├── scraper.py                # Playwright cricket scraper
-│   └── football_scraper.py       # Tribuna football scraper
-├── docs/                         # Comprehensive technical documentation
-│   ├── ARCHITECTURE.md           # Deep architectural specification
-│   ├── API_REFERENCE.md          # REST API endpoint reference
-│   ├── SPORTS_HUB.md             # Cricket & Football telemetry details
-│   ├── DEPLOYMENT.md             # Zero-downtime PM2 operations guide
-│   └── news-ranking.md           # 5-factor mathematical ranking guide
-├── scripts/                      # Build guards and execution scripts
-├── ecosystem.config.cjs          # PM2 production multi-process configuration
-├── AGENTS.md                     # Strict build & operational protocol rules
-└── package.json                  # Workspaces & script definitions
+├── apps/
+│   ├── web/                # @newsfree365/web — Public Next.js 14 portal (port 3050)
+│   ├── admin/              # @newsfree365/admin — Admin & editorial Next.js 14 console (port 3055)
+│   ├── api/                # @newsfree365/api — Express.js ESM REST API, ingestion & workers (port 4050)
+│   └── mobile/             # @newsfree365/mobile — React Native 0.76 mobile application
+├── packages/
+│   ├── shared/             # @newsfree365/shared — Shared types, schemas, and utilities
+│   └── ui/                 # @newsfree365/ui — Shared UI components & Tailwind preset
+├── services/
+│   └── scraper/            # Python sports scraper (cricbuzz_scraper)
+├── scripts/                # Dev/start wrappers, build-guard.mjs, mysql-daemon.mjs, maintenance scripts
+├── storage/                # Local static storage and generated assets
+├── docs/                   # Project documentation
+├── ecosystem.config.cjs    # PM2 process definitions (API, Web, Admin, MySQL, Caddy, Workers)
+├── Caddyfile               # Caddy reverse proxy configuration
+├── turbo.json              # Turborepo task configuration
+├── package.json            # Root workspace scripts
+└── AGENTS.md               # Engineering, build-guard, and deployment safety rules
 ```
 
 ---
 
-## 🚀 Quick Start Guide
+## Key Capabilities
+
+### 1. Real-Time Multi-Source News Engine
+- **Automated RSS Monitoring**: Continuous background ingestion across configured global news feeds (`newsfree365-worker`).
+- **Deduplication & Extraction**: Canonical URL & title normalization with `@mozilla/readability` and `jsdom` content extraction.
+- **Dynamic Ranking**: Multi-factor scoring factoring in freshness decay, velocity, engagement, source authority, and editorial weight.
+- **Rich Article Views**: Interactive reader with distraction-free reading mode, social media graphic studio (`fabric`), and sharing.
+
+### 2. Unified Sports Intelligence Hub
+- **Live Cricket & Football Telemetry**: Autonomous Python scraper (`services/scraper`) feeding live scores, fixtures, and match commentary to `@newsfree365/api`.
+
+### 3. Economic, Market & Geopolitical Intelligence
+- **Macro Economic & Market Calendars**: Tracking central bank decisions, inflation/GDP releases, and exchange holidays.
+- **Automated Data Sync Workers**: Scheduled PM2 workers for country data (`country-data-sync`), relationships (`relationship-sync`), security (`security-sync`), leader profiles (`leader-scraper`), and completeness recomputation (`recompute-completeness`).
+
+### 4. Multi-Channel Distribution
+- **Web Push**: Self-hosted VAPID web push broadcasting via `web-push`.
+- **Email & Newsletters**: SMTP-powered briefings via `nodemailer`.
+- **Mobile App**: React Native (`0.76.6`) Android client in `apps/mobile`.
+
+---
+
+## Getting Started
 
 ### Prerequisites
-- **Node.js**: `v18.x` or `v20.x`+
-- **Python**: `v3.10`+ (with `playwright` & `asyncio`)
-- **MySQL**: `v8.0`+
-- **PM2**: `npm install -g pm2` (for daemon management)
+- **Node.js** (v20+ recommended) & **npm** (workspaces enabled)
+- **MySQL 8 / MariaDB** (running on port `3306`, or managed via `scripts/mysql-daemon.mjs`)
+- **Python 3.10+** (optional, for `services/scraper`)
+- **PM2** (for production process management)
 
----
-
-### Step 1: Clone and Install Dependencies
+### Installation
 
 ```bash
-git clone https://github.com/Rau238/policydrift-news.git
-cd policydrift-news
-
-# Install root, backend, and frontend dependencies
 npm install
-
-# Install Python requirements for Sports Hub
-pip install -r cricbuzz_scraper/requirements.txt
-playwright install chromium
 ```
 
----
+### Environment Configuration
+Configure `.env.development` for local development and `.env.production` for production. Key ports used across the workspace:
 
-### Step 2: Configure Environment Variables
+| Service | Package / Process | Default Port |
+| :--- | :--- | :--- |
+| Public Web Portal | `@newsfree365/web` | `3050` |
+| Admin Console | `@newsfree365/admin` | `3055` |
+| REST API | `@newsfree365/api` | `4050` |
+| MySQL / MariaDB | `newsfree365-mysql` | `3306` |
 
-Create `.env.development` and `.env.production` at the root directory:
+### Development
 
-```bash
-cp .env.example .env.development
-cp .env.example .env.production
-```
-
-#### Key Environment Variables:
-```ini
-# MySQL Configuration
-MYSQL_HOST=127.0.0.1
-MYSQL_PORT=3306
-MYSQL_USER=root
-MYSQL_PASSWORD=your_password
-MYSQL_DATABASE=policydrift_news
-
-# Server Ports
-NODE_ENV=development
-API_PORT=4050
-WEB_PORT=3050
-
-# URLs
-SITE_PUBLIC_URL=https://www.newsfree365.live
-NEXT_PUBLIC_API_URL=https://www.newsfree365.live
-NEXT_PUBLIC_SITE_URL=https://www.newsfree365.live
-
-# Admin Secret
-ADMIN_SECRET=your_secure_admin_key
-```
-
----
-
-### Step 3: Initialize Database
-
-```bash
-mysql -u root -p < backend/sql/schema.sql
-```
-
-Verify the database connectivity:
-```bash
-npm run check
-```
-
----
-
-### Step 4: Run in Development Mode
+Run all three core Node.js apps (`api`, `web`, `admin`) concurrently:
 
 ```bash
 npm run dev
 ```
 
-- **Frontend Web**: [http://localhost:3050](http://localhost:3050)
-- **Backend API**: [http://localhost:4050](http://localhost:4050)
-- **Health Check**: [http://localhost:4050/health](http://localhost:4050/health)
-
----
-
-## 🛡️ Production & Zero-Downtime Deployment
-
-The repository enforces a strict **Zero-Downtime Production Deployment Protocol** defined in [`AGENTS.md`](./AGENTS.md) and [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md).
+Or run them individually:
 
 ```bash
-# 1. Compile Next.js production build in background (no downtime)
-npx cross-env CONFIRM_BUILD=yes npm run build:prod
-
-# 2. Start / Gracefully reload PM2 processes
-npm run pm2:start
-
-# 3. Inspect process health
-npm run pm2:status
+npm run dev:api      # Express API with --watch-path=src
+npm run dev:web      # Next.js public portal (uses .next-dev)
+npm run dev:admin    # Next.js admin console (uses .next-dev)
 ```
 
 ---
 
-## 📖 Documentation Index
+## Common Scripts
 
-| Document | Purpose |
-|---|---|
-| [**Architecture Guide**](./docs/ARCHITECTURE.md) | Technical architecture, data flow diagrams, security boundaries |
-| [**API Reference**](./docs/API_REFERENCE.md) | Complete documentation of all REST API endpoints & payloads |
-| [**Sports Hub Guide**](./docs/SPORTS_HUB.md) | Cricket & Football scraper loops, telemetry, and rate control |
-| [**Deployment Guide**](./docs/DEPLOYMENT.md) | PM2 cluster management, zero-downtime reloads, and operational runbooks |
-| [**News Ranking Engine**](./docs/news-ranking.md) | Mathematical formulas behind trending, top, and popular scores |
+### Validation & Typechecking
+```bash
+npm run check        # Verify API setup and environment (.env.development)
+npm run typecheck    # Typecheck shared, ui, web, and admin packages
+npm run test         # Run checks/tests across shared, api, and mobile
+```
+
+### Ingestion & Feeds
+```bash
+npm run feeds:check  # Validate configured RSS feeds (development)
+npm run ingest       # Run a one-off RSS ingestion pass (development)
+npm run trends       # Run a one-off trends sync (development)
+```
+
+### Database Maintenance (Production)
+```bash
+npm run db:indexes   # Apply performance indexes
+npm run db:prune     # Prune old database records
+```
 
 ---
 
-## 📜 License
+## Production & Deployment
 
-Private & Proprietary — NewsFree365 Team.
+> **Important:** Production builds are protected by `scripts/build-guard.mjs` and the rules in [AGENTS.md](file:///f:/RRC/policydrift/policydrift-news/AGENTS.md). Never run production builds or delete `.next` directories without explicit authorization.
+
+### Authorized Production Build
+```bash
+npx cross-env CONFIRM_BUILD=yes npm run build:prod
+```
+
+### PM2 Process Management
+All production services—including `newsfree365-mysql`, `newsfree365-api`, `newsfree365-web`, `newsfree365-admin`, `newsfree365-worker`, `newsfree365-caddy`, and scheduled sync workers—are defined in [ecosystem.config.cjs](file:///f:/RRC/policydrift/policydrift-news/ecosystem.config.cjs).
+
+```bash
+npm run pm2:start    # Start all services in production mode
+npm run pm2:status   # Check process status
+npm run pm2:logs     # Tail PM2 logs
+npm run pm2:restart  # Restart services with --update-env
+npm run pm2:stop     # Stop all services
+```
+
+### Health Checks
+- **Web Portal:** `http://localhost:3050`
+- **Admin Console:** `http://localhost:3055`
+- **API Health:** `http://127.0.0.1:4050/health`

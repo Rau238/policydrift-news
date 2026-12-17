@@ -1,27 +1,111 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { SectionView } from '@/components/country/SectionView';
 import { motion } from 'framer-motion';
 import {
+  BarChart3,
   Building2,
   Calendar,
+  CheckCircle2,
   Compass,
+  Database,
   DollarSign,
   ExternalLink,
+  Fingerprint,
   Globe,
   Handshake,
   Landmark,
+  Layers,
+  Link2,
   MapPin,
   Newspaper,
+  Scale,
   ShieldAlert,
   ShieldCheck,
+  Sparkles,
   TrendingDown,
   TrendingUp,
   UserCheck,
+  Users,
   Bookmark,
 } from 'lucide-react';
 import { CountryFlag } from '../../../../../packages/ui/src/components/CountryFlag';
+
+const RISK_TIER_STYLES: Record<string, string> = {
+  critical: 'border-rose-500/40 bg-rose-500/15 text-rose-300',
+  high: 'border-orange-500/40 bg-orange-500/15 text-orange-300',
+  medium: 'border-amber-500/40 bg-amber-500/15 text-amber-300',
+  low: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300',
+};
+
+function RiskOutlookTopPanel({ countryCode }: { countryCode: string }) {
+  const [entry, setEntry] = React.useState<{ payload?: Record<string, any> } | null>(null);
+  const [loading, setLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    const base = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4050';
+    fetch(`${base}/api/countries/${encodeURIComponent(countryCode)}/sections/risk_outlook`)
+      .then((res) => (res.ok ? res.json() : { entries: [] }))
+      .then((data) => {
+        if (!cancelled) {
+          const list = Array.isArray(data?.entries) ? data.entries : [];
+          setEntry(list[0] || null);
+        }
+      })
+      .catch(() => { })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [countryCode]);
+
+  if (loading || !entry?.payload) return null;
+  const p = entry.payload;
+  const tier = String(p.overall_risk_tier || '').toLowerCase();
+  const tierClass = RISK_TIER_STYLES[tier] || 'border-slate-600 bg-slate-800/60 text-slate-300';
+
+  return (
+    <section className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-md">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <h2 className="text-lg font-bold text-white">Risk &amp; Outlook</h2>
+          {tier && (
+            <span className={`rounded-full border px-3 py-0.5 text-xs font-semibold uppercase tracking-wide ${tierClass}`}>
+              {tier} risk
+            </span>
+          )}
+        </div>
+        {p.assessment_date && (
+          <span className="text-xs text-slate-400">
+            Assessed: <span className="font-mono text-slate-200">{String(p.assessment_date).slice(0, 10)}</span>
+          </span>
+        )}
+      </div>
+
+      <div className="mt-4 space-y-2">
+        {[
+          { key: 'scenario_base_case', label: 'Base Case Scenario' },
+          { key: 'scenario_bull_case', label: 'Bull Case Scenario' },
+          { key: 'scenario_bear_case', label: 'Bear Case Scenario' },
+        ].map(({ key, label }) =>
+          p[key] ? (
+            <details key={key} className="group rounded-xl border border-white/10 bg-slate-900/60 px-4 py-2.5">
+              <summary className="cursor-pointer select-none text-sm font-semibold text-slate-200 hover:text-white">
+                {label}
+              </summary>
+              <p className="mt-2 text-sm leading-relaxed text-slate-300">{String(p[key])}</p>
+            </details>
+          ) : null
+        )}
+      </div>
+    </section>
+  );
+}
 
 export interface CountrySummaryPayload {
   profile?: {
@@ -147,7 +231,7 @@ export default function CountryDossierClient({
 }) {
   const [following, setFollowing] = useState(false);
 
-  const profile = summary.profile || summary.country || {};
+  const profile: any = summary.profile || summary.country || {};
   const nameEn = profile.name_en || code;
   const nameLocal = profile.name_local || null;
   const region = profile.region || null;
@@ -170,7 +254,45 @@ export default function CountryDossierClient({
   const militaryUsd = summary.economy?.military_usd;
 
   const relationships = Array.isArray(summary.relationships) ? summary.relationships.slice(0, 3) : [];
-  const security = Array.isArray(summary.security) ? summary.security.slice(0, 3) : [];
+  const security = Array.isArray(summary.security) ? summary.security.slice(0, 10) : [];
+
+  const [freshnessDays, setFreshnessDays] = useState<number | null>(null);
+  const [activeAlerts, setActiveAlerts] = useState<Array<any>>([]);
+  const [upcomingEvents, setUpcomingEvents] = useState<Array<any>>([]);
+  const [dossierSections, setDossierSections] = useState<Record<string, any[]>>({});
+
+  useEffect(() => {
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4050';
+    let cancelled = false;
+    fetch(`${apiBase}/api/countries/${encodeURIComponent(code)}/dossier`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((dossier) => {
+        if (cancelled || !dossier) return;
+        if (typeof dossier.days_ago === 'number') setFreshnessDays(dossier.days_ago);
+        const sections = dossier.sections || {};
+        setDossierSections(sections);
+
+        const now = Date.now();
+        const alerts = (Array.isArray(sections.alerts) ? sections.alerts : [])
+          .map((e: any) => e.payload || {})
+          .filter((a: any) => a.status === 'active' && (!a.auto_expire_at || new Date(a.auto_expire_at).getTime() > now));
+        setActiveAlerts(alerts);
+
+        const in90Days = now + 90 * 86400000;
+        const events = (Array.isArray(sections.calendar) ? sections.calendar : [])
+          .map((e: any) => e.payload || {})
+          .filter((ev: any) => {
+            const t = new Date(ev.start_date).getTime();
+            return !Number.isNaN(t) && t >= now - 86400000 && t <= in90Days;
+          })
+          .sort((a: any, b: any) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime());
+        setUpcomingEvents(events);
+      })
+      .catch(() => { });
+    return () => {
+      cancelled = true;
+    };
+  }, [code]);
   const summits = Array.isArray(summary.summits) ? summary.summits.slice(0, 2) : [];
   const news = Array.isArray(summary.news) ? summary.news.slice(0, 5) : [];
 
@@ -298,7 +420,147 @@ export default function CountryDossierClient({
           </div>
         </motion.section>
 
+        {/* 1B. RISK & OUTLOOK (TOP PANEL) */}
+        <RiskOutlookTopPanel countryCode={code} />
+
         {/* 2. STRATEGIC OVERVIEW */}
+        <SectionView sectionKey="demographics" countryCode={code} />
+        <SectionView sectionKey="health" countryCode={code} />
+        <SectionView sectionKey="treaties" countryCode={code} />
+        <SectionView sectionKey="soft_power" countryCode={code} />
+        <SectionView sectionKey="disinfo" countryCode={code} />
+        {Array.isArray(summary?.relationships) && summary.relationships.length > 0 && (() => {
+          const order: Record<string, number> = { hostile: 0, tense: 1, neutral: 2, partner: 3, ally: 4 };
+          const sorted = [...summary.relationships].sort((a: any, b: any) => {
+            const sa = order[String(a.relation_status || a.status || 'neutral').toLowerCase()] ?? 9;
+            const sb = order[String(b.relation_status || b.status || 'neutral').toLowerCase()] ?? 9;
+            return sa - sb;
+          });
+          return (
+            <section className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-md">
+              <h2 className="mb-4 text-lg font-bold text-white">Key Bilateral Relations</h2>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-white/10 text-slate-400">
+                      <th className="pb-2 font-semibold">Counterparty</th>
+                      <th className="pb-2 font-semibold">Status</th>
+                      <th className="pb-2 font-semibold">Disputes Summary</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/10">
+                    {sorted.map((rel: any, idx: number) => {
+                      const st = String(rel.relation_status || rel.status || 'neutral').toLowerCase();
+                      const isHostile = st === 'hostile';
+                      const pillCls = isHostile
+                        ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                        : st === 'tense'
+                          ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                          : st === 'ally'
+                            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                            : st === 'partner'
+                              ? 'bg-sky-500/20 text-sky-300 border-sky-500/40'
+                              : 'bg-slate-500/20 text-slate-300 border-slate-500/40';
+                      const cpCode = rel.country_b_code || rel.other_country || rel.other || '';
+                      return (
+                        <tr key={rel.id || idx} className={isHostile ? 'bg-rose-950/30 text-rose-200' : 'text-slate-200'}>
+                          <td className="py-2.5 pr-3 font-semibold">
+                            <span className="inline-flex items-center gap-2">
+                              {rel.counterparty_alpha2 && <CountryFlag iso={rel.counterparty_alpha2} size={18} />}
+                              <span>{rel.counterparty_name || cpCode}</span>
+                            </span>
+                          </td>
+                          <td className="py-2.5 pr-3">
+                            <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold capitalize ${pillCls}`}>
+                              {st}
+                            </span>
+                          </td>
+                          <td className="py-2.5 text-slate-300">{rel.key_disputes || '—'}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          );
+        })()}
+        <SectionView sectionKey="governance_rights" countryCode={code} />
+        {(() => {
+          const gov = (profile as any)?.human_rights_governance || (profile as any)?.governance_rights || {};
+          const clamp = (v: number) => Math.max(0, Math.min(100, Number.isFinite(v) ? v : 0));
+          const ratingToScore = (r: unknown) => {
+            const s = String(r || '').toLowerCase();
+            if (s === 'good' || s === 'open') return 85;
+            if (s === 'fair' || s === 'constrained') return 55;
+            if (s === 'poor') return 30;
+            if (s === 'severe' || s === 'closed') return 10;
+            return 0;
+          };
+          const axes = [
+            { label: 'Rule of Law', value: clamp(Number(gov.rule_of_law_index ?? 0) * 100) },
+            { label: 'Corruption', value: clamp(Number(gov.corruption_perception ?? 0)) },
+            { label: 'Press Freedom', value: clamp(Number(gov.press_freedom_score ?? 0)) },
+            { label: 'Civic Space', value: ratingToScore(gov.civic_space_rating) },
+            { label: 'Judicial Indep.', value: ratingToScore(gov.judicial_independence) },
+          ];
+          const cx = 110;
+          const cy = 105;
+          const maxR = 72;
+          const pt = (i: number, pct: number) => {
+            const angle = (-90 + i * 72) * (Math.PI / 180);
+            const r = (clamp(pct) / 100) * maxR;
+            return `${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`;
+          };
+          const polyPoints = axes.map((a, i) => pt(i, a.value)).join(' ');
+          return (
+            <section className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-md">
+              <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-slate-200">
+                5-Axis Governance Scorecard
+              </h3>
+              <div className="flex flex-wrap items-center gap-6">
+                <svg viewBox="0 0 220 210" className="h-48 w-52 shrink-0" role="img" aria-label="5-Axis Governance Scorecard">
+                  {[25, 50, 75, 100].map((ring) => (
+                    <polygon
+                      key={ring}
+                      points={axes.map((_, i) => pt(i, ring)).join(' ')}
+                      fill="none"
+                      stroke="rgba(148,163,184,0.25)"
+                      strokeWidth="1"
+                    />
+                  ))}
+                  {axes.map((_, i) => (
+                    <line
+                      key={i}
+                      x1={cx}
+                      y1={cy}
+                      x2={pt(i, 100).split(',')[0]}
+                      y2={pt(i, 100).split(',')[1]}
+                      stroke="rgba(148,163,184,0.25)"
+                      strokeWidth="1"
+                    />
+                  ))}
+                  <polygon
+                    points={polyPoints}
+                    fill="rgba(56,189,248,0.28)"
+                    stroke="#38bdf8"
+                    strokeWidth="2"
+                  />
+                </svg>
+                <div className="grid flex-1 grid-cols-2 gap-2.5 text-xs sm:grid-cols-3">
+                  {axes.map((a) => (
+                    <div key={a.label} className="rounded-lg border border-white/10 bg-slate-900/50 px-3 py-2">
+                      <p className="text-slate-400">{a.label}</p>
+                      <p className="mt-0.5 font-mono text-sm font-bold text-sky-300">{Math.round(a.value)}/100</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          );
+        })()}
+        <SectionView sectionKey="geography" countryCode={code} />
+        <SectionView sectionKey="demographics" countryCode={code} />
         <motion.section
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -362,10 +624,123 @@ export default function CountryDossierClient({
           })}
         </section>
 
+        {/* ACTIVE ALERTS BANNER */}
+        {activeAlerts.length > 0 && (
+          <div className="rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-200">
+            <div className="font-bold text-rose-300">
+              Active Alerts ({activeAlerts.length})
+              {freshnessDays !== null && (
+                <span className="ml-3 text-xs font-normal text-slate-400">
+                  Updated {freshnessDays} days ago
+                </span>
+              )}
+            </div>
+            <div className="mt-2 space-y-1.5">
+              {activeAlerts.map((a, idx) => (
+                <div key={idx} className="text-xs">
+                  <span className="font-semibold uppercase text-rose-300">[{a.severity}] </span>
+                  <span className="font-semibold text-white">{a.alert_title}: </span>
+                  <span className="text-slate-300">{a.trigger_rule_description}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {activeAlerts.length === 0 && freshnessDays !== null && (
+          <div className="text-right text-xs text-slate-400">
+            Updated {freshnessDays} days ago
+          </div>
+        )}
+
         {/* MAIN CONTENT: 2/3 Left (Diplomacy & Security) + 1/3 Right (Economy & Relations) */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {/* LEFT COLUMN (2/3) */}
           <div className="space-y-6 lg:col-span-2">
+            {/* RISK & OUTLOOK (Phase 1) */}
+            {(profile.risk_outlook?.overall_risk || profile.risk_outlook?.summary) && (
+              <section className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-6 backdrop-blur-md">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-lg font-bold text-white">Risk &amp; Strategic Outlook</h2>
+                  {profile.risk_outlook?.overall_risk && (
+                    <span className="rounded-full border border-amber-400/30 bg-amber-500/15 px-3 py-0.5 text-xs font-semibold text-amber-300">
+                      Risk: {profile.risk_outlook.overall_risk}
+                    </span>
+                  )}
+                </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 mb-3 text-xs">
+                  {profile.risk_outlook?.political_stability && (
+                    <div className="rounded-xl border border-white/10 bg-slate-900/50 p-3">
+                      <span className="text-slate-400">Political Stability: </span>
+                      <span className="font-medium text-slate-200">{profile.risk_outlook.political_stability}</span>
+                    </div>
+                  )}
+                  {profile.risk_outlook?.economic_outlook && (
+                    <div className="rounded-xl border border-white/10 bg-slate-900/50 p-3">
+                      <span className="text-slate-400">Economic Outlook: </span>
+                      <span className="font-medium text-slate-200">{profile.risk_outlook.economic_outlook}</span>
+                    </div>
+                  )}
+                </div>
+                {profile.risk_outlook?.summary && (
+                  <p className="text-sm leading-relaxed text-slate-300">{profile.risk_outlook.summary}</p>
+                )}
+              </section>
+            )}
+
+            {/* ENERGY & CRITICAL MINERALS */}
+            <SectionView sectionKey="energy" countryCode={code} />
+
+            {/* TECHNOLOGY, CYBER & SPACE */}
+            <SectionView sectionKey="cyber_tech" countryCode={code} />
+
+            {/* UPCOMING EVENTS (next 90 days) */}
+            {upcomingEvents.length > 0 && (
+              <section className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-md">
+                <h2 className="mb-4 text-lg font-bold text-white">Upcoming Events (Next 90 Days)</h2>
+                <div className="space-y-3 border-l-2 border-teal-500/40 pl-4">
+                  {upcomingEvents.map((ev, idx) => (
+                    <div key={idx} className="text-sm">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-bold text-teal-400">{ev.start_date}</span>
+                        <span className="rounded bg-white/10 px-2 py-0.5 text-[11px] uppercase text-slate-300">
+                          {ev.event_type}
+                        </span>
+                        <span className="font-semibold text-white">{ev.event_title}</span>
+                      </div>
+                      {ev.description && (
+                        <p className="mt-1 text-xs leading-relaxed text-slate-300">{ev.description}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* DEMOGRAPHICS & SOCIETY */}
+            <SectionView sectionKey="demographics" countryCode={code} initialEntries={dossierSections.demographics ?? []} />
+
+            {/* GEOGRAPHY, RESOURCES & ENVIRONMENT */}
+            <SectionView sectionKey="geography" countryCode={code} initialEntries={dossierSections.geography ?? []} />
+
+            {/* HUMAN RIGHTS & GOVERNANCE */}
+            <SectionView sectionKey="governance_rights" countryCode={code} initialEntries={dossierSections.governance_rights ?? []} />
+
+            {/* INFRASTRUCTURE & CONNECTIVITY */}
+            <SectionView sectionKey="infrastructure" countryCode={code} initialEntries={dossierSections.infrastructure ?? []} />
+
+            {/* LEGAL, TREATIES & COMPLIANCE */}
+            <SectionView sectionKey="treaties" countryCode={code} initialEntries={dossierSections.treaties ?? []} />
+
+            {/* CULTURE & SOFT POWER */}
+            <SectionView sectionKey="soft_power" countryCode={code} initialEntries={dossierSections.soft_power ?? []} />
+
+            {/* DISINFORMATION & INFLUENCE */}
+            <SectionView sectionKey="disinfo" countryCode={code} initialEntries={dossierSections.disinfo ?? []} />
+
+            {/* HEALTH & PANDEMIC SECURITY */}
+            <SectionView sectionKey="health" countryCode={code} initialEntries={dossierSections.health ?? []} />
+
             {/* E) SECURITY & CONFLICT */}
             <section className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-md">
               <div className="mb-4 flex items-center justify-between">
@@ -660,6 +1035,520 @@ export default function CountryDossierClient({
             </div>
           )}
         </section>
+        {(() => {
+          const domainEntries = Object.entries(dossierSections || {}).filter(
+            ([, list]) => Array.isArray(list) && list.length > 0
+          );
+
+          const formatVal = (v: any): string => {
+            if (v === null || v === undefined || v === '') return '';
+            if (Array.isArray(v)) {
+              return v
+                .map((it) =>
+                  it && typeof it === 'object'
+                    ? Object.entries(it)
+                      .filter(([, fv]) => fv !== null && fv !== undefined && fv !== '')
+                      .map(([fk, fv]) => `${fk}: ${String(fv)}`)
+                      .join(' · ')
+                    : String(it)
+                )
+                .filter(Boolean)
+                .join(' • ');
+            }
+            if (typeof v === 'object') {
+              return Object.entries(v)
+                .filter(([, fv]) => fv !== null && fv !== undefined && fv !== '')
+                .map(([fk, fv]) => `${fk}: ${String(fv)}`)
+                .join(' · ');
+            }
+            return String(v);
+          };
+
+          const dossierGroups: Array<{
+            id: string;
+            title: string;
+            keys: string[];
+            icon: any;
+            accent: string;
+          }> = [
+              {
+                id: 'A',
+                title: 'Group A · Identity',
+                keys: ['headline', 'summary', 'body', 'why_it_matters', 'impact'],
+                icon: Fingerprint,
+                accent: 'text-teal-600 dark:text-teal-400 border-teal-500/25 bg-teal-500/10',
+              },
+              {
+                id: 'B',
+                title: 'Group B · Analysis',
+                keys: ['trend', 'outlook', 'caveats', 'methodology'],
+                icon: TrendingUp,
+                accent: 'text-sky-600 dark:text-sky-400 border-sky-500/25 bg-sky-500/10',
+              },
+              {
+                id: 'C',
+                title: 'Group C · Metrics',
+                keys: ['key_numbers', 'as_of'],
+                icon: BarChart3,
+                accent: 'text-violet-600 dark:text-violet-400 border-violet-500/25 bg-violet-500/10',
+              },
+              {
+                id: 'D',
+                title: 'Group D · Source',
+                keys: ['source_type', 'confidence_rationale', 'contradicting_sources'],
+                icon: Database,
+                accent: 'text-amber-600 dark:text-amber-400 border-amber-500/25 bg-amber-500/10',
+              },
+              {
+                id: 'E',
+                title: 'Group E · Actors',
+                keys: ['actors', 'geographic_scope'],
+                icon: Users,
+                accent: 'text-emerald-600 dark:text-emerald-400 border-emerald-500/25 bg-emerald-500/10',
+              },
+              {
+                id: 'F',
+                title: 'Group F · Links',
+                keys: ['related_sections', 'related_countries', 'tags'],
+                icon: Link2,
+                accent: 'text-indigo-600 dark:text-indigo-400 border-indigo-500/25 bg-indigo-500/10',
+              },
+              {
+                id: 'G',
+                title: 'Group G · Governance',
+                keys: ['analyst', 'classification', 'severity_rationale', 'review_cycle'],
+                icon: Scale,
+                accent: 'text-rose-600 dark:text-rose-400 border-rose-500/25 bg-rose-500/10',
+              },
+            ];
+
+          return (
+            <section className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-500/30 bg-teal-500/10 text-teal-600 dark:text-teal-400">
+                    <Layers className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+                      Section Intelligence Dossier (Groups A–G)
+                    </h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Structured domain briefs, analysis, metrics, sources, actors, links &amp; governance
+                    </p>
+                  </div>
+                </div>
+                <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                  {domainEntries.length} domains
+                </span>
+              </div>
+
+              {domainEntries.length === 0 ? (
+                <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-400">
+                  No domain dossier records available yet for this country.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-5">
+                  {domainEntries.map(([secKey, list]) =>
+                    (list || []).map((entry: any) => {
+                      const p = entry?.payload || {};
+                      const groupedKeySet = new Set(dossierGroups.flatMap((g) => g.keys));
+                      const extraKeys = Object.keys(p).filter(
+                        (k) =>
+                          !groupedKeySet.has(k) &&
+                          p[k] !== null &&
+                          p[k] !== undefined &&
+                          p[k] !== ''
+                      );
+
+                      const trendText = formatVal(p.trend).toLowerCase();
+                      const isImproving =
+                        trendText.includes('improv') ||
+                        trendText.includes('up') ||
+                        trendText.includes('positive');
+                      const isDeclining =
+                        trendText.includes('declin') ||
+                        trendText.includes('worsen') ||
+                        trendText.includes('down') ||
+                        trendText.includes('negative');
+
+                      return (
+                        <article
+                          key={`${secKey}-${entry.id}`}
+                          className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/70 sm:p-5"
+                        >
+                          <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3 dark:border-slate-800">
+                            <div className="space-y-0.5">
+                              <h3 className="flex items-center gap-2 text-base font-semibold capitalize tracking-tight text-slate-900 dark:text-slate-100">
+                                <span className="h-2 w-2 rounded-full bg-teal-500" />
+                                {secKey.replace(/_/g, ' ')}
+                              </h3>
+                              {p.headline && (
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
+                                  {String(p.headline)}
+                                </p>
+                              )}
+                            </div>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {entry.confidence && (
+                                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+                                  <CheckCircle2 className="h-3 w-3" />
+                                  {entry.confidence}
+                                </span>
+                              )}
+                              {entry.status && (
+                                <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                                  {entry.status}
+                                </span>
+                              )}
+                              {entry.last_verified && (
+                                <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] text-slate-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
+                                  <Calendar className="h-3 w-3" />
+                                  Verified {String(entry.last_verified).slice(0, 10)}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                            {dossierGroups.map((grp) => {
+                              const GroupIcon = grp.icon;
+                              const items = grp.keys
+                                .map((k) => ({ k, txt: formatVal(p[k]), raw: p[k] }))
+                                .filter((it) => it.txt.length > 0);
+                              if (items.length === 0) return null;
+
+                              return (
+                                <div
+                                  key={grp.title}
+                                  className={`flex flex-col rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-slate-800/70 dark:bg-slate-950/60 ${grp.id === 'A' ? 'md:col-span-2 xl:col-span-1' : ''
+                                    }`}
+                                >
+                                  <div className="mb-2.5 flex items-center gap-1.5 border-b border-slate-200/70 pb-1.5 dark:border-slate-800/60">
+                                    <span
+                                      className={`flex h-5 w-5 items-center justify-center rounded border ${grp.accent}`}
+                                    >
+                                      <GroupIcon className="h-3 w-3" />
+                                    </span>
+                                    <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                                      {grp.title}
+                                    </span>
+                                  </div>
+
+                                  <dl className="space-y-2 text-xs">
+                                    {items.map(({ k, txt, raw }) => {
+                                      if (k === 'trend') {
+                                        return (
+                                          <div key={k} className="space-y-1">
+                                            <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                              Trend
+                                            </dt>
+                                            <dd>
+                                              <span
+                                                className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-medium ${isImproving
+                                                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                                                    : isDeclining
+                                                      ? 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300'
+                                                      : 'border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300'
+                                                  }`}
+                                              >
+                                                {isDeclining ? (
+                                                  <TrendingDown className="h-3.5 w-3.5 shrink-0" />
+                                                ) : (
+                                                  <TrendingUp className="h-3.5 w-3.5 shrink-0" />
+                                                )}
+                                                <span>{txt}</span>
+                                              </span>
+                                            </dd>
+                                          </div>
+                                        );
+                                      }
+
+                                      if (k === 'actors' && Array.isArray(raw)) {
+                                        return (
+                                          <div key={k} className="space-y-1">
+                                            <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                              Actors
+                                            </dt>
+                                            <dd className="flex flex-wrap gap-1.5">
+                                              {raw.map((actor: any, idx: number) => (
+                                                <span
+                                                  key={idx}
+                                                  className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                                                >
+                                                  {typeof actor === 'string'
+                                                    ? actor
+                                                    : actor?.name || JSON.stringify(actor)}
+                                                </span>
+                                              ))}
+                                            </dd>
+                                          </div>
+                                        );
+                                      }
+
+                                      if (k === 'key_numbers' && Array.isArray(raw)) {
+                                        return (
+                                          <div key={k} className="space-y-1">
+                                            <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                              Key Numbers
+                                            </dt>
+                                            <dd className="grid grid-cols-1 gap-1.5">
+                                              {raw.map((kn: any, idx: number) => {
+                                                if (kn && typeof kn === 'object') {
+                                                  const label =
+                                                    kn.label || kn.name || kn.metric || 'Metric';
+                                                  const value = kn.value ?? kn.score ?? '';
+                                                  const suffix = [
+                                                    kn.unit,
+                                                    kn.year ? `(${kn.year})` : '',
+                                                  ]
+                                                    .filter(Boolean)
+                                                    .join(' ');
+                                                  return (
+                                                    <div
+                                                      key={idx}
+                                                      className="flex items-center justify-between gap-2 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 dark:border-slate-800 dark:bg-slate-900/70"
+                                                    >
+                                                      <span className="truncate text-[11px] text-slate-600 dark:text-slate-300">
+                                                        {String(label)}
+                                                      </span>
+                                                      <span className="shrink-0 font-semibold text-teal-600 dark:text-teal-300">
+                                                        {String(value)} {suffix}
+                                                      </span>
+                                                    </div>
+                                                  );
+                                                }
+                                                return (
+                                                  <div
+                                                    key={idx}
+                                                    className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] text-slate-700 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-200"
+                                                  >
+                                                    {String(kn)}
+                                                  </div>
+                                                );
+                                              })}
+                                            </dd>
+                                          </div>
+                                        );
+                                      }
+
+                                      if (
+                                        (k === 'tags' ||
+                                          k === 'related_sections' ||
+                                          k === 'related_countries') &&
+                                        Array.isArray(raw)
+                                      ) {
+                                        return (
+                                          <div key={k} className="space-y-1">
+                                            <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                              {k.replace(/_/g, ' ')}
+                                            </dt>
+                                            <dd className="flex flex-wrap gap-1.5">
+                                              {raw.map((item: any, idx: number) => (
+                                                <span
+                                                  key={idx}
+                                                  className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[10px] font-medium text-indigo-700 dark:text-indigo-300"
+                                                >
+                                                  {typeof item === 'string'
+                                                    ? item
+                                                    : item?.name ||
+                                                    item?.code ||
+                                                    JSON.stringify(item)}
+                                                </span>
+                                              ))}
+                                            </dd>
+                                          </div>
+                                        );
+                                      }
+
+                                      return (
+                                        <div
+                                          key={k}
+                                          className="border-b border-slate-200/60 pb-1.5 last:border-b-0 last:pb-0 dark:border-slate-800/50"
+                                        >
+                                          <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                            {k.replace(/_/g, ' ')}
+                                          </dt>
+                                          <dd className="mt-0.5 whitespace-pre-wrap break-words leading-relaxed text-slate-800 dark:text-slate-200">
+                                            {txt}
+                                          </dd>
+                                        </div>
+                                      );
+                                    })}
+                                  </dl>
+                                </div>
+                              );
+                            })}
+
+                            {extraKeys.length > 0 && (
+                              <div className="flex flex-col rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-slate-800/70 dark:bg-slate-950/60">
+                                <div className="mb-2.5 flex items-center gap-1.5 border-b border-slate-200/70 pb-1.5 dark:border-slate-800/60">
+                                  <span className="flex h-5 w-5 items-center justify-center rounded border border-slate-300 bg-white text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
+                                    <Sparkles className="h-3 w-3" />
+                                  </span>
+                                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                                    Additional Fields
+                                  </span>
+                                </div>
+                                <dl className="space-y-2 text-xs">
+                                  {extraKeys.map((k) => {
+                                    const txt = formatVal(p[k]);
+                                    return (
+                                      <div
+                                        key={k}
+                                        className="border-b border-slate-200/60 pb-1.5 last:border-b-0 last:pb-0 dark:border-slate-800/50"
+                                      >
+                                        <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                          {k.replace(/_/g, ' ')}
+                                        </dt>
+                                        <dd className="mt-0.5 whitespace-pre-wrap break-words leading-relaxed text-slate-800 dark:text-slate-200">
+                                          {txt}
+                                        </dd>
+                                      </div>
+                                    );
+                                  })}
+                                </dl>
+                              </div>
+                            )}
+                          </div>
+                        </article>
+                      );
+                    })
+                  )}
+                </div>
+              )}
+            </section>
+          );
+        })()}
+
+        {/* Extended Country Intelligence & Dossier */}
+        {(() => {
+          const extendedSections = [
+            { key: 'demographics_society', title: 'Demographics & Society' },
+            { key: 'resources_environment', title: 'Resources & Environment' },
+            { key: 'energy_minerals', title: 'Energy & Critical Minerals' },
+            { key: 'tech_cyber_space', title: 'Technology, Cyber & Space' },
+            { key: 'human_rights_governance', title: 'Human Rights & Governance' },
+            { key: 'infrastructure_connectivity', title: 'Infrastructure & Connectivity' },
+            { key: 'risk_outlook', title: 'Risk & Strategic Outlook' },
+            { key: 'calendar_events', title: 'Upcoming Calendar & Summits' },
+            { key: 'finance_investment', title: 'Finance & Investment' },
+            { key: 'legal_treaties', title: 'Treaties & International Law' },
+            { key: 'culture_soft_power', title: 'Culture & Soft Power' },
+            { key: 'disinformation_influence', title: 'Disinformation & Influence' },
+            { key: 'health_pandemic', title: 'Health & Pandemic Preparedness' },
+            { key: 'sources_methodology', title: 'Sources & Methodology' },
+          ];
+
+          const parseObj = (raw: unknown): Record<string, unknown> => {
+            if (!raw) return {};
+            if (typeof raw === 'object' && !Array.isArray(raw)) return raw as Record<string, unknown>;
+            if (typeof raw === 'string') {
+              try {
+                const parsed = JSON.parse(raw);
+                return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+              } catch {
+                return {};
+              }
+            }
+            return {};
+          };
+
+          const formatVal = (val: unknown): string => {
+            if (Array.isArray(val)) {
+              return val
+                .map((item) =>
+                  item && typeof item === 'object'
+                    ? Object.values(item as Record<string, unknown>)
+                      .filter(Boolean)
+                      .join(' — ')
+                    : String(item)
+                )
+                .join(' • ');
+            }
+            if (val && typeof val === 'object') {
+              return Object.entries(val as Record<string, unknown>)
+                .filter(([, fv]) => fv !== null && fv !== undefined && fv !== '')
+                .map(([fk, fv]) => `${fk.replace(/_/g, ' ')}: ${String(fv)}`)
+                .join(' · ');
+            }
+            return String(val);
+          };
+
+          const populated = extendedSections
+            .map((sec) => {
+              const obj = parseObj((profile as Record<string, unknown>)?.[sec.key]);
+              const entries = Object.entries(obj).filter(
+                ([, v]) => v !== null && v !== undefined && v !== '' && !(Array.isArray(v) && v.length === 0)
+              );
+              return { ...sec, entries };
+            })
+            .filter((sec) => sec.entries.length > 0);
+
+          if (populated.length === 0) return null;
+
+          return (
+            <section className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-500/30 bg-teal-500/10 text-teal-600 dark:text-teal-400">
+                    <Globe className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+                      Extended Country Intelligence
+                    </h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Additional verified country profile &amp; domain indicators
+                    </p>
+                  </div>
+                </div>
+                <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                  {populated.length} sections
+                </span>
+              </div>
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                {populated.map(({ key, title, entries }) => (
+                  <div
+                    key={key}
+                    className="break-inside-avoid rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/70"
+                  >
+                    <div className="mb-2.5 flex items-center justify-between border-b border-slate-100 pb-2 dark:border-slate-800">
+                      <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-teal-600 dark:text-teal-400">
+                        <span className="h-1.5 w-1.5 rounded-full bg-teal-500" />
+                        {title}
+                      </h3>
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                        {entries.length}
+                      </span>
+                    </div>
+                    <dl className="grid grid-cols-1 gap-x-5 gap-y-2 text-xs sm:grid-cols-2">
+                      {entries.map(([k, v]) => {
+                        const display = formatVal(v);
+                        const isWide =
+                          display.length > 70 || Array.isArray(v) || (v !== null && typeof v === 'object');
+                        return (
+                          <div
+                            key={k}
+                            className={`border-b border-slate-100 pb-1.5 last:border-b-0 dark:border-slate-800/60 ${isWide ? 'sm:col-span-2' : ''
+                              }`}
+                          >
+                            <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                              {k.replace(/_/g, ' ')}
+                            </dt>
+                            <dd className="mt-0.5 break-words leading-snug text-slate-800 dark:text-slate-200">
+                              {display}
+                            </dd>
+                          </div>
+                        );
+                      })}
+                    </dl>
+                  </div>
+                ))}
+              </div>
+            </section>
+          );
+        })()}
       </main>
     </div>
   );

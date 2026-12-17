@@ -542,79 +542,75 @@ export default function AdminCalendarPage() {
         )}
 
         {/* ── Top Metric Cards Grid ─────────────────────────────────────────── */}
-        <div className="flex-shrink-0 border-b border-slate-800/80 bg-[#080d18] px-4 sm:px-6 py-3">
+        <div className="flex-shrink-0 border-b border-slate-800/80 bg-[#070b14] px-4 sm:px-6 py-2.5">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {/* Stat 1: Total Events */}
-            <div className="rounded-xl border border-slate-800/90 bg-slate-900/70 p-3 flex items-center justify-between">
+            <div className="rounded-xl border border-slate-800/80 bg-[#0c1220] px-3.5 py-2.5 flex items-center justify-between">
               <div>
-                <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider block">
+                <span className="text-[10px] text-slate-400 uppercase font-semibold tracking-wider block">
                   Total Events
                 </span>
-                <span className="text-lg font-extrabold text-white font-mono">{stats.total}</span>
-                <span className="text-[10px] text-slate-500 block">Across 3 Desks</span>
+                <span className="text-xl font-bold text-white font-mono">{stats.total}</span>
               </div>
-              <div className="h-8 w-8 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
-                <CalendarDays size={16} />
+              <div className="h-8 w-8 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400">
+                <CalendarDays size={15} />
               </div>
             </div>
 
             {/* Stat 2: Upcoming in 7 Days */}
-            <div className="rounded-xl border border-cyan-500/20 bg-slate-900/70 p-3 flex items-center justify-between">
+            <div className="rounded-xl border border-slate-800/80 bg-[#0c1220] px-3.5 py-2.5 flex items-center justify-between">
               <div>
-                <span className="text-[10px] text-cyan-400 uppercase font-bold tracking-wider block">
+                <span className="text-[10px] text-cyan-400 uppercase font-semibold tracking-wider block">
                   Next 7 Days
                 </span>
-                <span className="text-lg font-extrabold text-cyan-300 font-mono">{stats.upcoming7Days}</span>
-                <span className="text-[10px] text-slate-400 block">Active Catalysts</span>
+                <span className="text-xl font-bold text-cyan-300 font-mono">{stats.upcoming7Days}</span>
               </div>
-              <div className="h-8 w-8 rounded-lg bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center text-cyan-300">
-                <Clock size={16} />
+              <div className="h-8 w-8 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-300">
+                <Clock size={15} />
               </div>
             </div>
 
             {/* Stat 3: High Impact Volatility */}
-            <div className="rounded-xl border border-rose-500/20 bg-slate-900/70 p-3 flex items-center justify-between">
+            <div className="rounded-xl border border-slate-800/80 bg-[#0c1220] px-3.5 py-2.5 flex items-center justify-between">
               <div>
-                <span className="text-[10px] text-rose-400 uppercase font-bold tracking-wider block">
+                <span className="text-[10px] text-rose-400 uppercase font-semibold tracking-wider block">
                   High Impact
                 </span>
-                <span className="text-lg font-extrabold text-rose-300 font-mono">{stats.highImpact}</span>
-                <span className="text-[10px] text-slate-400 block">Market Movers</span>
+                <span className="text-xl font-bold text-rose-300 font-mono">{stats.highImpact}</span>
               </div>
-              <div className="h-8 w-8 rounded-lg bg-rose-500/15 border border-rose-500/40 flex items-center justify-center text-rose-400">
-                <Zap size={16} className="fill-rose-400" />
+              <div className="h-8 w-8 rounded-lg bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400">
+                <Zap size={15} className="fill-rose-400" />
               </div>
             </div>
 
             {/* Stat 4: Active Status */}
-            <div className="rounded-xl border border-emerald-500/20 bg-slate-900/70 p-3 flex items-center justify-between">
+            <div className="rounded-xl border border-slate-800/80 bg-[#0c1220] px-3.5 py-2.5 flex items-center justify-between">
               <div>
-                <span className="text-[10px] text-emerald-400 uppercase font-bold tracking-wider block">
+                <span className="text-[10px] text-emerald-400 uppercase font-semibold tracking-wider block">
                   Production Live
                 </span>
-                <span className="text-lg font-extrabold text-emerald-300 font-mono">{stats.active}</span>
-                <span className="text-[10px] text-slate-400 block">100% Published</span>
+                <span className="text-xl font-bold text-emerald-300 font-mono">{stats.active}</span>
               </div>
-              <div className="h-8 w-8 rounded-lg bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
-                <CheckCircle2 size={16} />
+              <div className="h-8 w-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                <CheckCircle2 size={15} />
               </div>
             </div>
           </div>
         </div>
 
         {/* ── Filter & Search Control Center ─────────────────────────────────── */}
-        <div className="flex-shrink-0 border-b border-slate-800/80 bg-[#090e1b] px-4 sm:px-6 py-3 space-y-3">
+        <div className="flex-shrink-0 border-b border-slate-800/80 bg-[#090d16] px-4 sm:px-6 py-2.5 space-y-2.5">
           {/* Row 1: Search + Timeframe Range + Region Selector */}
           <div className="flex flex-wrap items-center gap-2.5">
             {/* Search Input */}
-            <div className="relative flex-1 min-w-[200px] sm:min-w-[260px]">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <div className="relative flex-1 max-w-sm min-w-[200px]">
+              <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search event title, symbol, authority, notes…"
-                className="w-full rounded-xl border border-slate-700/80 bg-slate-900/90 pl-9 pr-8 py-1.5 text-xs text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-hidden"
+                placeholder="Search event title, symbol, authority…"
+                className="h-8 w-full rounded-lg border border-slate-800 bg-[#070b14] pl-8 pr-7 text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-500/60 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
               />
               {searchQuery && (
                 <button
@@ -625,81 +621,6 @@ export default function AdminCalendarPage() {
                   <X size={13} />
                 </button>
               )}
-            </div>
-
-            {/* Timeframe Scope Selector */}
-            <div className="flex items-center gap-1 bg-slate-900/90 rounded-xl p-1 border border-slate-800 text-xs shrink-0">
-              <span className="text-[10px] uppercase font-bold text-slate-400 px-2">Window:</span>
-              {(
-                [
-                  { key: 'upcoming', label: 'Upcoming Only' },
-                  { key: 'this_week', label: 'Next 7 Days' },
-                  { key: 'this_month', label: 'This Month' },
-                  { key: 'all', label: 'All Timeline' },
-                ] as const
-              ).map((tf) => (
-                <button
-                  key={tf.key}
-                  type="button"
-                  onClick={() => setTimeframeFilter(tf.key)}
-                  className={`rounded-lg px-2.5 py-1 font-bold transition text-xs ${
-                    timeframeFilter === tf.key
-                      ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  {tf.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Country Selector */}
-            <div className="flex items-center gap-1 bg-slate-900/90 rounded-xl p-1 border border-slate-800 text-xs shrink-0">
-              {(['all', 'IN', 'US', 'GLOBAL'] as const).map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setCountryFilter(c)}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-bold transition flex items-center gap-1.5 ${
-                    countryFilter === c ? 'bg-slate-700 text-white shadow-xs' : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  {c === 'all' ? (
-                    <span>All Regions</span>
-                  ) : c === 'IN' ? (
-                    <>
-                      <CountryFlag iso="in" size={13} />
-                      <span>India</span>
-                    </>
-                  ) : c === 'US' ? (
-                    <>
-                      <CountryFlag iso="us" size={13} />
-                      <span>US</span>
-                    </>
-                  ) : (
-                    <>
-                      <Globe size={11} className="text-violet-400" />
-                      <span>Global</span>
-                    </>
-                  )}
-                </button>
-              ))}
-            </div>
-
-            {/* Impact Filter */}
-            <div className="flex items-center gap-1 bg-slate-900/90 rounded-xl p-1 border border-slate-800 text-xs shrink-0">
-              {(['all', 'high'] as const).map((imp) => (
-                <button
-                  key={imp}
-                  type="button"
-                  onClick={() => setImpactFilter(imp)}
-                  className={`rounded-lg px-2.5 py-1 font-bold capitalize transition ${
-                    impactFilter === imp ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  {imp === 'all' ? 'All Impact' : '⚡ High Impact Only'}
-                </button>
-              ))}
             </div>
 
             {/* View Mode Toggle (Table vs Cards) */}
@@ -767,9 +688,29 @@ export default function AdminCalendarPage() {
         {/* ── Main Chronological Event Timeline ──────────────────────────────── */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-20 text-center text-slate-400">
-              <Loader2 size={32} className="animate-spin text-cyan-400 mb-3" />
-              <p className="text-sm font-semibold">Loading calendar workstation…</p>
+            <div className="min-h-[420px] rounded-2xl border border-slate-800/80 bg-[#0c1220] p-4 space-y-3 animate-pulse">
+              <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                <div className="h-4 w-36 rounded bg-slate-800" />
+                <div className="h-4 w-20 rounded bg-slate-800/80" />
+              </div>
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="flex items-center justify-between gap-4 rounded-xl border border-slate-800/60 bg-[#070b14] p-3.5"
+                >
+                  <div className="flex items-center gap-3 flex-1">
+                    <div className="h-9 w-9 rounded-lg bg-slate-800 shrink-0" />
+                    <div className="space-y-2 flex-1">
+                      <div className="h-3.5 w-2/3 rounded bg-slate-800" />
+                      <div className="h-3 w-1/3 rounded bg-slate-800/70" />
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <div className="h-6 w-16 rounded-full bg-slate-800" />
+                    <div className="h-6 w-20 rounded-lg bg-slate-800/80" />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : fetchError ? (
             <div className="rounded-2xl border border-rose-500/30 bg-rose-950/20 p-8 text-center">
@@ -785,7 +726,7 @@ export default function AdminCalendarPage() {
               </button>
             </div>
           ) : filteredEvents.length === 0 ? (
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-12 text-center">
+            <div className="min-h-[420px] flex flex-col items-center justify-center rounded-2xl border border-slate-800/80 bg-[#0c1220]/60 p-10 text-center">
               <CalendarDays size={36} className="mx-auto text-slate-600 mb-3" />
               <h3 className="text-base font-bold text-white">No calendar events found</h3>
               <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
@@ -1490,6 +1431,83 @@ export default function AdminCalendarPage() {
               </div>
             ))
           )}
+        </div>
+        {/* Floating Bottom Filter Panel */}
+        <div className="sticky bottom-4 z-30 mx-auto w-fit max-w-[95vw] px-3 py-2 rounded-2xl border border-slate-700/80 bg-[#090d16]/95 backdrop-blur-md shadow-2xl flex flex-wrap items-center justify-center gap-2">
+          {/* Timeframe Scope Selector */}
+          <div className="flex items-center gap-1 bg-slate-900/90 rounded-xl p-1 border border-slate-800 text-xs shrink-0">
+            <span className="text-[10px] uppercase font-bold text-slate-400 px-2">Window:</span>
+            {(
+              [
+                { key: 'upcoming', label: 'Upcoming Only' },
+                { key: 'this_week', label: 'Next 7 Days' },
+                { key: 'this_month', label: 'This Month' },
+                { key: 'all', label: 'All Timeline' },
+              ] as const
+            ).map((tf) => (
+              <button
+                key={tf.key}
+                type="button"
+                onClick={() => setTimeframeFilter(tf.key)}
+                className={`rounded-lg px-2.5 py-1 font-bold transition text-xs ${
+                  timeframeFilter === tf.key
+                    ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {tf.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Country Selector */}
+          <div className="flex items-center gap-1 bg-slate-900/90 rounded-xl p-1 border border-slate-800 text-xs shrink-0">
+            {(['all', 'IN', 'US', 'GLOBAL'] as const).map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setCountryFilter(c)}
+                className={`rounded-lg px-2.5 py-1 text-xs font-bold transition flex items-center gap-1.5 ${
+                  countryFilter === c ? 'bg-slate-700 text-white shadow-xs' : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {c === 'all' ? (
+                  <span>All Regions</span>
+                ) : c === 'IN' ? (
+                  <>
+                    <CountryFlag iso="in" size={13} />
+                    <span>India</span>
+                  </>
+                ) : c === 'US' ? (
+                  <>
+                    <CountryFlag iso="us" size={13} />
+                    <span>US</span>
+                  </>
+                ) : (
+                  <>
+                    <Globe size={11} className="text-violet-400" />
+                    <span>Global</span>
+                  </>
+                )}
+              </button>
+            ))}
+          </div>
+
+          {/* Impact Filter */}
+          <div className="flex items-center gap-1 bg-slate-900/90 rounded-xl p-1 border border-slate-800 text-xs shrink-0">
+            {(['all', 'high'] as const).map((imp) => (
+              <button
+                key={imp}
+                type="button"
+                onClick={() => setImpactFilter(imp)}
+                className={`rounded-lg px-2.5 py-1 font-bold capitalize transition ${
+                  impactFilter === imp ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {imp === 'all' ? 'All Impact' : '⚡ High Impact Only'}
+              </button>
+            ))}
+          </div>
         </div>
       </main>
 

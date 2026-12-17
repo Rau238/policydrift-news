@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { getCountryHref } from '../../lib/country/slug';
 import Link from 'next/link';
 import { MapContainer, TileLayer, GeoJSON, Popup, useMap } from 'react-leaflet';
 import type { Layer } from 'leaflet';
@@ -619,7 +620,7 @@ export default function WorldMapClient() {
                   </div>
                 )}
                 <Link
-                  href={`/country/${activeProfile.code}`}
+                  href={getCountryHref(activeProfile.code, activeProfile.name_en)}
                   className="inline-block mt-1 px-3 py-1.5 bg-slate-900 !text-white text-xs font-medium rounded-md hover:bg-slate-800 transition"
                 >
                   View full profile →

@@ -1,11 +1,22 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { siteName } from '@/lib/site';
+import { absoluteUrl, siteName } from '@/lib/site';
 import { SearchClient } from './SearchClient';
 
 export const metadata: Metadata = {
   title: `Search Stories & Topics | ${siteName}`,
   description: `Search verified news stories, breaking reports, market analysis, and desk archives across ${siteName}.`,
+  alternates: {
+    canonical: absoluteUrl('/search'),
+  },
+  robots: {
+    index: false,
+    follow: true,
+    googleBot: {
+      index: false,
+      follow: true,
+    },
+  },
 };
 
 export default function SearchPage({

@@ -41,12 +41,16 @@ export async function listCountries(query) {
   const search = (query.search || '').trim();
   const sortByCompleteness = query.sort === 'data_completeness';
   const order = String(query.order || 'desc').toLowerCase() === 'asc' ? 'asc' : 'desc';
+  const includeInactive = query.include_inactive === 'true' || query.include_inactive === '1';
 
   const result = await repo.findAll({
     page: sortByCompleteness ? 1 : page,
     limit: sortByCompleteness ? 250 : limit,
     region,
     search,
+    includeInactive,
+    sort: sortByCompleteness ? '' : (query.sort || '').trim(),
+    order,
   });
 
   const rows = result.items || result.rows || result.countries || [];

@@ -25,7 +25,7 @@ const websiteId = () => `${absoluteUrl('/')}#website`;
  */
 export function siteGraphJsonLd() {
   const base = absoluteUrl('/');
-  const logo = absoluteUrl('/images/brand-logo.svg');
+  const logo = absoluteUrl('/apple-touch-icon.png');
   const mail = contactEmail();
   return {
     '@context': 'https://schema.org',
@@ -179,9 +179,9 @@ export function newsArticleJsonLd(params: {
           url: absoluteUrl('/'),
           logo: {
             '@type': 'ImageObject',
-            url: absoluteUrl('/images/brand-logo.svg'),
-            width: 512,
-            height: 512,
+            url: absoluteUrl('/apple-touch-icon.png'),
+            width: 180,
+            height: 180,
           },
           publishingPrinciples: absoluteUrl('/editorial'),
           correctionsPolicy: absoluteUrl('/editorial'),

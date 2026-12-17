@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { CountryFlag } from '../../../../packages/ui/src/components/CountryFlag';
+import { getCountryHref } from '../../lib/country/slug';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,6 +15,8 @@ interface CountryItem {
   subregion: string | null;
   flag_url: string | null;
   data_completeness: number;
+  risk_tier?: string | null;
+  is_active?: number | boolean;
 }
 
 interface CountriesResponse {
@@ -49,7 +52,10 @@ export default async function CountriesDirectoryPage({
 }) {
   const sp = await searchParams;
   const currentPage = Math.max(parseInt(sp.page || '1', 10) || 1, 1);
-  const { items: countries, total } = await fetchCountries(currentPage);
+  const { items: rawCountries, total } = await fetchCountries(currentPage);
+  const countries = rawCountries.filter(
+    (c) => c.is_active === undefined || c.is_active === 1 || c.is_active === true
+  );
   const totalPages = Math.max(Math.ceil(total / PAGE_SIZE), 1);
 
   return (
@@ -74,8 +80,8 @@ export default async function CountriesDirectoryPage({
           {countries.map((c) => (
             <Link
               key={c.code}
-              href={`/country/${c.code}`}
-              className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-blue-400 hover:shadow-md"
+              href={getCountryHref(c.code, c.name_en)}
+              className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-blue-400 hover:shadow-md"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-2 text-base font-semibold text-slate-900">
@@ -91,6 +97,12 @@ export default async function CountriesDirectoryPage({
                   {[c.region, c.subregion].filter(Boolean).join(' · ')}
                 </p>
               )}
+              <div className="mt-2 flex items-center justify-between text-[11px]">
+                <span className="text-slate-400">Risk</span>
+                <span className="rounded bg-slate-100 px-2 py-0.5 font-semibold uppercase text-slate-700">
+                  {c.risk_tier || 'Unrated'}
+                </span>
+              </div>
             </Link>
           ))}
         </div>

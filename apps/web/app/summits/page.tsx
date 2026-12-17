@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { getCountryHref } from '../../lib/country/slug';
 import { motion } from 'framer-motion';
 import { Calendar, Globe, MapPin, Radar, Radio, Search } from 'lucide-react';
 import { CountryFlag } from '../../../../packages/ui/src/components/CountryFlag';
@@ -317,7 +318,7 @@ export default function SummitsPage() {
                     )}
                     {s.host_country && (
                       <Link
-                        href={`/country/${s.host_country}`}
+                        href={getCountryHref(s.host_country, countryNames[s.host_country.toUpperCase()])}
                         className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 font-mono text-xs font-semibold text-cyan-300 hover:border-cyan-400/40"
                       >
                         <span>Host:</span>
@@ -348,7 +349,7 @@ export default function SummitsPage() {
                         {participants.map((c) => (
                           <Link
                             key={c}
-                            href={`/country/${c}`}
+                            href={getCountryHref(c, countryNames[c])}
                             className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:border-cyan-400/40 hover:bg-white/10 hover:text-white"
                           >
                             <CountryFlag iso={countryAlpha2[c] || c} size={14} />

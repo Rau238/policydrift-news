@@ -34,6 +34,7 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 import { AdminSidebar } from '../_components/AdminSidebar';
+import { DatePickerPopover } from '../_components/DatePickerPopover';
 import { AdminConfirmModal, type ConfirmDialogState } from '@/components/AdminConfirmModal';
 import { apiFetch } from '@/lib/api';
 
@@ -80,7 +81,7 @@ export default function AdminQuizPage() {
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
-  const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
+  const [viewMode, setViewMode] = useState<'table' | 'cards'>('cards');
 
   // Modal / Form state
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -477,110 +478,104 @@ export default function AdminQuizPage() {
         )}
 
         {/* Main Content Body - Full Width Optimized */}
-        <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 2xl:px-10 py-5 space-y-5">
+        <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 2xl:px-10 py-3.5 space-y-3.5">
           {/* Top Metric Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-            <div className="rounded-3xl border border-slate-800/90 bg-gradient-to-br from-[#0c121e] to-[#090d16] p-4 sm:p-5 shadow-xs">
-              <div className="flex items-center justify-between text-slate-400 mb-2">
-                <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">Total Questions</span>
-                <div className="p-1.5 rounded-xl bg-teal-500/10 text-teal-400 border border-teal-500/20">
-                  <HelpCircle size={15} />
-                </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="rounded-xl border border-slate-800/80 bg-[#0c1220] px-3.5 py-2.5 flex items-center justify-between">
+              <div>
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Total Questions</div>
+                <div className="text-xl font-bold text-white font-mono leading-tight mt-0.5">{metrics.total}</div>
               </div>
-              <div className="text-2xl sm:text-3xl font-black text-white font-mono">{metrics.total}</div>
-              <div className="mt-1 text-[11px] text-slate-500 font-medium">In database archive</div>
+              <div className="p-2 rounded-lg bg-teal-500/10 text-teal-400 border border-teal-500/20">
+                <HelpCircle size={15} />
+              </div>
             </div>
 
-            <div className="rounded-3xl border border-slate-800/90 bg-gradient-to-br from-[#0c121e] to-[#090d16] p-4 sm:p-5 shadow-xs">
-              <div className="flex items-center justify-between text-slate-400 mb-2">
-                <span className="text-[11px] font-black uppercase tracking-wider text-emerald-400">Active Live</span>
-                <div className="p-1.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  <CheckCircle2 size={15} />
-                </div>
+            <div className="rounded-xl border border-slate-800/80 bg-[#0c1220] px-3.5 py-2.5 flex items-center justify-between">
+              <div>
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">Active Live</div>
+                <div className="text-xl font-bold text-emerald-400 font-mono leading-tight mt-0.5">{metrics.active}</div>
               </div>
-              <div className="text-2xl sm:text-3xl font-black text-emerald-400 font-mono">{metrics.active}</div>
-              <div className="mt-1 text-[11px] text-slate-500 font-medium">Visible to players</div>
+              <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <CheckCircle2 size={15} />
+              </div>
             </div>
 
-            <div className="rounded-3xl border border-slate-800/90 bg-gradient-to-br from-[#0c121e] to-[#090d16] p-4 sm:p-5 shadow-xs">
-              <div className="flex items-center justify-between text-slate-400 mb-2">
-                <span className="text-[11px] font-black uppercase tracking-wider text-amber-400">Desks Tested</span>
-                <div className="p-1.5 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                  <Target size={15} />
-                </div>
+            <div className="rounded-xl border border-slate-800/80 bg-[#0c1220] px-3.5 py-2.5 flex items-center justify-between">
+              <div>
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-amber-400">Desks Tested</div>
+                <div className="text-xl font-bold text-amber-400 font-mono leading-tight mt-0.5">{metrics.categories}</div>
               </div>
-              <div className="text-2xl sm:text-3xl font-black text-amber-400 font-mono">{metrics.categories}</div>
-              <div className="mt-1 text-[11px] text-slate-500 font-medium">Categories covered</div>
+              <div className="p-2 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                <Target size={15} />
+              </div>
             </div>
 
-            <div className="rounded-3xl border border-slate-800/90 bg-gradient-to-br from-[#0c121e] to-[#090d16] p-4 sm:p-5 shadow-xs">
-              <div className="flex items-center justify-between text-slate-400 mb-2">
-                <span className="text-[11px] font-black uppercase tracking-wider text-cyan-400">Editions</span>
-                <div className="p-1.5 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-                  <Calendar size={15} />
-                </div>
+            <div className="rounded-xl border border-slate-800/80 bg-[#0c1220] px-3.5 py-2.5 flex items-center justify-between">
+              <div>
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-400">Editions</div>
+                <div className="text-xl font-bold text-cyan-400 font-mono leading-tight mt-0.5">{metrics.dates}</div>
               </div>
-              <div className="text-2xl sm:text-3xl font-black text-cyan-400 font-mono">{metrics.dates}</div>
-              <div className="mt-1 text-[11px] text-slate-500 font-medium">Scheduled daily sets</div>
+              <div className="p-2 rounded-lg bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                <Calendar size={15} />
+              </div>
             </div>
           </div>
 
           {/* Filter & Desk Category Ribbon */}
-          <div className="space-y-3">
-            {/* Category Filter Pills */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-              {CATEGORY_OPTIONS.map((cat) => {
-                const isSelected = selectedCategory === (cat.slug === 'all' ? 'all' : cat.label);
-                return (
-                  <button
-                    key={cat.label}
-                    type="button"
-                    onClick={() => setSelectedCategory(cat.slug === 'all' ? 'all' : cat.label)}
-                    className={`whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-bold transition-all shrink-0 ${
-                      isSelected
-                        ? 'bg-teal-600 text-white shadow-xs ring-2 ring-teal-400/40 font-black'
-                        : 'border border-slate-800 bg-[#0c121e] text-slate-400 hover:border-slate-700 hover:text-white'
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                );
-              })}
+          <div className="space-y-2.5">
+            {/* Category Filter Pills + Right-Aligned Add Quiz */}
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar min-w-0">
+                {CATEGORY_OPTIONS.map((cat) => {
+                  const isSelected = selectedCategory === (cat.slug === 'all' ? 'all' : cat.label);
+                  return (
+                    <button
+                      key={cat.label}
+                      type="button"
+                      onClick={() => setSelectedCategory(cat.slug === 'all' ? 'all' : cat.label)}
+                      className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all shrink-0 ${
+                        isSelected
+                          ? 'bg-teal-600 text-white shadow-xs'
+                          : 'border border-slate-800 bg-[#0c1220] text-slate-400 hover:border-slate-700 hover:text-white'
+                      }`}
+                    >
+                      {cat.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <button
+                type="button"
+                onClick={openCreateModal}
+                className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-teal-600 px-3 text-xs font-semibold text-white shadow-sm transition hover:bg-teal-500"
+              >
+                <Plus size={14} />
+                <span>Add Quiz</span>
+              </button>
             </div>
 
             {/* Search & Filter Toolbar */}
-            <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 rounded-3xl border border-slate-800/90 bg-[#0c121e] p-3.5 shadow-xs">
+            <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 rounded-xl border border-slate-800/80 bg-[#0c1220] p-2.5">
               {/* Search Bar */}
               <div className="relative flex-1 min-w-[240px]">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
                 <input
                   type="text"
                   placeholder="Search questions, categories, answers, or key terms..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full rounded-2xl border border-slate-700/80 bg-slate-900/90 pl-10 pr-4 py-2.5 text-xs text-white placeholder-slate-500 focus:border-teal-500 focus:outline-none"
+                  className="h-9 w-full rounded-lg border border-slate-800 bg-[#070b14] pl-8 pr-3 text-xs text-slate-100 placeholder:text-slate-500 focus:border-teal-500/60 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                 />
               </div>
 
               {/* Date Filter & Status */}
               <div className="flex flex-wrap items-center gap-2">
-                <div className="flex items-center gap-1.5">
-                  <input
-                    type="date"
-                    value={selectedDate}
-                    onChange={(e) => setSelectedDate(e.target.value)}
-                    className="rounded-2xl border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-xs font-mono font-bold text-white focus:border-teal-500 focus:outline-none"
-                    title="Filter by Edition Date"
-                  />
-                  {selectedDate && (
-                    <button
-                      type="button"
-                      onClick={() => setSelectedDate('')}
-                      className="rounded-xl border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[11px] font-bold text-slate-400 hover:text-white transition"
-                    >
-                      Clear Date
-                    </button>
-                  )}
+                <DatePickerPopover
+                  value={selectedDate}
+                  onChange={setSelectedDate}
+                  placeholder="Edition date"
+                />
                   <button
                     type="button"
                     onClick={() => setSelectedDate(todayStr)}
@@ -592,7 +587,6 @@ export default function AdminQuizPage() {
                   >
                     Today
                   </button>
-                </div>
 
                 <div className="flex items-center rounded-2xl border border-slate-700/80 bg-slate-900/90 p-1">
                   {(['all', 'active', 'inactive'] as const).map((s) => (
@@ -793,11 +787,11 @@ export default function AdminQuizPage() {
             </div>
           ) : (
             /* ── FULL-WIDTH CARDS GRID VIEW ──────────────────────────────── */
-            <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
               {filteredQuestions.map((q) => (
                 <div
                   key={q.id}
-                  className="rounded-3xl border border-slate-800 bg-[#0c121e] p-5 shadow-sm space-y-3.5 flex flex-col justify-between hover:border-slate-700 transition"
+                  className="rounded-2xl border border-slate-800/90 bg-[#0c121e] p-3.5 shadow-sm space-y-2.5 flex flex-col justify-between hover:border-slate-700 transition"
                 >
                   <div className="space-y-2.5">
                     {/* Header: Order, Category, Date, Status */}
@@ -916,22 +910,21 @@ export default function AdminQuizPage() {
               {/* Row 1: Edition Date, Order #, Category */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">Edition Date</label>
-                  <input
-                    type="date"
-                    required
+                  <label className="block text-xs font-medium text-slate-300 mb-1.5">Edition Date</label>
+                  <DatePickerPopover
                     value={formEditionDate}
-                    onChange={(e) => setFormEditionDate(e.target.value)}
-                    className="w-full rounded-2xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-white focus:border-teal-500 focus:outline-none"
+                    onChange={setFormEditionDate}
+                    placeholder="Select edition date"
+                    className="w-full"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">Order in Challenge (1-5)</label>
+                  <label className="block text-xs font-medium text-slate-300 mb-1.5">Order in Challenge (1-5)</label>
                   <select
                     value={formOrderNum}
                     onChange={(e) => setFormOrderNum(Number(e.target.value))}
-                    className="w-full rounded-2xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-white focus:border-teal-500 focus:outline-none"
+                    className="h-9 w-full rounded-lg border border-slate-800 bg-[#070b14] px-3 text-xs text-slate-100 focus:border-teal-500/60 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                   >
                     {[1, 2, 3, 4, 5].map((num) => (
                       <option key={num} value={num}>
@@ -942,11 +935,11 @@ export default function AdminQuizPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">News Desk Category</label>
+                  <label className="block text-xs font-medium text-slate-300 mb-1.5">News Desk Category</label>
                   <select
                     value={formCategory}
                     onChange={handleCategorySelect}
-                    className="w-full rounded-2xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-white focus:border-teal-500 focus:outline-none"
+                    className="h-9 w-full rounded-lg border border-slate-800 bg-[#070b14] px-3 text-xs text-slate-100 focus:border-teal-500/60 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                   >
                     {CATEGORY_OPTIONS.filter((c) => c.slug !== 'all').map((c) => (
                       <option key={c.label} value={c.label}>
@@ -959,24 +952,24 @@ export default function AdminQuizPage() {
 
               {/* Question Text */}
               <div>
-                <label className="block text-[11px] font-bold text-slate-300 mb-1">Question Prompt</label>
+                <label className="block text-xs font-medium text-slate-300 mb-1.5">Question Prompt</label>
                 <textarea
                   required
                   rows={2}
                   placeholder="e.g. Which global treaty or framework was recently highlighted by international trade ministries...?"
                   value={formQuestion}
                   onChange={(e) => setFormQuestion(e.target.value)}
-                  className="w-full rounded-2xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-white placeholder-slate-500 focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-800 bg-[#070b14] px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:border-teal-500/60 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                 />
               </div>
 
               {/* 4 Options with Correct Answer Selector */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-bold text-slate-300">
+                  <label className="text-xs font-medium text-slate-300">
                     4 Multiple Choice Options (Select radio for Correct Answer)
                   </label>
-                  <span className="text-xs font-black text-emerald-400">
+                  <span className="text-xs font-semibold text-emerald-400">
                     Correct Option: {String.fromCharCode(65 + formCorrectIndex)}
                   </span>
                 </div>
@@ -985,10 +978,10 @@ export default function AdminQuizPage() {
                   {formOptions.map((opt, idx) => (
                     <div
                       key={idx}
-                      className={`flex items-center gap-2.5 rounded-2xl border p-2.5 transition-all ${
+                      className={`flex items-center gap-2.5 rounded-lg border px-3 py-2 transition-all ${
                         formCorrectIndex === idx
-                          ? 'border-emerald-500 bg-emerald-950/40 ring-1 ring-emerald-500'
-                          : 'border-slate-700 bg-slate-900'
+                          ? 'border-emerald-500/60 bg-emerald-950/30 ring-1 ring-emerald-500/40'
+                          : 'border-slate-800 bg-[#070b14]'
                       }`}
                     >
                       <input
@@ -1020,7 +1013,7 @@ export default function AdminQuizPage() {
 
               {/* Dossier Explanation */}
               <div>
-                <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                <label className="block text-xs font-medium text-slate-300 mb-1.5">
                   Newsroom Dossier Explanation (Verified Context)
                 </label>
                 <textarea
@@ -1029,20 +1022,20 @@ export default function AdminQuizPage() {
                   placeholder="Provide background analytical context on why this answer is correct..."
                   value={formExplanation}
                   onChange={(e) => setFormExplanation(e.target.value)}
-                  className="w-full rounded-2xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-white placeholder-slate-500 focus:border-teal-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-800 bg-[#070b14] px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:border-teal-500/60 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                 />
               </div>
 
               {/* Row 3: Key Term & Active Status */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-center">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">Key Term Tag (e.g. DEPA Accord)</label>
+                  <label className="block text-xs font-medium text-slate-300 mb-1.5">Key Term Tag (e.g. DEPA Accord)</label>
                   <input
                     type="text"
                     placeholder="e.g. DEPA Digital Trade Accord"
                     value={formKeyTerm}
                     onChange={(e) => setFormKeyTerm(e.target.value)}
-                    className="w-full rounded-2xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-white placeholder-slate-500 focus:border-teal-500 focus:outline-none"
+                    className="h-9 w-full rounded-lg border border-slate-800 bg-[#070b14] px-3 text-xs text-slate-100 placeholder:text-slate-500 focus:border-teal-500/60 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                   />
                 </div>
 

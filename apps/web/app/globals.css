@@ -1089,3 +1089,12 @@ article[data-reading-theme] section[aria-label*="Community Channels"] p {
 }
 
 
+
+@keyframes flashHighlight {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0); }
+  25%, 75% { box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.75); }
+}
+
+.flash-highlight {
+  animation: flashHighlight 2s ease-in-out;
+}

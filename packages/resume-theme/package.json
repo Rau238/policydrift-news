@@ -1,0 +1,37 @@
+{
+  "name": "@newsfree365/resume-theme",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": {
+      "import": "./src/index.js",
+      "default": "./src/index.js"
+    },
+    "./constants": {
+      "import": "./src/constants.js",
+      "default": "./src/constants.js"
+    },
+    "./templates": {
+      "import": "./src/templates.js",
+      "default": "./src/templates.js"
+    },
+    "./resolve": {
+      "import": "./src/resolve.js",
+      "default": "./src/resolve.js"
+    },
+    "./icons": {
+      "import": "./src/icons.js",
+      "default": "./src/icons.js"
+    },
+    "./normalize": {
+      "import": "./src/normalize.js",
+      "default": "./src/normalize.js"
+    }
+  },
+  "scripts": {
+    "check": "node -e \"import('./src/index.js').then((m) => console.log('@newsfree365/resume-theme ok:', m.TEMPLATE_IDS.length, 'templates'))\"",
+    "lint": "node --check src/index.js src/constants.js src/icons.js src/templates.js src/normalize.js src/resolve.js"
+  }
+}

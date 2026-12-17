@@ -30,10 +30,10 @@ interface MilitaryData {
   pct_gdp?: number | null;
 }
 
-interface TradePartner {
+type TradePartner = string | {
   country: string;
-  usd: number;
-}
+  usd?: number | null;
+};
 
 interface TradeData {
   year?: number;
@@ -61,25 +61,42 @@ interface SourceRow {
   fetched_at: string;
 }
 
+interface HistoricalEventRow {
+  id?: number;
+  year: number;
+  event_title: string;
+  description?: string | null;
+}
+
+interface CountryProfileData {
+  overview?: string | null;
+  capital?: string | null;
+  geography?: string | null;
+  head_of_state?: string | null;
+  head_of_government?: string | null;
+  political_system?: string | null;
+  political_parties?: string | null;
+  elections?: string | null;
+  economy_gdp?: EconomyData | string | null;
+  military_expenditure?: MilitaryData | string | null;
+  imports_exports?: TradeData | string | null;
+  international_relations?: string | null;
+  sanctions?: SanctionsData | string | null;
+  last_synced_at?: string | null;
+}
+
 interface CountryApiResponse {
-  country: {
-    code: string;
-    name: string;
-    official_name?: string;
-    region?: string;
-    subregion?: string;
-    capital?: string;
-    population?: number;
-    flag_url?: string;
-    overview?: string | null;
-    economy_gdp?: EconomyData | string | null;
-    military_expenditure?: MilitaryData | string | null;
-    imports_exports?: TradeData | string | null;
-    sanctions?: SanctionsData | string | null;
-    last_synced_at?: string | null;
-  };
-  sources: SourceRow[];
-  organizations: OrganizationRow[];
+  code: string;
+  code_alpha2?: string;
+  name_en: string;
+  name_local?: string;
+  region?: string;
+  subregion?: string;
+  flag_url?: string;
+  profile?: CountryProfileData | null;
+  sources?: SourceRow[];
+  organizations?: OrganizationRow[];
+  events?: HistoricalEventRow[];
 }
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4050';
@@ -132,12 +149,12 @@ export async function generateMetadata({
   if (!data) {
     return { title: `${code} | NewsFree365` };
   }
-  const snippet = data.country.overview
-    ? data.country.overview.slice(0, 155)
-    : `Geopolitical profile, economy, military, trade, sanctions, and memberships for ${data.country.name}.`;
+  const snippet = data.profile?.overview
+    ? data.profile.overview.slice(0, 155)
+    : `Geopolitical profile, economy, military, trade, sanctions, and memberships for ${data.name_en}.`;
 
   return {
-    title: `${data.country.name} (${data.country.code}) — Geopolitical Profile | NewsFree365`,
+    title: `${data.name_en} (${data.code}) — Geopolitical Profile | NewsFree365`,
     description: snippet,
   };
 }
@@ -264,11 +281,15 @@ export default async function CountryProfilePage({
   const data = await fetchCountry(code);
   if (!data) notFound();
 
-  const { country, sources = [], organizations = [] } = data;
-  const economy = parseJsonField<EconomyData>(country.economy_gdp);
-  const military = parseJsonField<MilitaryData>(country.military_expenditure);
-  const trade = parseJsonField<TradeData>(country.imports_exports);
-  const sanctions = parseJsonField<SanctionsData>(country.sanctions);
+  const profile = data.profile ?? {};
+  const sources = data.sources ?? [];
+  const organizations = data.organizations ?? [];
+  const events = data.events ?? [];
+
+  const economy = parseJsonField<EconomyData>(profile.economy_gdp);
+  const military = parseJsonField<MilitaryData>(profile.military_expenditure);
+  const trade = parseJsonField<TradeData>(profile.imports_exports);
+  const sanctions = parseJsonField<SanctionsData>(profile.sanctions);
 
   const sourceByField = new Map(sources.map((s) => [s.field_name, s]));
   const econSource = sourceByField.get('economy_gdp');
@@ -279,9 +300,9 @@ export default async function CountryProfilePage({
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Country',
-    name: country.name,
-    alternateName: country.official_name || country.code,
-    description: country.overview || `Geopolitical profile for ${country.name}`,
+    name: data.name_en,
+    alternateName: data.name_local || data.code,
+    description: profile.overview || `Geopolitical profile for ${data.name_en}`,
   };
 
   return (
@@ -292,24 +313,87 @@ export default async function CountryProfilePage({
       />
 
       <header className="flex flex-wrap items-center gap-4 border-b pb-6">
-        {country.flag_url && (
+        {data.flag_url && (
           <img
-            src={country.flag_url}
-            alt={`${country.name} flag`}
+            src={data.flag_url}
+            alt={`${data.name_en} flag`}
             className="h-12 w-18 rounded border object-cover"
           />
         )}
         <div>
           <h1 className="text-3xl font-bold tracking-tight">
-            {country.name} <span className="text-gray-400 text-xl">({country.code})</span>
+            {data.name_en} <span className="text-gray-400 text-xl">({data.code})</span>
           </h1>
           <p className="text-sm text-gray-600">
-            {[country.region, country.subregion, country.capital ? `Capital: ${country.capital}` : null]
+            {[data.region, data.subregion, profile.capital ? `Capital: ${profile.capital}` : null]
               .filter(Boolean)
               .join(' • ')}
           </p>
         </div>
       </header>
+
+      {/* Overview & Geography */}
+      {(profile.overview || profile.geography) && (
+        <section className="rounded-lg border p-6 space-y-4">
+          <h2 className="text-xl font-semibold">Overview &amp; Geography</h2>
+          {profile.overview && (
+            <p className="whitespace-pre-line text-sm leading-relaxed text-gray-700">
+              {profile.overview}
+            </p>
+          )}
+          {profile.geography && (
+            <div className="rounded bg-gray-50 p-4 text-sm text-gray-700">
+              <div className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">
+                Geography
+              </div>
+              <p>{profile.geography}</p>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Leadership & Governance */}
+      {(profile.head_of_state ||
+        profile.head_of_government ||
+        profile.political_system ||
+        profile.political_parties ||
+        profile.elections) && (
+        <section className="rounded-lg border p-6 space-y-4">
+          <h2 className="text-xl font-semibold">Leadership &amp; Governance</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {profile.head_of_state && (
+              <div className="rounded bg-gray-50 p-4">
+                <div className="text-xs text-gray-500">Head of State</div>
+                <div className="text-base font-semibold">{profile.head_of_state}</div>
+              </div>
+            )}
+            {profile.head_of_government && (
+              <div className="rounded bg-gray-50 p-4">
+                <div className="text-xs text-gray-500">Head of Government</div>
+                <div className="text-base font-semibold">{profile.head_of_government}</div>
+              </div>
+            )}
+            {profile.political_system && (
+              <div className="rounded bg-gray-50 p-4">
+                <div className="text-xs text-gray-500">Political System</div>
+                <div className="text-sm font-medium">{profile.political_system}</div>
+              </div>
+            )}
+            {profile.elections && (
+              <div className="rounded bg-gray-50 p-4">
+                <div className="text-xs text-gray-500">Elections</div>
+                <div className="text-sm font-medium">{profile.elections}</div>
+              </div>
+            )}
+          </div>
+          {profile.political_parties && (
+            <div className="rounded bg-gray-50 p-4 text-sm">
+              <div className="text-xs text-gray-500 mb-1">Major Political Parties</div>
+              <div className="font-medium text-gray-800">{profile.political_parties}</div>
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Economy */}
       <section className="rounded-lg border p-6 space-y-4">
@@ -339,7 +423,7 @@ export default async function CountryProfilePage({
         <DataSourceLabel
           source={econSource?.source_name || 'World Bank'}
           url={econSource?.source_url}
-          fetchedAt={econSource?.fetched_at || country.last_synced_at}
+          fetchedAt={econSource?.fetched_at || profile.last_synced_at}
         />
       </section>
 
@@ -367,7 +451,7 @@ export default async function CountryProfilePage({
         <DataSourceLabel
           source={milSource?.source_name || 'SIPRI / World Bank'}
           url={milSource?.source_url}
-          fetchedAt={milSource?.fetched_at || country.last_synced_at}
+          fetchedAt={milSource?.fetched_at || profile.last_synced_at}
         />
       </section>
 
@@ -408,12 +492,16 @@ export default async function CountryProfilePage({
                       </td>
                     </tr>
                   ) : (
-                    trade.top_partners.slice(0, 5).map((partner, idx) => (
-                      <tr key={`${partner.country}-${idx}`}>
-                        <td className="py-2 pr-4 font-medium">{partner.country}</td>
-                        <td className="py-2 text-right">{formatUsd(partner.usd)}</td>
-                      </tr>
-                    ))
+                    trade.top_partners.slice(0, 5).map((partner, idx) => {
+                      const partnerName = typeof partner === 'string' ? partner : partner.country;
+                      const partnerUsd = typeof partner === 'string' ? null : partner.usd;
+                      return (
+                        <tr key={`${partnerName}-${idx}`}>
+                          <td className="py-2 pr-4 font-medium">{partnerName}</td>
+                          <td className="py-2 text-right">{formatUsd(partnerUsd)}</td>
+                        </tr>
+                      );
+                    })
                   )}
                 </tbody>
               </table>
@@ -423,9 +511,17 @@ export default async function CountryProfilePage({
         <DataSourceLabel
           source={tradeSource?.source_name || 'UN Comtrade'}
           url={tradeSource?.source_url}
-          fetchedAt={tradeSource?.fetched_at || country.last_synced_at}
+          fetchedAt={tradeSource?.fetched_at || profile.last_synced_at}
         />
       </section>
+
+      {/* International Relations */}
+      {profile.international_relations && (
+        <section className="rounded-lg border p-6 space-y-3">
+          <h2 className="text-xl font-semibold">International Relations</h2>
+          <p className="text-sm leading-relaxed text-gray-700">{profile.international_relations}</p>
+        </section>
+      )}
 
       {/* Sanctions */}
       <section className="rounded-lg border p-6 space-y-4">
@@ -473,21 +569,41 @@ export default async function CountryProfilePage({
         )}
         <DataSourceLabel
           source="Country Organizations Registry"
-          fetchedAt={country.last_synced_at}
+          fetchedAt={profile.last_synced_at}
         />
       </section>
 
-      {/* Streaming News + Key Relationships + History */}
+      {/* Historical Developments */}
+      {events.length > 0 ? (
+        <section className="rounded-lg border p-6 space-y-4">
+          <h2 className="text-xl font-semibold">Historical Developments</h2>
+          <ul className="space-y-3 text-sm">
+            {events.map((ev, idx) => (
+              <li key={ev.id ?? idx} className="flex gap-3 border-b pb-2 last:border-b-0 last:pb-0">
+                <span className="font-semibold text-gray-700 shrink-0 w-16">
+                  {ev.year < 0 ? `${Math.abs(ev.year)} BCE` : ev.year}
+                </span>
+                <div>
+                  <div className="font-medium text-gray-900">{ev.event_title}</div>
+                  {ev.description && <p className="text-gray-600 mt-0.5">{ev.description}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : (
+        <Suspense fallback={<div className="rounded-lg border p-6 text-sm text-gray-400">Loading historical developments...</div>}>
+          <CountryHistorySection code={data.code} />
+        </Suspense>
+      )}
+
+      {/* Streaming News + Key Relationships */}
       <Suspense fallback={<div className="rounded-lg border p-6 text-sm text-gray-400">Loading latest news...</div>}>
-        <CountryNewsSection countryName={country.name} />
+        <CountryNewsSection countryName={data.name_en} />
       </Suspense>
 
       <Suspense fallback={<div className="rounded-lg border p-6 text-sm text-gray-400">Loading key relationships...</div>}>
-        <CountryRelationshipsSection code={country.code} />
-      </Suspense>
-
-      <Suspense fallback={<div className="rounded-lg border p-6 text-sm text-gray-400">Loading historical developments...</div>}>
-        <CountryHistorySection code={country.code} />
+        <CountryRelationshipsSection code={data.code} />
       </Suspense>
     </main>
   );

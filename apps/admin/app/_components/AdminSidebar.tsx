@@ -26,7 +26,6 @@ import {
   Sparkles,
   CalendarDays,
   Trophy,
-  ShieldCheck,
   FileCode2,
   Globe,
   Upload,
@@ -197,24 +196,23 @@ function AdminSidebarInner({
           badgeColor: 'bg-teal-500/20 text-teal-300 border border-teal-500/30',
         },
         {
-          label: 'All Articles',
-          href: '/dashboard?status=all',
+          label: 'Articles',
+          href: '/articles',
           icon: <Newspaper size={18} />,
           badge: null,
         },
         {
-          label: 'Visual Stories',
-          href: '/dashboard?status=visual_stories',
-          icon: <Sparkles size={18} />,
-          badge: 'Takes',
-          badgeColor: 'bg-gradient-to-r from-rose-500 to-amber-500 text-white border-0 shadow-xs font-bold',
+          label: 'Daily Quiz',
+          href: '/quiz',
+          icon: <Trophy size={18} />,
+          badge: null,
         },
         {
-          label: 'Review Queue',
-          href: '/dashboard?status=pending',
-          icon: <Clock size={18} />,
-          badge: pendingCount && pendingCount > 0 ? pendingCount : null,
-          badgeColor: 'bg-amber-500/20 text-amber-300 border border-amber-500/30',
+          label: 'Calendar Desk',
+          href: '/calendar',
+          icon: <CalendarDays size={18} />,
+          badge: 'Live',
+          badgeColor: 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30',
         },
       ],
     },
@@ -233,19 +231,6 @@ function AdminSidebarInner({
           icon: <Mail size={18} />,
           badge: null,
         },
-        {
-          label: 'Calendar Desk',
-          href: '/calendar',
-          icon: <CalendarDays size={18} />,
-          badge: 'Live',
-          badgeColor: 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30',
-        },
-        {
-          label: 'Daily Quiz',
-          href: '/quiz',
-          icon: <Trophy size={18} />,
-          badge: null,
-        },
       ],
     },
     {
@@ -262,20 +247,6 @@ function AdminSidebarInner({
           href: '/activity',
           icon: <Activity size={18} />,
           badge: null,
-        },
-        {
-          label: 'System Health',
-          href: '/health',
-          icon: <ShieldCheck size={18} />,
-          badge: 'Live',
-          badgeColor: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30',
-        },
-        {
-          label: 'API Documentation',
-          href: '/',
-          icon: <FileCode2 size={18} />,
-          badge: 'v2.0',
-          badgeColor: 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30',
         },
       ],
     },
@@ -422,7 +393,7 @@ function AdminSidebarInner({
                         isCollapsed ? (
                           typeof item.badge === 'number' ? (
                             <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] text-slate-950 font-black shadow-md">
-                              {item.badge}
+                              {(item as any).badge}
                             </span>
                           ) : (
                             <span className="absolute top-1.5 right-1.5 flex h-2 w-2 rounded-full bg-teal-400 shadow-sm" />

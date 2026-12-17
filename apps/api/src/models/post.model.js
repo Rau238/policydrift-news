@@ -622,7 +622,7 @@ export async function getAdminStats() {
       FROM posts 
       WHERE is_featured = 1 OR is_breaking = 1`),
     pool.query(`SELECT COUNT(*) AS editorial_count FROM posts WHERE source_id IS NULL AND status = 'published'`),
-    pool.query(`SELECT COUNT(*) AS visual_stories_count FROM posts WHERE is_featured = 1`),
+    pool.query(`SELECT COUNT(*) AS visual_stories_count FROM posts WHERE editorial_priority = 'pinned' OR is_featured = 1`),
     pool.query(`SELECT SUM(view_count) AS total_views FROM (SELECT view_count FROM posts ORDER BY id DESC LIMIT 10000) sub`),
     pool.query(`SELECT COUNT(*) AS today_posts FROM posts WHERE published_at >= CURDATE()`),
     pool.query(`SELECT 

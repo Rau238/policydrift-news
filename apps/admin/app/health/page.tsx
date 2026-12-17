@@ -127,12 +127,14 @@ export default function AdminHealthPage() {
     fetchHealth();
   }, [fetchHealth]);
 
-  // Live Auto-Refresh polling
+  // Live Auto-Refresh polling (60s, paused when tab is hidden)
   useEffect(() => {
     if (!autoRefresh) return;
     const interval = setInterval(() => {
-      fetchHealth();
-    }, 15000);
+      if (typeof document === 'undefined' || !document.hidden) {
+        fetchHealth();
+      }
+    }, 60000);
     return () => clearInterval(interval);
   }, [autoRefresh, fetchHealth]);
 

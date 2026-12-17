@@ -57,15 +57,21 @@ type Props = {
   searchParams: { page?: string };
 };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const category = categoryFromSlug(params.slug);
   if (category) {
+    const listPage = Math.max(1, parseInt(searchParams?.page || '1', 10) || 1);
+    const isPaginated = listPage > 1;
     const label = categoryLabel(category);
-    const title = `${label} News & Latest Updates`;
+    const title = isPaginated
+      ? `${label} News & Latest Updates (Page ${listPage})`
+      : `${label} News & Latest Updates`;
     const description =
       CATEGORY_INTRO[category] ||
       `Latest ${label} news on ${siteName} with clear headlines, fact-checked summaries, and verified source attribution.`;
-    const canonical = absoluteUrl(`/news/${params.slug}`);
+    const canonical = isPaginated
+      ? absoluteUrl(`/news/${params.slug}?page=${listPage}`)
+      : absoluteUrl(`/news/${params.slug}`);
     const ogImage = resolveOgImageUrl(null, { title: `${label} News & Policy Analysis`, category: label });
 
     return {
@@ -103,10 +109,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         images: [ogImage],
       },
       robots: {
-        index: true,
+        index: !isPaginated,
         follow: true,
         googleBot: {
-          index: true,
+          index: !isPaginated,
           follow: true,
           'max-image-preview': 'large',
           'max-snippet': -1,
@@ -275,13 +281,18 @@ export default async function NewsSlugPage({ params, searchParams }: Props) {
     category: desk,
     date: formatPublishedAt(post.published_at),
   });
+  const ogImageVariants = [
+    ogImage,
+    `${ogImage}${ogImage.includes('?') ? '&' : '?'}aspect=4x3`,
+    `${ogImage}${ogImage.includes('?') ? '&' : '?'}aspect=1x1`,
+  ];
   const jsonLd = newsArticleJsonLd({
     url,
     title: post.title,
     description: desc,
     datePublished: post.published_at,
     dateModified: post.updated_at,
-    imageUrls: [ogImage],
+    imageUrls: ogImageVariants,
     section: post.category,
     articleBody: articleBodyForSchema || undefined,
     keyTakeaways: takeaways || undefined,
@@ -363,10 +374,41 @@ export default async function NewsSlugPage({ params, searchParams }: Props) {
                     <CategoryGlyph name={post.category} className="h-3.5 w-3.5 shrink-0" />
                     <span className="min-w-0 text-left">{categoryLabel(post.category)}</span>
                   </Link>
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-[12px] text-slate-500 font-medium">
-                    <time className="tabular-nums" dateTime={post.published_at} title={post.published_at}>
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] sm:text-[12px] text-slate-500 font-medium">
+                    <span
+                      itemProp="author"
+                      itemScope
+                      itemType="https://schema.org/Person"
+                      className="inline-flex items-center gap-1"
+                    >
+                      <span className="text-slate-400">By</span>
+                      <Link
+                        href={curatorProfileUrl() || '/editorial'}
+                        itemProp="url"
+                        className="font-semibold text-slate-800 underline decoration-slate-300 underline-offset-2 transition hover:text-teal-700 hover:decoration-teal-500"
+                      >
+                        <span itemProp="name">{post.author?.trim() || curatorName()}</span>
+                      </Link>
+                    </span>
+                    <span className="text-slate-300" aria-hidden>
+                      ·
+                    </span>
+                    <time itemProp="datePublished" className="tabular-nums" dateTime={post.published_at} title={post.published_at}>
                       {formatPublishedAt(post.published_at)}
                     </time>
+                    {post.updated_at && post.updated_at !== post.published_at && (
+                      <>
+                        <span className="text-slate-300" aria-hidden>
+                          ·
+                        </span>
+                        <span className="text-slate-500">
+                          Updated{' '}
+                          <time className="tabular-nums" dateTime={post.updated_at} title={post.updated_at}>
+                            {formatPublishedAt(post.updated_at)}
+                          </time>
+                        </span>
+                      </>
+                    )}
                     <span className="text-slate-300" aria-hidden>
                       ·
                     </span>

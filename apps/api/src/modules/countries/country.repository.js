@@ -10,10 +10,14 @@ function slugifyName(name) {
     .replace(/^-+|-+$/g, '') || 'country';
 }
 
-export async function findAll({ page = 1, limit = 50, region = '', search = '' }) {
+export async function findAll({ page = 1, limit = 50, region = '', search = '', includeInactive = false, sort = '', order = 'asc' }) {
   const offset = (page - 1) * limit;
   const conditions = ['c.iso_alpha3 IS NOT NULL', 'c.deleted_at IS NULL'];
   const params = [];
+
+  if (!includeInactive) {
+    conditions.push('c.is_published = 1');
+  }
 
   if (region) {
     conditions.push('c.region = ?');
@@ -32,6 +36,17 @@ export async function findAll({ page = 1, limit = 50, region = '', search = '' }
     params
   );
   const total = Number(countRows[0]?.total || 0);
+
+  const sortColumns = {
+    code: 'c.iso_alpha3',
+    name_en: 'c.name',
+    region: 'c.region',
+    subregion: 'c.subregion',
+    is_active: 'c.is_published',
+  };
+  const sortCol = sortColumns[sort];
+  const sortDir = String(order || '').toLowerCase() === 'desc' ? 'DESC' : 'ASC';
+  const orderBy = sortCol ? `${sortCol} ${sortDir}, c.name ASC` : 'c.is_published DESC, c.name ASC';
 
   const [rows] = await pool.query(
     `SELECT
@@ -62,7 +77,7 @@ export async function findAll({ page = 1, limit = 50, region = '', search = '' }
      FROM countries c
      LEFT JOIN country_profiles cp ON cp.country_code = c.iso_alpha3
      ${where}
-     ORDER BY c.name ASC
+     ORDER BY ${orderBy}
      LIMIT ? OFFSET ?`,
     [...params, Number(limit), Number(offset)]
   );
@@ -142,7 +157,7 @@ export async function findAll({ page = 1, limit = 50, region = '', search = '' }
         `UPDATE country_profiles SET data_completeness = CASE country_code ${caseClauses} END WHERE country_code IN (${placeholders})`,
         [...caseParams, ...codes]
       )
-      .catch(() => {});
+      .catch(() => { });
   }
 
   return { items, total, page: Number(page), limit: Number(limit) };
@@ -275,7 +290,15 @@ export async function upsertProfile(code, profileData, completeness, updatedBy =
 
   const serialize = (val) => {
     if (val === undefined || val === null || val === '') return null;
-    return typeof val === 'string' ? val : JSON.stringify(val);
+    if (typeof val === 'string') {
+      try {
+        JSON.parse(val);
+        return val;
+      } catch {
+        return JSON.stringify(val);
+      }
+    }
+    return JSON.stringify(val);
   };
 
   const conn = await pool.getConnection();
@@ -286,8 +309,11 @@ export async function upsertProfile(code, profileData, completeness, updatedBy =
          country_code, overview, capital, geography, head_of_state, head_of_government,
          political_system, political_parties, elections, economy_gdp, military_expenditure,
          imports_exports, international_relations, sanctions, historical_developments,
+         risk_outlook, demographics_society, resources_environment, energy_minerals, tech_cyber_space,
+         human_rights_governance, bilateral_relations_matrix, infrastructure_connectivity, calendar_events, alerts_watchlist,
+         finance_investment, legal_treaties, culture_soft_power, disinformation_influence, health_pandemic, sources_methodology,
          data_completeness, updated_by
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)
        ON DUPLICATE KEY UPDATE
          overview = VALUES(overview),
          capital = VALUES(capital),
@@ -303,6 +329,22 @@ export async function upsertProfile(code, profileData, completeness, updatedBy =
          international_relations = VALUES(international_relations),
          sanctions = VALUES(sanctions),
          historical_developments = VALUES(historical_developments),
+         risk_outlook = VALUES(risk_outlook),
+         demographics_society = VALUES(demographics_society),
+         resources_environment = VALUES(resources_environment),
+         energy_minerals = VALUES(energy_minerals),
+         tech_cyber_space = VALUES(tech_cyber_space),
+         human_rights_governance = VALUES(human_rights_governance),
+         bilateral_relations_matrix = VALUES(bilateral_relations_matrix),
+         infrastructure_connectivity = VALUES(infrastructure_connectivity),
+         calendar_events = VALUES(calendar_events),
+         alerts_watchlist = VALUES(alerts_watchlist),
+         finance_investment = VALUES(finance_investment),
+         legal_treaties = VALUES(legal_treaties),
+         culture_soft_power = VALUES(culture_soft_power),
+         disinformation_influence = VALUES(disinformation_influence),
+         health_pandemic = VALUES(health_pandemic),
+         sources_methodology = VALUES(sources_methodology),
          data_completeness = NULL,
          updated_by = VALUES(updated_by)`,
       [
@@ -321,6 +363,22 @@ export async function upsertProfile(code, profileData, completeness, updatedBy =
         profileData.international_relations || null,
         serialize(profileData.sanctions),
         serialize(profileData.historical_developments),
+        serialize(profileData.risk_outlook),
+        serialize(profileData.demographics_society),
+        serialize(profileData.resources_environment),
+        serialize(profileData.energy_minerals),
+        serialize(profileData.tech_cyber_space),
+        serialize(profileData.human_rights_governance),
+        serialize(profileData.bilateral_relations_matrix),
+        serialize(profileData.infrastructure_connectivity),
+        serialize(profileData.calendar_events),
+        serialize(profileData.alerts_watchlist),
+        serialize(profileData.finance_investment),
+        serialize(profileData.legal_treaties),
+        serialize(profileData.culture_soft_power),
+        serialize(profileData.disinformation_influence),
+        serialize(profileData.health_pandemic),
+        serialize(profileData.sources_methodology),
         updatedBy,
       ]
     );
@@ -388,4 +446,24 @@ export async function upsertManyFromCsv(rows) {
     }
   }
   return { created, updated, total: created + updated };
+}
+
+export async function bulkUpdateStatus(codes, isActive) {
+  const normalized = Array.from(
+    new Set(
+      (Array.isArray(codes) ? codes : [])
+        .map((c) => String(c || '').trim().toUpperCase())
+        .filter((c) => /^[A-Z]{2,3}$/.test(c))
+    )
+  );
+  if (normalized.length === 0) {
+    return { updated: 0, codes: [] };
+  }
+  const placeholders = normalized.map(() => '?').join(', ');
+  const activeVal = isActive ? 1 : 0;
+  const [result] = await pool.query(
+    `UPDATE countries SET is_published = ?, updated_at = NOW() WHERE iso_alpha3 IN (${placeholders}) AND deleted_at IS NULL`,
+    [activeVal, ...normalized]
+  );
+  return { updated: Number(result?.affectedRows || 0), codes: normalized };
 }

@@ -33,26 +33,36 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowLeftRight,
+  BarChart3,
   Building2,
   Calendar,
   CheckCircle2,
+  Database,
   ExternalLink,
   Eye,
   FileText,
+  Fingerprint,
   Globe,
   Handshake,
   History,
   Landmark,
+  Layers,
+  Link2,
   Pencil,
   Plus,
   RefreshCw,
   Save,
+  Scale,
   Shield,
+  Sparkles,
   Trash2,
+  TrendingDown,
   TrendingUp,
+  Users,
 } from 'lucide-react';
 import { publicSiteOrigin } from '@/lib/site';
 import { apiFetch } from '@/lib/api';
+import { SectionEditor } from '@/components/country/SectionEditor';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4050';
 
@@ -147,6 +157,7 @@ export default function AdminCountryEditPage() {
   const [events, setEvents] = useState<any[]>([]);
   const [sources, setSources] = useState<any[]>([]);
   const [relationships, setRelationships] = useState<any[]>([]);
+  const [sectionEntries, setSectionEntries] = useState<Record<string, any[]>>({});
 
   const [newOrg, setNewOrg] = useState({ org_name: '', member_since: '' });
   const [newEvent, setNewEvent] = useState({ year: '', event_title: '', description: '' });
@@ -155,12 +166,19 @@ export default function AdminCountryEditPage() {
     if (isNew || !rawCode) return;
     setLoading(true);
     try {
-      const [countryRes, relRes] = await Promise.all([
+      const [countryRes, relRes, secRes] = await Promise.all([
         apiFetch(`${API_BASE}/api/countries/${rawCode}`, { credentials: 'include' }),
         apiFetch(`${API_BASE}/api/relationships?q=${encodeURIComponent(rawCode)}&limit=50`, {
           credentials: 'include',
         }).catch(() => null),
+        apiFetch(`${API_BASE}/api/countries/${rawCode}/summary`, {
+          credentials: 'include',
+        }).catch(() => null),
       ]);
+      if (secRes && secRes.ok) {
+        const secData = await secRes.json().catch(() => ({}));
+        setSectionEntries(secData.sections || {});
+      }
 
       const data = await countryRes.json();
       setBase({
@@ -174,6 +192,9 @@ export default function AdminCountryEditPage() {
       });
       setUpdatedAt(data.updated_at || data.profile?.updated_at || null);
 
+      const toJsonStr = (v: unknown, fb = '{}') =>
+        typeof v === 'string' ? v : v ? JSON.stringify(v, null, 2) : fb;
+
       const p = data.profile || {};
       setProfile({
         overview: p.overview || '',
@@ -184,37 +205,28 @@ export default function AdminCountryEditPage() {
         political_system: p.political_system || '',
         political_parties: p.political_parties || '',
         elections: p.elections || '',
-        economy_gdp:
-          typeof p.economy_gdp === 'string'
-            ? p.economy_gdp
-            : p.economy_gdp
-              ? JSON.stringify(p.economy_gdp, null, 2)
-              : '{}',
-        military_expenditure:
-          typeof p.military_expenditure === 'string'
-            ? p.military_expenditure
-            : p.military_expenditure
-              ? JSON.stringify(p.military_expenditure, null, 2)
-              : '{}',
-        imports_exports:
-          typeof p.imports_exports === 'string'
-            ? p.imports_exports
-            : p.imports_exports
-              ? JSON.stringify(p.imports_exports, null, 2)
-              : '{}',
+        economy_gdp: toJsonStr(p.economy_gdp),
+        military_expenditure: toJsonStr(p.military_expenditure),
+        imports_exports: toJsonStr(p.imports_exports),
         international_relations: p.international_relations || '',
-        sanctions:
-          typeof p.sanctions === 'string'
-            ? p.sanctions
-            : p.sanctions
-              ? JSON.stringify(p.sanctions, null, 2)
-              : '{}',
-        historical_developments:
-          typeof p.historical_developments === 'string'
-            ? p.historical_developments
-            : p.historical_developments
-              ? JSON.stringify(p.historical_developments, null, 2)
-              : '[]',
+        sanctions: toJsonStr(p.sanctions),
+        historical_developments: toJsonStr(p.historical_developments, '[]'),
+        risk_outlook: toJsonStr(p.risk_outlook),
+        demographics_society: toJsonStr(p.demographics_society),
+        resources_environment: toJsonStr(p.resources_environment),
+        energy_minerals: toJsonStr(p.energy_minerals),
+        tech_cyber_space: toJsonStr(p.tech_cyber_space),
+        human_rights_governance: toJsonStr(p.human_rights_governance),
+        bilateral_relations_matrix: toJsonStr(p.bilateral_relations_matrix),
+        infrastructure_connectivity: toJsonStr(p.infrastructure_connectivity),
+        calendar_events: toJsonStr(p.calendar_events),
+        alerts_watchlist: toJsonStr(p.alerts_watchlist),
+        finance_investment: toJsonStr(p.finance_investment),
+        legal_treaties: toJsonStr(p.legal_treaties),
+        culture_soft_power: toJsonStr(p.culture_soft_power),
+        disinformation_influence: toJsonStr(p.disinformation_influence),
+        health_pandemic: toJsonStr(p.health_pandemic),
+        sources_methodology: toJsonStr(p.sources_methodology),
       });
       setOrgs(Array.isArray(data.organizations) ? data.organizations : []);
       setEvents(Array.isArray(data.events) ? data.events : []);
@@ -258,6 +270,54 @@ export default function AdminCountryEditPage() {
     () => parseJson<Record<string, any>>(profile.sanctions, {}),
     [profile.sanctions]
   );
+  const parsedRisk = useMemo(
+    () => parseJson<Record<string, any>>(profile.risk_outlook, {}),
+    [profile.risk_outlook]
+  );
+  const parsedDemographics = useMemo(
+    () => parseJson<Record<string, any>>(profile.demographics_society, {}),
+    [profile.demographics_society]
+  );
+  const parsedResources = useMemo(
+    () => parseJson<Record<string, any>>(profile.resources_environment, {}),
+    [profile.resources_environment]
+  );
+  const parsedEnergy = useMemo(
+    () => parseJson<Record<string, any>>(profile.energy_minerals, {}),
+    [profile.energy_minerals]
+  );
+  const parsedTech = useMemo(
+    () => parseJson<Record<string, any>>(profile.tech_cyber_space, {}),
+    [profile.tech_cyber_space]
+  );
+  const parsedHumanRights = useMemo(
+    () => parseJson<Record<string, any>>(profile.human_rights_governance, {}),
+    [profile.human_rights_governance]
+  );
+  const parsedBilateral = useMemo(
+    () => parseJson<Record<string, any>>(profile.bilateral_relations_matrix, {}),
+    [profile.bilateral_relations_matrix]
+  );
+  const parsedInfrastructure = useMemo(
+    () => parseJson<Record<string, any>>(profile.infrastructure_connectivity, {}),
+    [profile.infrastructure_connectivity]
+  );
+  const parsedCalendar = useMemo(
+    () => parseJson<Record<string, any>>(profile.calendar_events, {}),
+    [profile.calendar_events]
+  );
+  const parsedAlerts = useMemo(
+    () => parseJson<Record<string, any>>(profile.alerts_watchlist, {}),
+    [profile.alerts_watchlist]
+  );
+  const parsedHealth = useMemo(
+    () => parseJson<Record<string, any>>(profile.health_pandemic, {}),
+    [profile.health_pandemic]
+  );
+  const parsedSources = useMemo(
+    () => parseJson<Record<string, any>>(profile.sources_methodology, {}),
+    [profile.sources_methodology]
+  );
   const parsedHistory = useMemo(() => {
     let val: unknown = parseJson<unknown>(profile.historical_developments, []);
     if (typeof val === 'string') {
@@ -287,9 +347,34 @@ export default function AdminCountryEditPage() {
     }
   }, [isNew, rawCode]);
 
+  const [countryNews, setCountryNews] = useState<Array<{ id: number; title: string; summary?: string; published_at?: string; url?: string; slug?: string }>>([]);
+  const [securityEvents, setSecurityEvents] = useState<Array<{ event_type?: string; event_date?: string; description?: string }>>([]);
+  const [loadingIntel, setLoadingIntel] = useState(false);
+
   useEffect(() => {
     fetchCompleteness();
   }, [fetchCompleteness]);
+
+  useEffect(() => {
+    if (isNew || !rawCode) return;
+    let cancelled = false;
+    setLoadingIntel(true);
+    Promise.all([
+      apiFetch(`${API_BASE}/api/countries/${encodeURIComponent(rawCode)}/news?limit=20`).then((r) => (r.ok ? r.json() : { news: [] })).catch(() => ({ news: [] })),
+      apiFetch(`${API_BASE}/api/countries/${encodeURIComponent(rawCode)}/summary`).then((r) => (r.ok ? r.json() : { security: [] })).catch(() => ({ security: [] })),
+    ])
+      .then(([newsData, summaryData]) => {
+        if (cancelled) return;
+        setCountryNews(Array.isArray(newsData?.news) ? newsData.news : []);
+        setSecurityEvents(Array.isArray(summaryData?.security) ? summaryData.security : []);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingIntel(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isNew, rawCode]);
 
   const backendScore = completenessData?.score ?? 0;
   const isComplete = completenessData?.isComplete ?? false;
@@ -318,6 +403,11 @@ export default function AdminCountryEditPage() {
     setProfile((prev) => ({ ...prev, [key]: JSON.stringify(next, null, 2) }));
   };
 
+  const getApiErrorMessage = (err: any, fallback: string) =>
+    typeof err?.error === 'string'
+      ? err.error
+      : err?.error?.message || (typeof err?.message === 'string' ? err.message : fallback);
+
   async function handleSave() {
     setSaving(true);
     try {
@@ -329,7 +419,7 @@ export default function AdminCountryEditPage() {
           body: JSON.stringify(base),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Failed to create country');
+        if (!res.ok) throw new Error(getApiErrorMessage(data, 'Failed to create country'));
         toast.success(`Created ${base.name_en || data.code}`);
         router.push(`/countries/${data.code}/edit`);
         return;
@@ -343,7 +433,7 @@ export default function AdminCountryEditPage() {
       });
       if (!baseRes.ok) {
         const err = await baseRes.json().catch(() => ({}));
-        throw new Error(err.error || 'Failed to update country');
+        throw new Error(getApiErrorMessage(err, 'Failed to update country'));
       }
 
       const res = await apiFetch(`${API_BASE}/api/countries/${rawCode}/profile`, {
@@ -361,7 +451,7 @@ export default function AdminCountryEditPage() {
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || 'Failed to save profile');
+        throw new Error(getApiErrorMessage(err, 'Failed to save profile'));
       }
       const saveData = await res.json().catch(() => ({}));
       if (typeof saveData.data_completeness === 'number') {
@@ -381,7 +471,11 @@ export default function AdminCountryEditPage() {
       setMode('view');
       loadCountry();
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to save country');
+      const msg =
+        typeof err?.error === 'string'
+          ? err.error
+          : err?.error?.message || (typeof err?.message === 'string' ? err.message : 'Failed to save country');
+      toast.error(msg === '[object Object]' ? 'Failed to save country' : msg);
     } finally {
       setSaving(false);
     }
@@ -615,113 +709,110 @@ export default function AdminCountryEditPage() {
                 {!isNew && (
                   <>
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                    <div className="flex items-center gap-3.5 rounded-xl border border-slate-800/80 bg-[#0b1120] p-4">
-                      {base.flag_url ? (
-                        <img
-                          src={base.flag_url}
-                          alt={base.name_en}
-                          className="h-10 w-14 rounded-lg border border-slate-700 object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-10 w-14 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-slate-500">
-                          <Globe className="h-5 w-5" />
+                      <div className="flex items-center gap-3.5 rounded-xl border border-slate-800/80 bg-[#0b1120] p-4">
+                        {base.flag_url ? (
+                          <img
+                            src={base.flag_url}
+                            alt={base.name_en}
+                            className="h-10 w-14 rounded-lg border border-slate-700 object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-10 w-14 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-slate-500">
+                            <Globe className="h-5 w-5" />
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="truncate font-semibold text-white">
+                              {base.name_en || rawCode}
+                            </span>
+                            <Badge
+                              variant="outline"
+                              className="border-slate-700 bg-slate-900 px-1.5 py-0 font-mono text-[10px] text-slate-300"
+                            >
+                              {base.code}
+                              {base.code_alpha2 ? ` / ${base.code_alpha2}` : ''}
+                            </Badge>
+                          </div>
+                          <p className="mt-0.5 truncate text-xs text-slate-400">
+                            {base.region || '—'}
+                            {base.subregion ? ` · ${base.subregion}` : ''}
+                            {base.name_local ? ` · ${base.name_local}` : ''}
+                          </p>
                         </div>
-                      )}
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="truncate font-semibold text-white">
-                            {base.name_en || rawCode}
-                          </span>
-                          <Badge
-                            variant="outline"
-                            className="border-slate-700 bg-slate-900 px-1.5 py-0 font-mono text-[10px] text-slate-300"
-                          >
-                            {base.code}
-                            {base.code_alpha2 ? ` / ${base.code_alpha2}` : ''}
-                          </Badge>
-                        </div>
-                        <p className="mt-0.5 truncate text-xs text-slate-400">
-                          {base.region || '—'}
-                          {base.subregion ? ` · ${base.subregion}` : ''}
-                          {base.name_local ? ` · ${base.name_local}` : ''}
-                        </p>
                       </div>
-                    </div>
 
-                    <div className="flex items-center gap-3.5 rounded-xl border border-slate-800/80 bg-[#0b1120] p-4">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-teal-500/20 bg-teal-500/10 text-teal-400">
-                        <Landmark className="h-5 w-5" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="truncate font-semibold text-white">
-                            {profile.capital || 'Capital not set'}
-                          </span>
+                      <div className="flex items-center gap-3.5 rounded-xl border border-slate-800/80 bg-[#0b1120] p-4">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-teal-500/20 bg-teal-500/10 text-teal-400">
+                          <Landmark className="h-5 w-5" />
                         </div>
-                        <p className="mt-0.5 truncate text-xs text-slate-400">
-                          {profile.political_system || 'Political system not set'}
-                        </p>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="truncate font-semibold text-white">
+                              {profile.capital || 'Capital not set'}
+                            </span>
+                          </div>
+                          <p className="mt-0.5 truncate text-xs text-slate-400">
+                            {profile.political_system || 'Political system not set'}
+                          </p>
+                        </div>
                       </div>
-                    </div>
 
-                    <div className="flex flex-col justify-center rounded-xl border border-slate-800/80 bg-[#0b1120] p-4">
-                      <div className="flex items-center justify-between text-xs">
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <span className="flex cursor-help items-center gap-1.5 font-medium text-slate-300">
-                              <CheckCircle2
-                                className={`h-3.5 w-3.5 ${
-                                  completenessColor(dynamicCompleteness) === 'green'
+                      <div className="flex flex-col justify-center rounded-xl border border-slate-800/80 bg-[#0b1120] p-4">
+                        <div className="flex items-center justify-between text-xs">
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <span className="flex cursor-help items-center gap-1.5 font-medium text-slate-300">
+                                <CheckCircle2
+                                  className={`h-3.5 w-3.5 ${completenessColor(dynamicCompleteness) === 'green'
                                     ? 'text-emerald-400'
                                     : completenessColor(dynamicCompleteness) === 'amber'
                                       ? 'text-amber-400'
                                       : 'text-red-400'
-                                }`}
-                              />
-                              Completeness: {dynamicCompleteness}%
-                            </span>
-                          </TooltipTrigger>
-                          <TooltipContent className="max-w-xs border-slate-700 bg-slate-900 text-xs text-slate-200">
-                            {missingFields.length === 0
-                              ? 'All tracked fields are filled.'
-                              : `Missing: ${missingFields.join(', ')}`}
-                          </TooltipContent>
-                        </Tooltip>
-                        <span
-                          className={`font-mono font-semibold ${
-                            completenessColor(dynamicCompleteness) === 'green'
+                                    }`}
+                                />
+                                Completeness: {dynamicCompleteness}%
+                              </span>
+                            </TooltipTrigger>
+                            <TooltipContent className="max-w-xs border-slate-700 bg-slate-900 text-xs text-slate-200">
+                              {missingFields.length === 0
+                                ? 'All tracked fields are filled.'
+                                : `Missing: ${missingFields.join(', ')}`}
+                            </TooltipContent>
+                          </Tooltip>
+                          <span
+                            className={`font-mono font-semibold ${completenessColor(dynamicCompleteness) === 'green'
                               ? 'text-emerald-400'
                               : completenessColor(dynamicCompleteness) === 'amber'
                                 ? 'text-amber-400'
                                 : 'text-red-400'
-                          }`}
-                        >
-                          {dynamicCompleteness}%
-                        </span>
-                      </div>
-                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-                        <div
-                          className={`h-full rounded-full transition-all ${
-                            completenessColor(dynamicCompleteness) === 'green'
+                              }`}
+                          >
+                            {dynamicCompleteness}%
+                          </span>
+                        </div>
+                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                          <div
+                            className={`h-full rounded-full transition-all ${completenessColor(dynamicCompleteness) === 'green'
                               ? 'bg-emerald-500'
                               : completenessColor(dynamicCompleteness) === 'amber'
                                 ? 'bg-amber-500'
                                 : 'bg-red-500'
-                          }`}
-                          style={{ width: `${dynamicCompleteness}%` }}
-                        />
+                              }`}
+                            style={{ width: `${dynamicCompleteness}%` }}
+                          />
+                        </div>
+                        <p className="mt-2 text-[11px] text-slate-500">
+                          {scoreMismatch ? (
+                            <span className="text-amber-400">Score mismatch — refresh</span>
+                          ) : updatedAt ? (
+                            `Updated: ${new Date(updatedAt).toLocaleString()}`
+                          ) : (
+                            'Profile loaded'
+                          )}
+                        </p>
                       </div>
-                      <p className="mt-2 text-[11px] text-slate-500">
-                        {scoreMismatch ? (
-                          <span className="text-amber-400">Score mismatch — refresh</span>
-                        ) : updatedAt ? (
-                          `Updated: ${new Date(updatedAt).toLocaleString()}`
-                        ) : (
-                          'Profile loaded'
-                        )}
-                      </p>
                     </div>
-                  </div>
                   </>
                 )}
 
@@ -744,7 +835,7 @@ export default function AdminCountryEditPage() {
                     </section>
 
                     {/* 2-Column Structured Cards */}
-                    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                    <div className="columns-1 gap-4 space-y-4 lg:columns-2">
                       {/* Leadership & Politics */}
                       <section className="rounded-xl border border-slate-800/80 bg-[#0b1120] p-5">
                         <div className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300">
@@ -770,7 +861,7 @@ export default function AdminCountryEditPage() {
                               {profile.political_system || '—'}
                             </p>
                           </div>
-                          <div>
+                          <div className="sm:col-span-2">
                             <p className="text-xs text-slate-500">Elections</p>
                             <p className="mt-0.5 font-medium text-slate-100">
                               {profile.elections || '—'}
@@ -969,7 +1060,7 @@ export default function AdminCountryEditPage() {
                     </div>
 
                     {/* Organizations & Bilateral Relationships (2-Column Grid) */}
-                    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                    <div className="columns-1 gap-4 space-y-4 lg:columns-2">
                       {/* Organizations */}
                       <section className="rounded-xl border border-slate-800/80 bg-[#0b1120] p-5">
                         <div className="mb-4 flex items-center justify-between">
@@ -997,7 +1088,7 @@ export default function AdminCountryEditPage() {
                       </section>
 
                       {/* Bilateral Relationships */}
-                      <section className="rounded-xl border border-slate-800/80 bg-[#0b1120] p-5">
+                      <section className="break-inside-avoid rounded-xl border border-slate-800/80 bg-[#0b1120] p-5">
                         <div className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300">
                           <Globe className="h-4 w-4 text-teal-400" />
                           Bilateral Relationships ({relationships.length})
@@ -1028,9 +1119,8 @@ export default function AdminCountryEditPage() {
                                       <TableCell>
                                         <Badge
                                           variant="outline"
-                                          className={`rounded-full text-xs capitalize ${
-                                            STATUS_BADGE_STYLES[st] || STATUS_BADGE_STYLES.neutral
-                                          }`}
+                                          className={`rounded-full text-xs capitalize ${STATUS_BADGE_STYLES[st] || STATUS_BADGE_STYLES.neutral
+                                            }`}
                                         >
                                           {st.replace(/_/g, ' ')}
                                         </Badge>
@@ -1112,6 +1202,445 @@ export default function AdminCountryEditPage() {
                         </div>
                       )}
                     </section>
+                    {/* Extended Intelligence & Dossier Sections */}
+                    <div className="columns-1 gap-4 space-y-4 lg:columns-2">
+                      {[
+                        { key: 'demographics_society', title: 'Demographics & Society' },
+                        { key: 'resources_environment', title: 'Resources & Environment' },
+                        { key: 'energy_minerals', title: 'Energy & Critical Minerals' },
+                        { key: 'tech_cyber_space', title: 'Technology, Cyber & Space' },
+                        { key: 'human_rights_governance', title: 'Human Rights & Governance' },
+                        { key: 'infrastructure_connectivity', title: 'Infrastructure & Connectivity' },
+                        { key: 'risk_outlook', title: 'Risk & Strategic Outlook' },
+                        { key: 'finance_investment', title: 'Finance & Investment' },
+                        { key: 'legal_treaties', title: 'Treaties & International Law' },
+                        { key: 'culture_soft_power', title: 'Culture & Soft Power' },
+                        { key: 'disinformation_influence', title: 'Disinformation & Influence' },
+                        { key: 'health_pandemic', title: 'Health & Pandemic Preparedness' },
+                        { key: 'sources_methodology', title: 'Sources & Methodology' },
+                      ].map(({ key, title }) => {
+                        const raw = (profile as Record<string, unknown>)[key];
+                        const parsed = parseJson<Record<string, unknown>>(raw as string, {});
+                        const entries = Object.entries(parsed).filter(
+                          ([, v]) => v !== null && v !== undefined && v !== ''
+                        );
+                        const formatValue = (val: unknown): string => {
+                          if (Array.isArray(val)) {
+                            return val
+                              .map((item) =>
+                                item && typeof item === 'object'
+                                  ? Object.values(item as Record<string, unknown>)
+                                    .filter(Boolean)
+                                    .join(' — ')
+                                  : String(item)
+                              )
+                              .join(' • ');
+                          }
+                          if (val && typeof val === 'object') {
+                            return Object.entries(val as Record<string, unknown>)
+                              .filter(([, fv]) => fv !== null && fv !== undefined && fv !== '')
+                              .map(([fk, fv]) => `${fk.replace(/_/g, ' ')}: ${String(fv)}`)
+                              .join(' · ');
+                          }
+                          return String(val);
+                        };
+                        return (
+                          <section key={key} className="break-inside-avoid rounded-xl border border-slate-800/80 bg-[#0b1120] p-4">
+                            <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-slate-800/60 pb-2">
+                              <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-teal-400">
+                                <span className="h-1.5 w-1.5 rounded-full bg-teal-400" />
+                                {title}
+                              </h3>
+                              {entries.length > 0 && (
+                                <span className="rounded-full bg-slate-900 px-2 py-0.5 text-[10px] font-medium text-slate-400">
+                                  {entries.length}
+                                </span>
+                              )}
+                            </div>
+                            {entries.length === 0 ? (
+                              <p className="text-xs text-slate-500">Not recorded yet.</p>
+                            ) : (
+                              <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-xs sm:grid-cols-2">
+                                {entries.map(([k, v]) => {
+                                  const display = formatValue(v);
+                                  const isWide = display.length > 70 || Array.isArray(v) || (v !== null && typeof v === 'object');
+                                  return (
+                                    <div
+                                      key={k}
+                                      className={`border-b border-slate-800/40 pb-1.5 last:border-b-0 ${isWide ? 'sm:col-span-2' : ''
+                                        }`}
+                                    >
+                                      <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                                        {k.replace(/_/g, ' ')}
+                                      </dt>
+                                      <dd className="mt-0.5 break-words leading-snug text-slate-100">
+                                        {display}
+                                      </dd>
+                                    </div>
+                                  );
+                                })}
+                              </dl>
+                            )}
+                          </section>
+                        );
+                      })}
+                    </div>
+                    {Object.keys(sectionEntries).length > 0 && (
+                      <div className="space-y-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-teal-500/30 bg-teal-500/10 text-teal-400">
+                              <Layers className="h-4 w-4" />
+                            </span>
+                            <div>
+                              <h3 className="text-sm font-semibold tracking-tight text-slate-100">
+                                Section Intelligence Dossier (Groups A–G)
+                              </h3>
+                              <p className="text-[11px] text-slate-400">
+                                Structured domain briefs, analysis, metrics, sources, actors, links &amp; governance
+                              </p>
+                            </div>
+                          </div>
+                          <span className="rounded-full border border-slate-700/80 bg-slate-900/80 px-2.5 py-0.5 text-[11px] font-medium text-slate-300">
+                            {Object.keys(sectionEntries).length} domains
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-5">
+                          {Object.entries(sectionEntries).map(([secKey, list]) =>
+                            (list || []).map((entry: any) => {
+                              const p = entry?.payload || {};
+                              const formatVal = (v: any): string => {
+                                if (v === null || v === undefined || v === '') return '';
+                                if (Array.isArray(v)) {
+                                  return v
+                                    .map((it) =>
+                                      it && typeof it === 'object'
+                                        ? Object.entries(it)
+                                          .filter(([, fv]) => fv !== null && fv !== undefined && fv !== '')
+                                          .map(([fk, fv]) => `${fk}: ${String(fv)}`)
+                                          .join(' · ')
+                                        : String(it)
+                                    )
+                                    .filter(Boolean)
+                                    .join(' • ');
+                                }
+                                if (typeof v === 'object') {
+                                  return Object.entries(v)
+                                    .filter(([, fv]) => fv !== null && fv !== undefined && fv !== '')
+                                    .map(([fk, fv]) => `${fk}: ${String(fv)}`)
+                                    .join(' · ');
+                                }
+                                return String(v);
+                              };
+
+                              const dossierGroups: Array<{
+                                id: string;
+                                title: string;
+                                keys: string[];
+                                icon: any;
+                                accent: string;
+                              }> = [
+                                {
+                                  id: 'A',
+                                  title: 'Group A · Identity',
+                                  keys: ['headline', 'summary', 'body', 'why_it_matters', 'impact'],
+                                  icon: Fingerprint,
+                                  accent: 'text-teal-400 border-teal-500/20 bg-teal-500/5',
+                                },
+                                {
+                                  id: 'B',
+                                  title: 'Group B · Analysis',
+                                  keys: ['trend', 'outlook', 'caveats', 'methodology'],
+                                  icon: TrendingUp,
+                                  accent: 'text-sky-400 border-sky-500/20 bg-sky-500/5',
+                                },
+                                {
+                                  id: 'C',
+                                  title: 'Group C · Metrics',
+                                  keys: ['key_numbers', 'as_of'],
+                                  icon: BarChart3,
+                                  accent: 'text-violet-400 border-violet-500/20 bg-violet-500/5',
+                                },
+                                {
+                                  id: 'D',
+                                  title: 'Group D · Source',
+                                  keys: ['source_type', 'confidence_rationale', 'contradicting_sources'],
+                                  icon: Database,
+                                  accent: 'text-amber-400 border-amber-500/20 bg-amber-500/5',
+                                },
+                                {
+                                  id: 'E',
+                                  title: 'Group E · Actors',
+                                  keys: ['actors', 'geographic_scope'],
+                                  icon: Users,
+                                  accent: 'text-emerald-400 border-emerald-500/20 bg-emerald-500/5',
+                                },
+                                {
+                                  id: 'F',
+                                  title: 'Group F · Links',
+                                  keys: ['related_sections', 'related_countries', 'tags'],
+                                  icon: Link2,
+                                  accent: 'text-indigo-400 border-indigo-500/20 bg-indigo-500/5',
+                                },
+                                {
+                                  id: 'G',
+                                  title: 'Group G · Governance',
+                                  keys: ['analyst', 'classification', 'severity_rationale', 'review_cycle'],
+                                  icon: Scale,
+                                  accent: 'text-rose-400 border-rose-500/20 bg-rose-500/5',
+                                },
+                              ];
+
+                              const groupedKeySet = new Set(dossierGroups.flatMap((g) => g.keys));
+                              const extraKeys = Object.keys(p).filter(
+                                (k) =>
+                                  !groupedKeySet.has(k) &&
+                                  p[k] !== null &&
+                                  p[k] !== undefined &&
+                                  p[k] !== ''
+                              );
+
+                              const trendText = formatVal(p.trend).toLowerCase();
+                              const isImproving = trendText.includes('improv') || trendText.includes('up') || trendText.includes('positive');
+                              const isDeclining = trendText.includes('declin') || trendText.includes('worsen') || trendText.includes('down') || trendText.includes('negative');
+
+                              return (
+                                <section
+                                  key={`${secKey}-${entry.id}`}
+                                  className="rounded-2xl border border-slate-800/80 bg-[#0b1120] p-4 shadow-sm sm:p-5"
+                                >
+                                  <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-slate-800/70 pb-3">
+                                    <div className="space-y-0.5">
+                                      <h4 className="flex items-center gap-2 text-sm font-semibold capitalize tracking-tight text-slate-100">
+                                        <span className="h-2 w-2 rounded-full bg-teal-400" />
+                                        {secKey.replace(/_/g, ' ')}
+                                      </h4>
+                                      {p.headline && (
+                                        <p className="text-xs text-slate-400">{String(p.headline)}</p>
+                                      )}
+                                    </div>
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                      {entry.confidence && (
+                                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-300">
+                                          <CheckCircle2 className="h-3 w-3" />
+                                          {entry.confidence}
+                                        </span>
+                                      )}
+                                      {entry.status && (
+                                        <span className="rounded-full border border-slate-700 bg-slate-900 px-2 py-0.5 text-[10px] font-medium text-slate-300">
+                                          {entry.status}
+                                        </span>
+                                      )}
+                                      {entry.last_verified && (
+                                        <span className="inline-flex items-center gap-1 rounded-full border border-slate-800 bg-slate-950 px-2 py-0.5 text-[10px] text-slate-400">
+                                          <Calendar className="h-3 w-3" />
+                                          {entry.last_verified}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+
+                                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                                    {dossierGroups.map((grp) => {
+                                      const GroupIcon = grp.icon;
+                                      const items = grp.keys
+                                        .map((k) => ({ k, txt: formatVal(p[k]), raw: p[k] }))
+                                        .filter((it) => it.txt.length > 0);
+                                      if (items.length === 0) return null;
+
+                                      return (
+                                        <div
+                                          key={grp.title}
+                                          className={`flex flex-col rounded-xl border border-slate-800/60 bg-slate-950/60 p-3 ${
+                                            grp.id === 'A' ? 'md:col-span-2 xl:col-span-1' : ''
+                                          }`}
+                                        >
+                                          <div className="mb-2.5 flex items-center gap-1.5 border-b border-slate-800/50 pb-1.5">
+                                            <span className={`flex h-5 w-5 items-center justify-center rounded border ${grp.accent}`}>
+                                              <GroupIcon className="h-3 w-3" />
+                                            </span>
+                                            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-200">
+                                              {grp.title}
+                                            </span>
+                                          </div>
+
+                                          <dl className="space-y-2 text-xs">
+                                            {items.map(({ k, txt, raw }) => {
+                                              if (k === 'trend') {
+                                                return (
+                                                  <div key={k} className="space-y-1">
+                                                    <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                                                      Trend
+                                                    </dt>
+                                                    <dd>
+                                                      <span
+                                                        className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-medium ${
+                                                          isImproving
+                                                            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                                                            : isDeclining
+                                                              ? 'border-rose-500/30 bg-rose-500/10 text-rose-300'
+                                                              : 'border-sky-500/30 bg-sky-500/10 text-sky-300'
+                                                        }`}
+                                                      >
+                                                        {isDeclining ? (
+                                                          <TrendingDown className="h-3.5 w-3.5 shrink-0" />
+                                                        ) : (
+                                                          <TrendingUp className="h-3.5 w-3.5 shrink-0" />
+                                                        )}
+                                                        <span>{txt}</span>
+                                                      </span>
+                                                    </dd>
+                                                  </div>
+                                                );
+                                              }
+
+                                              if (k === 'actors' && Array.isArray(raw)) {
+                                                return (
+                                                  <div key={k} className="space-y-1">
+                                                    <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                                                      Actors
+                                                    </dt>
+                                                    <dd className="flex flex-wrap gap-1.5">
+                                                      {raw.map((actor: any, idx: number) => (
+                                                        <span
+                                                          key={idx}
+                                                          className="rounded-md border border-slate-700/80 bg-slate-900 px-2 py-0.5 text-[11px] text-slate-200"
+                                                        >
+                                                          {typeof actor === 'string'
+                                                            ? actor
+                                                            : actor?.name || JSON.stringify(actor)}
+                                                        </span>
+                                                      ))}
+                                                    </dd>
+                                                  </div>
+                                                );
+                                              }
+
+                                              if (k === 'key_numbers' && Array.isArray(raw)) {
+                                                return (
+                                                  <div key={k} className="space-y-1">
+                                                    <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                                                      Key Numbers
+                                                    </dt>
+                                                    <dd className="grid grid-cols-1 gap-1.5">
+                                                      {raw.map((kn: any, idx: number) => {
+                                                        if (kn && typeof kn === 'object') {
+                                                          const label = kn.label || kn.name || kn.metric || 'Metric';
+                                                          const value = kn.value ?? kn.score ?? '';
+                                                          const suffix = [kn.unit, kn.year ? `(${kn.year})` : '']
+                                                            .filter(Boolean)
+                                                            .join(' ');
+                                                          return (
+                                                            <div
+                                                              key={idx}
+                                                              className="flex items-center justify-between gap-2 rounded-md border border-slate-800 bg-slate-900/70 px-2.5 py-1.5"
+                                                            >
+                                                              <span className="truncate text-[11px] text-slate-300">
+                                                                {String(label)}
+                                                              </span>
+                                                              <span className="shrink-0 font-semibold text-teal-300">
+                                                                {String(value)} {suffix}
+                                                              </span>
+                                                            </div>
+                                                          );
+                                                        }
+                                                        return (
+                                                          <div
+                                                            key={idx}
+                                                            className="rounded-md border border-slate-800 bg-slate-900/70 px-2.5 py-1 text-[11px] text-slate-200"
+                                                          >
+                                                            {String(kn)}
+                                                          </div>
+                                                        );
+                                                      })}
+                                                    </dd>
+                                                  </div>
+                                                );
+                                              }
+
+                                              if (
+                                                (k === 'tags' || k === 'related_sections' || k === 'related_countries') &&
+                                                Array.isArray(raw)
+                                              ) {
+                                                return (
+                                                  <div key={k} className="space-y-1">
+                                                    <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                                                      {k.replace(/_/g, ' ')}
+                                                    </dt>
+                                                    <dd className="flex flex-wrap gap-1.5">
+                                                      {raw.map((item: any, idx: number) => (
+                                                        <span
+                                                          key={idx}
+                                                          className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[10px] font-medium text-indigo-300"
+                                                        >
+                                                          {typeof item === 'string'
+                                                            ? item
+                                                            : item?.name || item?.code || JSON.stringify(item)}
+                                                        </span>
+                                                      ))}
+                                                    </dd>
+                                                  </div>
+                                                );
+                                              }
+
+                                              return (
+                                                <div
+                                                  key={k}
+                                                  className="border-b border-slate-800/40 pb-1.5 last:border-b-0 last:pb-0"
+                                                >
+                                                  <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                                                    {k.replace(/_/g, ' ')}
+                                                  </dt>
+                                                  <dd className="mt-0.5 whitespace-pre-wrap break-words leading-relaxed text-slate-200">
+                                                    {txt}
+                                                  </dd>
+                                                </div>
+                                              );
+                                            })}
+                                          </dl>
+                                        </div>
+                                      );
+                                    })}
+
+                                    {extraKeys.length > 0 && (
+                                      <div className="flex flex-col rounded-xl border border-slate-800/60 bg-slate-950/60 p-3">
+                                        <div className="mb-2.5 flex items-center gap-1.5 border-b border-slate-800/50 pb-1.5">
+                                          <span className="flex h-5 w-5 items-center justify-center rounded border border-slate-700 bg-slate-900 text-slate-400">
+                                            <Sparkles className="h-3 w-3" />
+                                          </span>
+                                          <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-300">
+                                            Additional Fields
+                                          </span>
+                                        </div>
+                                        <dl className="space-y-2 text-xs">
+                                          {extraKeys.map((k) => {
+                                            const txt = formatVal(p[k]);
+                                            return (
+                                              <div
+                                                key={k}
+                                                className="border-b border-slate-800/40 pb-1.5 last:border-b-0 last:pb-0"
+                                              >
+                                                <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                                                  {k.replace(/_/g, ' ')}
+                                                </dt>
+                                                <dd className="mt-0.5 whitespace-pre-wrap break-words leading-relaxed text-slate-200">
+                                                  {txt}
+                                                </dd>
+                                              </div>
+                                            );
+                                          })}
+                                        </dl>
+                                      </div>
+                                    )}
+                                  </div>
+                                </section>
+                              );
+                            })
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   /* EDIT MODE */
@@ -1155,12 +1684,72 @@ export default function AdminCountryEditPage() {
                           Organizations &amp; Events
                         </TabsTrigger>
                       )}
+                      {!isNew && (
+                        <TabsTrigger
+                          value="news_security"
+                          className="rounded-full px-3.5 py-1.5 text-xs font-medium text-slate-400 transition-colors data-[state=active]:bg-teal-600 data-[state=active]:text-white"
+                        >
+                          News &amp; Security
+                        </TabsTrigger>
+                      )}
+                      <TabsTrigger
+                        value="risk_outlook"
+                        className="rounded-full px-3.5 py-1.5 text-xs font-medium text-slate-400 transition-colors data-[state=active]:bg-teal-600 data-[state=active]:text-white"
+                      >
+                        Risk &amp; Outlook
+                      </TabsTrigger>
+                      <TabsTrigger
+                        value="infrastructure"
+                        className="rounded-full px-3.5 py-1.5 text-xs font-medium text-slate-400 transition-colors data-[state=active]:bg-teal-600 data-[state=active]:text-white"
+                      >
+                        Infrastructure
+                      </TabsTrigger>
+                      <TabsTrigger
+                        value="health_pandemic"
+                        className="rounded-full px-3.5 py-1.5 text-xs font-medium text-slate-400 transition-colors data-[state=active]:bg-teal-600 data-[state=active]:text-white"
+                      >
+                        Health &amp; Pandemic
+                      </TabsTrigger>
+                      <TabsTrigger
+                        value="sources_methodology"
+                        className="rounded-full px-3.5 py-1.5 text-xs font-medium text-slate-400 transition-colors data-[state=active]:bg-teal-600 data-[state=active]:text-white"
+                      >
+                        Sources
+                      </TabsTrigger>
+                      <TabsTrigger
+                        value="demographics"
+                        className="rounded-full px-3.5 py-1.5 text-xs font-medium text-slate-400 transition-colors data-[state=active]:bg-teal-600 data-[state=active]:text-white"
+                      >
+                        Demographics &amp; Society
+                      </TabsTrigger>
+                      <TabsTrigger
+                        value="resources_env"
+                        className="rounded-full px-3.5 py-1.5 text-xs font-medium text-slate-400 transition-colors data-[state=active]:bg-teal-600 data-[state=active]:text-white"
+                      >
+                        Resources &amp; Environment
+                      </TabsTrigger>
                     </TabsList>
 
+                    <TabsContent value="demographics" className="space-y-4">
+                      {!isNew && <SectionEditor sectionKey="demographics" countryCode={rawCode} />}
+                    </TabsContent>
+
+                    <TabsContent value="resources_env" className="space-y-4">
+                      {!isNew && <SectionEditor sectionKey="geography" countryCode={rawCode} />}
+                    </TabsContent>
+
                     {/* Identity & Overview */}
-                    <TabsContent value="overview" className="space-y-5">
-                      <div className="rounded-xl border border-slate-800/80 bg-[#0b1120] p-5 space-y-4">
-                        <h3 className="text-sm font-semibold text-white">Base Country Identity</h3>
+                    <TabsContent value="overview" className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                      <div className="rounded-2xl border border-slate-800/80 bg-gradient-to-b from-slate-900/90 to-[#0b1120] p-6 shadow-lg space-y-4 lg:col-span-12">
+                        <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                          <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
+                            <Globe className="h-4 w-4 text-teal-400" />
+                            Base Country Identity
+                          </h3>
+                          <span className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                            ISO &amp; Regional Metadata
+                          </span>
+                        </div>
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                           <div className="space-y-1.5">
                             <Label className="text-xs text-slate-400">ISO Alpha-3 Code</Label>
@@ -1233,7 +1822,7 @@ export default function AdminCountryEditPage() {
                       </div>
 
                       {!isNew && (
-                        <div className="rounded-xl border border-slate-800/80 bg-[#0b1120] p-5 space-y-4">
+                        <div className="rounded-2xl border border-slate-800/80 bg-[#0b1120] p-6 space-y-4 lg:col-span-12">
                           <h3 className="text-sm font-semibold text-white">Overview &amp; Geography</h3>
                           <div className="space-y-1.5">
                             <Label className="text-xs text-slate-400">Capital</Label>
@@ -1267,12 +1856,100 @@ export default function AdminCountryEditPage() {
                               className="h-10 rounded-xl border-slate-800 bg-slate-950/90 px-3.5 text-sm text-slate-100 placeholder:text-slate-500 focus-visible:border-teal-500 focus-visible:ring-teal-500/30"
                             />
                           </div>
+
+                          <Separator className="bg-slate-800" />
+
+
+
+
+                          {/* Demographics & Society */}
+                          <div className="space-y-3">
+                            <h4 className="text-xs font-semibold uppercase tracking-wider text-teal-400">
+                              Demographics &amp; Society
+                            </h4>
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                              <div className="space-y-1.5">
+                                <Label className="text-xs text-slate-400">Population</Label>
+                                <Input
+                                  value={parsedDemographics.population ?? ''}
+                                  onChange={(e) => updateJsonField('demographics_society', { population: e.target.value })}
+                                  placeholder="e.g. 1.44 billion"
+                                  className="h-10 rounded-xl border-slate-800 bg-slate-950/90 px-3.5 text-sm text-slate-100"
+                                />
+                              </div>
+                              <div className="space-y-1.5">
+                                <Label className="text-xs text-slate-400">Urbanization (%)</Label>
+                                <Input
+                                  value={parsedDemographics.urbanization_pct ?? ''}
+                                  onChange={(e) => updateJsonField('demographics_society', { urbanization_pct: e.target.value })}
+                                  placeholder="e.g. 36.4%"
+                                  className="h-10 rounded-xl border-slate-800 bg-slate-950/90 px-3.5 text-sm text-slate-100"
+                                />
+                              </div>
+                              <div className="space-y-1.5">
+                                <Label className="text-xs text-slate-400">Median Age</Label>
+                                <Input
+                                  value={parsedDemographics.median_age ?? ''}
+                                  onChange={(e) => updateJsonField('demographics_society', { median_age: e.target.value })}
+                                  placeholder="e.g. 28.4 years"
+                                  className="h-10 rounded-xl border-slate-800 bg-slate-950/90 px-3.5 text-sm text-slate-100"
+                                />
+                              </div>
+                            </div>
+                            <div className="space-y-1.5">
+                              <Label className="text-xs text-slate-400">Society, Languages &amp; Social Trends</Label>
+                              <Textarea
+                                rows={2}
+                                value={parsedDemographics.summary ?? ''}
+                                onChange={(e) => updateJsonField('demographics_society', { summary: e.target.value })}
+                                placeholder="Key demographic trends, languages, labor force, education..."
+                                className="rounded-xl border-slate-800 bg-slate-950/90 px-3.5 text-sm text-slate-100"
+                              />
+                            </div>
+                          </div>
+
+                          <Separator className="bg-slate-800" />
+
+                          {/* Geography, Resources & Environment */}
+                          {!isNew && (
+                            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+
+                            </div>
+                          )}
+
+                          {/* Resources & Environment */}
+                          <div className="space-y-3">
+                            <h4 className="text-xs font-semibold uppercase tracking-wider text-teal-400">
+                              Resources &amp; Environment
+                            </h4>
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                              <div className="space-y-1.5">
+                                <Label className="text-xs text-slate-400">Natural Resources</Label>
+                                <Input
+                                  value={parsedResources.natural_resources ?? ''}
+                                  onChange={(e) => updateJsonField('resources_environment', { natural_resources: e.target.value })}
+                                  placeholder="e.g. Coal, iron ore, arable land, bauxite..."
+                                  className="h-10 rounded-xl border-slate-800 bg-slate-950/90 px-3.5 text-sm text-slate-100"
+                                />
+                              </div>
+                              <div className="space-y-1.5">
+                                <Label className="text-xs text-slate-400">Climate &amp; Environmental Risks</Label>
+                                <Input
+                                  value={parsedResources.climate_risks ?? ''}
+                                  onChange={(e) => updateJsonField('resources_environment', { climate_risks: e.target.value })}
+                                  placeholder="e.g. Monsoons, heatwaves, water stress..."
+                                  className="h-10 rounded-xl border-slate-800 bg-slate-950/90 px-3.5 text-sm text-slate-100"
+                                />
+                              </div>
+                            </div>
+                          </div>
                         </div>
                       )}
                     </TabsContent>
 
                     {/* Leadership & Politics */}
                     <TabsContent value="politics" className="space-y-5">
+                      {!isNew && <SectionEditor sectionKey="governance_rights" countryCode={rawCode} />}
                       <div className="rounded-xl border border-slate-800/80 bg-[#0b1120] p-5 space-y-4">
                         <h3 className="text-sm font-semibold text-white">Leadership &amp; Governance</h3>
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1326,6 +2003,50 @@ export default function AdminCountryEditPage() {
                               setProfile({ ...profile, political_parties: e.target.value })
                             }
                             className="h-10 rounded-xl border-slate-800 bg-slate-950/90 px-3.5 text-sm text-slate-100 placeholder:text-slate-500 focus-visible:border-teal-500 focus-visible:ring-teal-500/30"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Human Rights & Governance */}
+                      <div className="rounded-xl border border-slate-800/80 bg-[#0b1120] p-5 space-y-4">
+                        <h3 className="text-sm font-semibold text-white">Human Rights &amp; Governance</h3>
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                          <div className="space-y-1.5">
+                            <Label className="text-xs text-slate-400">Press Freedom / RSF</Label>
+                            <Input
+                              value={parsedHumanRights.press_freedom ?? ''}
+                              onChange={(e) => updateJsonField('human_rights_governance', { press_freedom: e.target.value })}
+                              placeholder="e.g. Rank / Score"
+                              className="h-10 rounded-xl border-slate-800 bg-slate-950/90 px-3.5 text-sm text-slate-100"
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label className="text-xs text-slate-400">Corruption Perceptions (CPI)</Label>
+                            <Input
+                              value={parsedHumanRights.cpi_score ?? ''}
+                              onChange={(e) => updateJsonField('human_rights_governance', { cpi_score: e.target.value })}
+                              placeholder="e.g. 39/100"
+                              className="h-10 rounded-xl border-slate-800 bg-slate-950/90 px-3.5 text-sm text-slate-100"
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label className="text-xs text-slate-400">Rule of Law &amp; Civic Space</Label>
+                            <Input
+                              value={parsedHumanRights.rule_of_law ?? ''}
+                              onChange={(e) => updateJsonField('human_rights_governance', { rule_of_law: e.target.value })}
+                              placeholder="e.g. Independent judiciary / Electoral integrity"
+                              className="h-10 rounded-xl border-slate-800 bg-slate-950/90 px-3.5 text-sm text-slate-100"
+                            />
+                          </div>
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label className="text-xs text-slate-400">Governance &amp; Human Rights Summary</Label>
+                          <Textarea
+                            rows={2}
+                            value={parsedHumanRights.summary ?? ''}
+                            onChange={(e) => updateJsonField('human_rights_governance', { summary: e.target.value })}
+                            placeholder="Key governance reforms, civil liberties, institutional checks..."
+                            className="rounded-xl border-slate-800 bg-slate-950/90 px-3.5 text-sm text-slate-100"
                           />
                         </div>
                       </div>
@@ -1510,9 +2231,46 @@ export default function AdminCountryEditPage() {
                           </div>
                         </div>
                       </div>
-                    </TabsContent>
 
-                    {/* Defence & Sanctions */}
+                      {/* Energy & Critical Minerals */}
+                      <div className="rounded-xl border border-slate-800/80 bg-[#0b1120] p-5 space-y-4">
+                        <h3 className="text-sm font-semibold text-white">Energy &amp; Critical Minerals</h3>
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                          <div className="space-y-1.5">
+                            <Label className="text-xs text-slate-400">Primary Energy Mix</Label>
+                            <Input
+                              value={parsedEnergy.energy_mix ?? ''}
+                              onChange={(e) => updateJsonField('energy_minerals', { energy_mix: e.target.value })}
+                              placeholder="e.g. Coal 55%, Renewables 22%, Oil & Gas 23%"
+                              className="h-10 rounded-xl border-slate-800 bg-slate-950/90 px-3.5 text-sm text-slate-100"
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label className="text-xs text-slate-400">Critical Minerals &amp; Reserves</Label>
+                            <Input
+                              value={parsedEnergy.critical_minerals ?? ''}
+                              onChange={(e) => updateJsonField('energy_minerals', { critical_minerals: e.target.value })}
+                              placeholder="e.g. Lithium, rare earths, graphite, copper"
+                              className="h-10 rounded-xl border-slate-800 bg-slate-950/90 px-3.5 text-sm text-slate-100"
+                            />
+                          </div>
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label className="text-xs text-slate-400">Energy Security &amp; Transition Outlook</Label>
+                          <Textarea
+                            rows={2}
+                            value={parsedEnergy.summary ?? ''}
+                            onChange={(e) => updateJsonField('energy_minerals', { summary: e.target.value })}
+                            placeholder="Import dependency, renewable targets, strategic reserves..."
+                            className="rounded-xl border-slate-800 bg-slate-950/90 px-3.5 text-sm text-slate-100"
+                          />
+                        </div>
+                      </div>
+                      {/* Energy & Critical Minerals */}
+                      {!isNew && <SectionEditor sectionKey="energy" countryCode={rawCode} />}
+                      {/* Infrastructure & Connectivity */}
+                      {!isNew && <SectionEditor sectionKey="infrastructure" countryCode={rawCode} />}
+                    </TabsContent>
                     <TabsContent value="defence" className="space-y-5">
                       <div className="rounded-xl border border-slate-800/80 bg-[#0b1120] p-5 space-y-4">
                         <h3 className="text-sm font-semibold text-white">Defence &amp; Military</h3>
@@ -1630,10 +2388,49 @@ export default function AdminCountryEditPage() {
                           />
                         </div>
                       </div>
+
+                      {/* Technology, Cyber & Space */}
+                      <div className="rounded-xl border border-slate-800/80 bg-[#0b1120] p-5 space-y-4">
+                        <h3 className="text-sm font-semibold text-white">Technology, Cyber &amp; Space</h3>
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                          <div className="space-y-1.5">
+                            <Label className="text-xs text-slate-400">Cyber Posture &amp; Capabilities</Label>
+                            <Input
+                              value={parsedTech.cyber_posture ?? ''}
+                              onChange={(e) => updateJsonField('tech_cyber_space', { cyber_posture: e.target.value })}
+                              placeholder="e.g. National cyber defense agency, CERT, offensive/defensive doctrine"
+                              className="h-10 rounded-xl border-slate-800 bg-slate-950/90 px-3.5 text-sm text-slate-100"
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label className="text-xs text-slate-400">Space &amp; AI Capabilities</Label>
+                            <Input
+                              value={parsedTech.space_ai ?? ''}
+                              onChange={(e) => updateJsonField('tech_cyber_space', { space_ai: e.target.value })}
+                              placeholder="e.g. ISRO launch capabilities, semiconductor & AI initiatives"
+                              className="h-10 rounded-xl border-slate-800 bg-slate-950/90 px-3.5 text-sm text-slate-100"
+                            />
+                          </div>
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label className="text-xs text-slate-400">Tech &amp; Cyber Summary</Label>
+                          <Textarea
+                            rows={2}
+                            value={parsedTech.summary ?? ''}
+                            onChange={(e) => updateJsonField('tech_cyber_space', { summary: e.target.value })}
+                            placeholder="Strategic tech partnerships, export controls, digital infrastructure..."
+                            className="rounded-xl border-slate-800 bg-slate-950/90 px-3.5 text-sm text-slate-100"
+                          />
+                        </div>
+                      </div>
+                      {/* Technology, Cyber & Space */}
+                      {!isNew && <SectionEditor sectionKey="cyber_tech" countryCode={rawCode} />}
                     </TabsContent>
 
                     {/* Diplomacy & History */}
                     <TabsContent value="diplomacy" className="space-y-5">
+                      {!isNew && <SectionEditor sectionKey="treaties" countryCode={rawCode} />}
+                      {!isNew && <SectionEditor sectionKey="soft_power" countryCode={rawCode} />}
                       <div className="rounded-xl border border-slate-800/80 bg-[#0b1120] p-5 space-y-4">
                         <h3 className="text-sm font-semibold text-white">
                           International Relations
@@ -1797,8 +2594,285 @@ export default function AdminCountryEditPage() {
                             ))}
                           </div>
                         </div>
+                        <div className="lg:col-span-12">
+                          <SectionEditor sectionKey="calendar" countryCode={rawCode} />
+                        </div>
                       </TabsContent>
                     )}
+
+                    {!isNew && (
+                      <TabsContent value="news_security" className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+                        <div className="lg:col-span-12">
+                          {!isNew && <SectionEditor sectionKey="disinfo" countryCode={rawCode} />}
+                        </div>
+                        {/* Latest Country-Related News */}
+                        <div className="rounded-xl border border-slate-800/80 bg-slate-900/60 p-5 lg:col-span-7">
+                          <div className="mb-4 flex items-center justify-between gap-2">
+                            <div>
+                              <h3 className="text-sm font-semibold text-white">
+                                Latest Country-Related News ({countryNews.length})
+                              </h3>
+                              <p className="text-xs text-slate-400">
+                                Published articles tagged with {rawCode} in the newsroom feed.
+                              </p>
+                            </div>
+                            <Link
+                              href="/posts"
+                              className="inline-flex items-center gap-1 text-xs font-medium text-teal-400 hover:text-teal-300"
+                            >
+                              Manage Posts <ExternalLink className="h-3.5 w-3.5" />
+                            </Link>
+                          </div>
+
+                          {loadingIntel ? (
+                            <div className="space-y-3">
+                              <Skeleton className="h-16 w-full bg-slate-800" />
+                              <Skeleton className="h-16 w-full bg-slate-800" />
+                            </div>
+                          ) : countryNews.length === 0 ? (
+                            <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-4 text-xs text-slate-400">
+                              No published news articles are currently tagged with {rawCode}.
+                            </div>
+                          ) : (
+                            <div className="space-y-3 max-h-[540px] overflow-y-auto pr-1">
+                              {countryNews.map((item) => (
+                                <div
+                                  key={item.id}
+                                  className="rounded-lg border border-slate-800 bg-slate-950/70 p-3.5 transition-colors hover:border-slate-700"
+                                >
+                                  <div className="flex items-start justify-between gap-3">
+                                    <Link
+                                      href={`/posts/${item.id}`}
+                                      className="text-sm font-semibold text-slate-100 hover:text-teal-400"
+                                    >
+                                      {item.title}
+                                    </Link>
+                                    {item.published_at && (
+                                      <span className="shrink-0 text-[11px] text-slate-500">
+                                        {String(item.published_at).slice(0, 10)}
+                                      </span>
+                                    )}
+                                  </div>
+                                  {item.summary && (
+                                    <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                                      {item.summary}
+                                    </p>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Security Developments */}
+                        <div className="rounded-xl border border-slate-800/80 bg-slate-900/60 p-5 lg:col-span-5">
+                          <div className="mb-4 flex items-center justify-between gap-2">
+                            <div>
+                              <h3 className="flex items-center gap-1.5 text-sm font-semibold text-white">
+                                <Shield className="h-4 w-4 text-rose-400" />
+                                Security Developments ({securityEvents.length})
+                              </h3>
+                              <p className="text-xs text-slate-400">
+                                Recent security incidents &amp; threat monitoring for {rawCode}.
+                              </p>
+                            </div>
+                          </div>
+
+                          {loadingIntel ? (
+                            <div className="space-y-3">
+                              <Skeleton className="h-20 w-full bg-slate-800" />
+                              <Skeleton className="h-20 w-full bg-slate-800" />
+                            </div>
+                          ) : securityEvents.length === 0 ? (
+                            <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-4 text-xs text-emerald-300">
+                              No major armed conflicts or security incidents recorded in the last 30 days.
+                            </div>
+                          ) : (
+                            <div className="space-y-3 max-h-[540px] overflow-y-auto pr-1">
+                              {securityEvents.map((ev, idx) => (
+                                <div
+                                  key={idx}
+                                  className="rounded-lg border border-slate-800 border-l-4 border-l-rose-500 bg-slate-950/70 p-3.5"
+                                >
+                                  <div className="flex items-center justify-between gap-2 text-xs">
+                                    <span className="font-semibold text-rose-300">
+                                      {ev.event_type || 'Security Event'}
+                                    </span>
+                                    <span className="text-[11px] text-slate-500">
+                                      {ev.event_date ? String(ev.event_date).slice(0, 10) : 'Recent'}
+                                    </span>
+                                  </div>
+                                  {ev.description && (
+                                    <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+                                      {ev.description}
+                                    </p>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                        <div className="lg:col-span-12">
+                          <SectionEditor sectionKey="alerts" countryCode={rawCode} />
+                        </div>
+                      </TabsContent>
+                    )}
+                    {/* Risk & Outlook (Standalone Tab) */}
+                    <TabsContent value="risk_outlook" className="space-y-5">
+                      <div className="rounded-xl border border-slate-800/80 bg-slate-900/60 p-5 space-y-4">
+                        <h3 className="text-sm font-semibold text-white">Risk &amp; Strategic Outlook</h3>
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                          <div className="space-y-1.5">
+                            <Label className="text-xs text-slate-300">Overall Risk Level</Label>
+                            <Input
+                              value={parsedRisk.overall_risk ?? ''}
+                              onChange={(e) => updateJsonField('risk_outlook', { overall_risk: e.target.value })}
+                              placeholder="e.g. Low / Moderate / Elevated / High"
+                              className="border-slate-700 bg-slate-950 text-sm text-white"
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label className="text-xs text-slate-300">Political Stability</Label>
+                            <Input
+                              value={parsedRisk.political_stability ?? ''}
+                              onChange={(e) => updateJsonField('risk_outlook', { political_stability: e.target.value })}
+                              placeholder="e.g. Stable / Coalition dynamics"
+                              className="border-slate-700 bg-slate-950 text-sm text-white"
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label className="text-xs text-slate-300">Economic Outlook</Label>
+                            <Input
+                              value={parsedRisk.economic_outlook ?? ''}
+                              onChange={(e) => updateJsonField('risk_outlook', { economic_outlook: e.target.value })}
+                              placeholder="e.g. Strong growth / Reform momentum"
+                              className="border-slate-700 bg-slate-950 text-sm text-white"
+                            />
+                          </div>
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label className="text-xs text-slate-300">Key Watchpoints &amp; Analyst Summary</Label>
+                          <Textarea
+                            rows={4}
+                            value={parsedRisk.summary ?? ''}
+                            onChange={(e) => updateJsonField('risk_outlook', { summary: e.target.value })}
+                            placeholder="Single decision view: top geopolitical, economic, and security risks for the next 6-12 months..."
+                            className="border-slate-700 bg-slate-950 text-sm text-white"
+                          />
+                        </div>
+                      </div>
+                    </TabsContent>
+
+                    {/* Infrastructure & Connectivity (Standalone Tab) */}
+                    <TabsContent value="infrastructure" className="space-y-5">
+                      <div className="rounded-xl border border-slate-800/80 bg-slate-900/60 p-5 space-y-4">
+                        <h3 className="text-sm font-semibold text-white">Infrastructure &amp; Connectivity</h3>
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                          <div className="space-y-1.5">
+                            <Label className="text-xs text-slate-300">Ports, Rail &amp; Logistics (LPI)</Label>
+                            <Input
+                              value={parsedInfrastructure.logistics_ports ?? ''}
+                              onChange={(e) => updateJsonField('infrastructure_connectivity', { logistics_ports: e.target.value })}
+                              placeholder="e.g. Major seaports, rail corridors, World Bank LPI"
+                              className="border-slate-700 bg-slate-950 text-sm text-white"
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label className="text-xs text-slate-300">Digital &amp; Subsea Connectivity</Label>
+                            <Input
+                              value={parsedInfrastructure.digital_connectivity ?? ''}
+                              onChange={(e) => updateJsonField('infrastructure_connectivity', { digital_connectivity: e.target.value })}
+                              placeholder="e.g. 5G rollout, subsea cables, data centers"
+                              className="border-slate-700 bg-slate-950 text-sm text-white"
+                            />
+                          </div>
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label className="text-xs text-slate-300">Infrastructure &amp; Corridor Summary</Label>
+                          <Textarea
+                            rows={3}
+                            value={parsedInfrastructure.summary ?? ''}
+                            onChange={(e) => updateJsonField('infrastructure_connectivity', { summary: e.target.value })}
+                            placeholder="Key transport corridors, energy grids, strategic connectivity projects..."
+                            className="border-slate-700 bg-slate-950 text-sm text-white"
+                          />
+                        </div>
+                      </div>
+                    </TabsContent>
+
+                    {/* Health & Pandemic Security (Standalone Tab) */}
+                    <TabsContent value="health_pandemic" className="space-y-5">
+                      <div className="rounded-xl border border-slate-800/80 bg-slate-900/60 p-5 space-y-4">
+                        <h3 className="text-sm font-semibold text-white">Health &amp; Pandemic Security</h3>
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                          <div className="space-y-1.5">
+                            <Label className="text-xs text-slate-300">Healthcare Capacity &amp; Resilience</Label>
+                            <Input
+                              value={parsedHealth.capacity ?? ''}
+                              onChange={(e) => updateJsonField('health_pandemic', { capacity: e.target.value })}
+                              placeholder="e.g. Hospital beds, pharma manufacturing, WHO IHR score"
+                              className="border-slate-700 bg-slate-950 text-sm text-white"
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label className="text-xs text-slate-300">Active Health &amp; Biosecurity Risks</Label>
+                            <Input
+                              value={parsedHealth.risks ?? ''}
+                              onChange={(e) => updateJsonField('health_pandemic', { risks: e.target.value })}
+                              placeholder="e.g. Endemic diseases, supply-chain dependencies"
+                              className="border-slate-700 bg-slate-950 text-sm text-white"
+                            />
+                          </div>
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label className="text-xs text-slate-300">Health Security Summary</Label>
+                          <Textarea
+                            rows={3}
+                            value={parsedHealth.summary ?? ''}
+                            onChange={(e) => updateJsonField('health_pandemic', { summary: e.target.value })}
+                            placeholder="National public health readiness, vaccine/API production, biosecurity posture..."
+                            className="border-slate-700 bg-slate-950 text-sm text-white"
+                          />
+                        </div>
+                      </div>
+                    </TabsContent>
+
+                    {/* Sources & Methodology (Standalone Tab) */}
+                    <TabsContent value="sources_methodology" className="space-y-5">
+                      <div className="rounded-xl border border-slate-800/80 bg-slate-900/60 p-5 space-y-4">
+                        <h3 className="text-sm font-semibold text-white">Sources &amp; Methodology</h3>
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                          <div className="space-y-1.5">
+                            <Label className="text-xs text-slate-300">Primary Data Sources</Label>
+                            <Input
+                              value={parsedSources.primary_sources ?? ''}
+                              onChange={(e) => updateJsonField('sources_methodology', { primary_sources: e.target.value })}
+                              placeholder="e.g. World Bank, SIPRI, ACLED, OFAC, UN Treaty Collection"
+                              className="border-slate-700 bg-slate-950 text-sm text-white"
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label className="text-xs text-slate-300">Confidence &amp; Verification Status</Label>
+                            <Input
+                              value={parsedSources.confidence ?? ''}
+                              onChange={(e) => updateJsonField('sources_methodology', { confidence: e.target.value })}
+                              placeholder="e.g. Verified / Reported / Estimated"
+                              className="border-slate-700 bg-slate-950 text-sm text-white"
+                            />
+                          </div>
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label className="text-xs text-slate-300">Methodology &amp; Attribution Notes</Label>
+                          <Textarea
+                            rows={3}
+                            value={parsedSources.methodology ?? ''}
+                            onChange={(e) => updateJsonField('sources_methodology', { methodology: e.target.value })}
+                            placeholder="Notes on data collection, last verification date, and analytical caveats..."
+                            className="border-slate-700 bg-slate-950 text-sm text-white"
+                          />
+                        </div>
+                      </div>
+                    </TabsContent>
                   </Tabs>
                 )}
               </>

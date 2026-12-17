@@ -37,7 +37,7 @@ export function MultiSourceCoverage({
             </span>
           </div>
           <h2 className="mt-1.5 font-display text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
-            More in {deskName}
+            Related Articles in {deskName}
           </h2>
           <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
             Continue reading verified coverage and related developments on this desk.

@@ -140,7 +140,7 @@ export default function AdminNewsletterPage() {
           </div>
         </header>
 
-        <div className="p-4 sm:p-8 space-y-6 max-w-7xl">
+        <div className="w-full p-4 sm:p-6 space-y-5">
           {/* Stats Row */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="rounded-2xl border border-slate-800/80 bg-[#0c1220]/90 p-5 shadow-xl">
@@ -201,7 +201,7 @@ export default function AdminNewsletterPage() {
           </div>
 
           {/* Subscribers Table Card */}
-          <div className="rounded-2xl border border-slate-800/80 bg-[#0c1220]/90 shadow-xl overflow-hidden">
+          <div className="min-h-[420px] flex flex-col rounded-2xl border border-slate-800/80 bg-[#0c1220]/90 shadow-xl overflow-hidden">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 border-b border-slate-800/80">
               <h2 className="text-sm font-bold text-white">Subscribers List ({total})</h2>
 
@@ -232,15 +232,25 @@ export default function AdminNewsletterPage() {
                 </thead>
                 <tbody className="divide-y divide-slate-800/60">
                   {loading ? (
-                    <tr>
-                      <td colSpan={4} className="py-12 text-center text-slate-400">
-                        <Loader2 size={24} className="animate-spin text-teal-500 mx-auto" />
-                        <p className="mt-2 text-xs">Loading subscribers...</p>
-                      </td>
-                    </tr>
+                    Array.from({ length: 6 }).map((_, i) => (
+                      <tr key={i} className="animate-pulse">
+                        <td className="px-5 py-3.5">
+                          <div className="h-3.5 w-48 rounded bg-slate-800" />
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <div className="h-4 w-16 rounded bg-slate-800/80" />
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <div className="h-5 w-16 rounded-full bg-slate-800" />
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <div className="h-3.5 w-28 rounded bg-slate-800/70" />
+                        </td>
+                      </tr>
+                    ))
                   ) : subscribers.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="py-12 text-center text-slate-400 space-y-2">
+                      <td colSpan={4} className="py-24 text-center text-slate-400 space-y-2">
                         <Mail size={28} className="mx-auto text-slate-600" />
                         <p className="font-semibold text-slate-300">No subscribers found</p>
                         <p className="text-[11px] text-slate-500">

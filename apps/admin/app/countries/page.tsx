@@ -8,11 +8,11 @@ import {
   ArrowLeft,
   ArrowUp,
   ArrowUpDown,
+  Ban,
   BookOpen,
   Building2,
   CheckCircle2,
   Edit3,
-  Eye,
   GitCompare,
   Globe,
   Plus,
@@ -21,6 +21,7 @@ import {
   Trash2,
   TrendingUp,
   Upload,
+  X,
 } from 'lucide-react';
 import { AdminSidebar } from '@/app/_components/AdminSidebar';
 import { Badge } from '@/components/ui/badge';
@@ -65,7 +66,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4050';
+const API_BASE = '';
 
 interface CountryRow {
   code: string;
@@ -94,6 +95,35 @@ export default function AdminCountriesPage() {
   const [loading, setLoading] = useState(true);
   const [deletingCode, setDeletingCode] = useState<string | null>(null);
   const [completenessSort, setCompletenessSort] = useState<'asc' | 'desc' | null>(null);
+  const [sortField, setSortField] = useState<
+    'code' | 'name_en' | 'region' | 'subregion' | 'data_completeness' | 'is_active' | null
+  >(null);
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
+  const [selectedCodes, setSelectedCodes] = useState<string[]>([]);
+  const [bulkUpdating, setBulkUpdating] = useState(false);
+  const [togglingCode, setTogglingCode] = useState<string | null>(null);
+
+  const handleToggleActive = async (country: CountryRow) => {
+    const nextActive = !country.is_active;
+    setTogglingCode(country.code);
+    try {
+      const res = await apiFetch(`/api/backend/countries/${country.code}`, {
+        method: 'PUT',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ is_active: nextActive }),
+      });
+      if (res.ok) {
+        setItems((prev) =>
+          prev.map((item) =>
+            item.code === country.code ? { ...item, is_active: nextActive ? 1 : 0 } : item
+          )
+        );
+      }
+    } finally {
+      setTogglingCode(null);
+    }
+  };
   const [deleteTarget, setDeleteTarget] = useState<{ code: string; name: string } | null>(null);
 
   // Country View & Quick Edit Panel state
@@ -114,13 +144,17 @@ export default function AdminCountriesPage() {
     const params = new URLSearchParams({ page: String(page), limit: '50' });
     if (search.trim()) params.set('search', search.trim());
     if (region && region !== '__all__') params.set('region', region);
-    if (completenessSort) {
+    params.set('include_inactive', 'true');
+    if (sortField) {
+      params.set('sort', sortField);
+      params.set('order', sortDir);
+    } else if (completenessSort) {
       params.set('sort', 'data_completeness');
       params.set('order', completenessSort);
     }
 
     try {
-      const r = await apiFetch(`${API_BASE}/api/countries?${params.toString()}`, {
+      const r = await apiFetch(`/api/backend/countries?${params.toString()}`, {
         credentials: 'include',
       });
       const data = await r.json();
@@ -132,23 +166,90 @@ export default function AdminCountriesPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, search, region, completenessSort]);
+  }, [page, search, region, completenessSort, sortField, sortDir]);
 
   const displayedItems = useMemo(() => {
-    let list = items;
-    if (completenessSort) {
-      list = [...list].sort((a, b) => {
-        const diff = (a.data_completeness || 0) - (b.data_completeness || 0);
-        return completenessSort === 'asc' ? diff : -diff;
-      });
-    }
-    return list;
-  }, [items, completenessSort]);
+    if (!sortField) return items;
+    return [...items].sort((a, b) => {
+      let cmp = 0;
+      if (sortField === 'data_completeness') {
+        cmp = (a.data_completeness || 0) - (b.data_completeness || 0);
+      } else if (sortField === 'is_active') {
+        cmp = (a.is_active ? 1 : 0) - (b.is_active ? 1 : 0);
+      } else {
+        const av = String(a[sortField] || '').toLowerCase();
+        const bv = String(b[sortField] || '').toLowerCase();
+        cmp = av.localeCompare(bv);
+      }
+      return sortDir === 'asc' ? cmp : -cmp;
+    });
+  }, [items, sortField, sortDir]);
 
-  const toggleCompletenessSort = () => {
-    setCompletenessSort((prev) =>
-      prev === null ? 'asc' : prev === 'asc' ? 'desc' : null
+  const toggleSort = (
+    field: 'code' | 'name_en' | 'region' | 'subregion' | 'data_completeness' | 'is_active'
+  ) => {
+    setPage(1);
+    if (sortField !== field) {
+      setSortField(field);
+      setSortDir('asc');
+      setCompletenessSort(field === 'data_completeness' ? 'asc' : null);
+    } else if (sortDir === 'asc') {
+      setSortDir('desc');
+      setCompletenessSort(field === 'data_completeness' ? 'desc' : null);
+    } else {
+      setSortField(null);
+      setCompletenessSort(null);
+    }
+  };
+
+  const allDisplayedSelected =
+    displayedItems.length > 0 && displayedItems.every((c) => selectedCodes.includes(c.code));
+
+  const toggleSelectAll = () => {
+    if (allDisplayedSelected) {
+      setSelectedCodes([]);
+    } else {
+      setSelectedCodes(displayedItems.map((c) => c.code));
+    }
+  };
+
+  const toggleSelectRow = (code: string) => {
+    setSelectedCodes((prev) =>
+      prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code]
     );
+  };
+
+  const handleBulkToggleActive = async (nextActive: boolean) => {
+    if (selectedCodes.length === 0) return;
+    setBulkUpdating(true);
+    try {
+      const res = await apiFetch('/api/backend/countries/bulk-status', {
+        method: 'PUT',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ codes: selectedCodes, is_active: nextActive }),
+      });
+      if (!res.ok) {
+        toast.error('Bulk update failed');
+        return;
+      }
+      const data = await res.json();
+      const updatedSet = new Set<string>(Array.isArray(data?.codes) ? data.codes : selectedCodes);
+      setItems((prev) =>
+        prev.map((item) =>
+          updatedSet.has(item.code) ? { ...item, is_active: nextActive ? 1 : 0 } : item
+        )
+      );
+      const count = Number(data?.updated ?? updatedSet.size);
+      toast.success(
+        `${nextActive ? 'Enabled' : 'Disabled'} ${count} ${count === 1 ? 'country' : 'countries'}`
+      );
+      setSelectedCodes([]);
+    } catch {
+      toast.error('Bulk update failed');
+    } finally {
+      setBulkUpdating(false);
+    }
   };
 
   useEffect(() => {
@@ -162,7 +263,7 @@ export default function AdminCountriesPage() {
     setPanelLoading(true);
     try {
       const [cRes, rRes] = await Promise.all([
-        apiFetch(`${API_BASE}/api/countries/${code}`, { credentials: 'include' }),
+        apiFetch(`/api/backend/countries/${code}`, { credentials: 'include' }),
         apiFetch(`${API_BASE}/api/relationships?country=${code}&limit=100`, {
           credentials: 'include',
         }),
@@ -198,7 +299,7 @@ export default function AdminCountriesPage() {
     if (!selectedCode) return;
     setPanelSaving(true);
     try {
-      const r1 = await apiFetch(`${API_BASE}/api/countries/${selectedCode}`, {
+      const r1 = await apiFetch(`/api/backend/countries/${selectedCode}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -215,7 +316,7 @@ export default function AdminCountriesPage() {
           err1?.error || err1?.message || `Failed to update country (${r1.status})`
         );
       }
-      const r2 = await apiFetch(`${API_BASE}/api/countries/${selectedCode}/profile`, {
+      const r2 = await apiFetch(`/api/backend/countries/${selectedCode}/profile`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -250,7 +351,7 @@ export default function AdminCountriesPage() {
     setDeleteTarget(null);
     setDeletingCode(code);
     try {
-      const res = await apiFetch(`${API_BASE}/api/countries/${code}`, {
+      const res = await apiFetch(`/api/backend/countries/${code}`, {
         method: 'DELETE',
         credentials: 'include',
       });
@@ -410,28 +511,86 @@ export default function AdminCountriesPage() {
               </div>
             </div>
             <CardContent className="p-0">
+              {selectedCodes.length > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-900/90 px-4 py-2.5">
+                  <span className="text-xs font-medium text-slate-200">
+                    {selectedCodes.length} {selectedCodes.length === 1 ? 'country' : 'countries'} selected
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={bulkUpdating}
+                      onClick={() => handleBulkToggleActive(true)}
+                      title="Enable selected countries"
+                      aria-label="Enable selected countries"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 transition hover:bg-emerald-500/20 disabled:opacity-50"
+                    >
+                      <CheckCircle2 className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={bulkUpdating}
+                      onClick={() => handleBulkToggleActive(false)}
+                      title="Disable selected countries"
+                      aria-label="Disable selected countries"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-400 transition hover:bg-rose-500/20 disabled:opacity-50"
+                    >
+                      <Ban className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={bulkUpdating}
+                      onClick={() => setSelectedCodes([])}
+                      title="Clear selection"
+                      aria-label="Clear selection"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700 bg-slate-800/60 text-slate-400 transition hover:bg-slate-800 hover:text-white disabled:opacity-50"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              )}
               <Table>
                 <TableHeader className="bg-slate-900 border-b border-slate-800">
                   <TableRow className="border-slate-800 hover:bg-transparent">
-                    <TableHead className="text-xs uppercase text-slate-400">Code</TableHead>
-                    <TableHead className="text-xs uppercase text-slate-400">Country</TableHead>
-                    <TableHead className="text-xs uppercase text-slate-400">Region</TableHead>
-                    <TableHead className="text-xs uppercase text-slate-400">Subregion</TableHead>
-                    <TableHead
-                      onClick={toggleCompletenessSort}
-                      className="cursor-pointer select-none text-xs uppercase text-slate-400 hover:text-white"
-                    >
-                      <span className="inline-flex items-center gap-1">
-                        Completeness
-                        {completenessSort === 'asc' ? (
-                          <ArrowUp className="h-3.5 w-3.5 text-teal-400" />
-                        ) : completenessSort === 'desc' ? (
-                          <ArrowDown className="h-3.5 w-3.5 text-teal-400" />
-                        ) : (
-                          <ArrowUpDown className="h-3.5 w-3.5 opacity-50" />
-                        )}
-                      </span>
+                    <TableHead className="w-10 px-3">
+                      <input
+                        type="checkbox"
+                        checked={allDisplayedSelected}
+                        onChange={toggleSelectAll}
+                        aria-label="Select all countries"
+                        className="h-4 w-4 rounded border-slate-600 bg-slate-950 accent-teal-500 cursor-pointer"
+                      />
                     </TableHead>
+                    {(
+                      [
+                        { key: 'code', label: 'Code' },
+                        { key: 'name_en', label: 'Country' },
+                        { key: 'region', label: 'Region' },
+                        { key: 'subregion', label: 'Subregion' },
+                        { key: 'data_completeness', label: 'Completeness' },
+                        { key: 'is_active', label: 'Status' },
+                      ] as const
+                    ).map((col) => (
+                      <TableHead
+                        key={col.key}
+                        onClick={() => toggleSort(col.key)}
+                        className="cursor-pointer select-none text-xs uppercase text-slate-400 hover:text-white"
+                      >
+                        <span className="inline-flex items-center gap-1">
+                          {col.label}
+                          {sortField === col.key ? (
+                            sortDir === 'asc' ? (
+                              <ArrowUp className="h-3.5 w-3.5 text-teal-400" />
+                            ) : (
+                              <ArrowDown className="h-3.5 w-3.5 text-teal-400" />
+                            )
+                          ) : (
+                            <ArrowUpDown className="h-3.5 w-3.5 opacity-50" />
+                          )}
+                        </span>
+                      </TableHead>
+                    ))}
                     <TableHead className="text-xs uppercase text-slate-400 text-right">
                       Actions
                     </TableHead>
@@ -441,7 +600,7 @@ export default function AdminCountriesPage() {
                   {loading ? (
                     Array.from({ length: 8 }).map((_, i) => (
                       <TableRow key={i} className="border-slate-800/70">
-                        <TableCell colSpan={6}>
+                        <TableCell colSpan={8}>
                           <Skeleton className="h-8 w-full bg-slate-800/60" />
                         </TableCell>
                       </TableRow>
@@ -465,6 +624,20 @@ export default function AdminCountriesPage() {
                         className={`cursor-pointer border-slate-800/70 hover:bg-slate-800/40 transition-colors ${selectedCode === c.code ? 'bg-slate-800/60' : ''
                           }`}
                       >
+                        <TableCell
+                          className="w-10 px-3"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                          }}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={selectedCodes.includes(c.code)}
+                            onChange={() => toggleSelectRow(c.code)}
+                            aria-label={`Select ${c.name_en}`}
+                            className="h-4 w-4 rounded border-slate-600 bg-slate-950 accent-teal-500 cursor-pointer"
+                          />
+                        </TableCell>
                         <TableCell className="font-mono text-xs text-teal-300">
                           {c.code} {c.code_alpha2 ? `(${c.code_alpha2})` : ''}
                         </TableCell>
@@ -494,24 +667,22 @@ export default function AdminCountriesPage() {
                                     <div className="flex cursor-help items-center gap-2">
                                       <div className="h-2 w-24 overflow-hidden rounded-full bg-slate-800">
                                         <div
-                                          className={`h-full transition-all ${
-                                            color === 'green'
-                                              ? 'bg-emerald-500'
-                                              : color === 'amber'
-                                                ? 'bg-amber-500'
-                                                : 'bg-red-500'
-                                          }`}
+                                          className={`h-full transition-all ${color === 'green'
+                                            ? 'bg-emerald-500'
+                                            : color === 'amber'
+                                              ? 'bg-amber-500'
+                                              : 'bg-red-500'
+                                            }`}
                                           style={{ width: `${pct}%` }}
                                         />
                                       </div>
                                       <span
-                                        className={`inline-flex items-center gap-1 font-mono text-xs font-medium ${
-                                          color === 'green'
-                                            ? 'text-emerald-400'
-                                            : color === 'amber'
-                                              ? 'text-amber-400'
-                                              : 'text-red-400'
-                                        }`}
+                                        className={`inline-flex items-center gap-1 font-mono text-xs font-medium ${color === 'green'
+                                          ? 'text-emerald-400'
+                                          : color === 'amber'
+                                            ? 'text-amber-400'
+                                            : 'text-red-400'
+                                          }`}
                                       >
                                         {pct}%
                                         {c.is_complete === true && (
@@ -532,22 +703,36 @@ export default function AdminCountriesPage() {
                             );
                           })()}
                         </TableCell>
+                        <TableCell>
+                          <button
+                            type="button"
+                            disabled={togglingCode === c.code}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleToggleActive(c);
+                            }}
+                            title={c.is_active ? 'Click to disable country' : 'Click to enable country'}
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium transition ${c.is_active
+                              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20'
+                              : 'border-rose-500/30 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20'
+                              } disabled:opacity-50`}
+                          >
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${c.is_active ? 'bg-emerald-400' : 'bg-rose-400'
+                                }`}
+                            />
+                            {togglingCode === c.code
+                              ? 'Updating...'
+                              : c.is_active
+                                ? 'Enabled'
+                                : 'Disabled'}
+                          </button>
+                        </TableCell>
                         <TableCell
                           className="text-right"
                           onClick={(e) => e.stopPropagation()}
                         >
                           <div className="inline-flex items-center justify-end gap-1">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              asChild
-                              title="View"
-                              className="h-8 w-8 text-teal-400 hover:bg-slate-800 hover:text-teal-300"
-                            >
-                              <Link href={`/countries/${c.code}`}>
-                                <Eye className="h-4 w-4" />
-                              </Link>
-                            </Button>
                             <Button
                               variant="ghost"
                               size="icon"

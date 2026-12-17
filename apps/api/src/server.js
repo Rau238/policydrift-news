@@ -76,4 +76,19 @@ async function start() {
   }
 }
 
+import { closeBrowser, warmBrowser } from './modules/pdf-export/puppeteerManager.js';
+
 start();
+
+if (process.env.PDF_EXPORT_WARM === 'true') {
+  warmBrowser();
+}
+
+async function shutdown(signal) {
+  console.log(`Received ${signal}, shutting down gracefully...`);
+  await closeBrowser();
+  process.exit(0);
+}
+
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));

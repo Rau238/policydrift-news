@@ -31,6 +31,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { AdminSidebar } from '../_components/AdminSidebar';
+import { SelectPopover } from '../_components/SelectPopover';
 import { CategoryGlyph, categoryLabel } from '@newsfree365/ui/lib/category-theme';
 import { getDarkCategoryBadge } from '../_components/DashboardCharts';
 import { AdminConfirmModal, type ConfirmDialogState } from '@/components/AdminConfirmModal';
@@ -1086,17 +1087,14 @@ function AdminSourcesContent() {
                   <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400">
                     Category Desk
                   </label>
-                  <select
+                  <SelectPopover
                     value={form.category}
-                    onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
-                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-white outline-none capitalize"
-                  >
-                    {DESK_CATEGORIES.filter((c) => c !== 'all').map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setForm((f) => ({ ...f, category: val }))}
+                    options={DESK_CATEGORIES.filter((c) => c !== 'all').map((c) => ({
+                      value: c,
+                      label: c,
+                    }))}
+                  />
                 </div>
 
                 <div>

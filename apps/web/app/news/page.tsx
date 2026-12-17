@@ -56,9 +56,13 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     };
   }
 
-  const title = 'All News: Latest Syndicated Briefs';
+  const listPage = Math.max(1, parseInt(searchParams.page || '1', 10) || 1);
+  const isPaginated = listPage > 1;
+  const title = isPaginated
+    ? `All News: Latest Syndicated Briefs (Page ${listPage})`
+    : 'All News: Latest Syndicated Briefs';
   const description = `Combined real-time news stream from every ${siteName} desk: breaking, world, India, sports, business, politics, markets, and crypto.`;
-  const canonical = absoluteUrl('/news');
+  const canonical = isPaginated ? absoluteUrl(`/news?page=${listPage}`) : absoluteUrl('/news');
   const ogImage = resolveOgImageUrl(null, { title: 'All News: Latest Syndicated Briefs', category: 'NEWS DESK' });
 
   return {
@@ -82,10 +86,10 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
       images: [ogImage],
     },
     robots: {
-      index: true,
+      index: !isPaginated,
       follow: true,
       googleBot: {
-        index: true,
+        index: !isPaginated,
         follow: true,
         'max-image-preview': 'large',
         'max-snippet': -1,

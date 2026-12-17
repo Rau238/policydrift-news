@@ -14,12 +14,13 @@ import {
   BarChart3,
   Calendar,
   Layers,
-  Sparkles,
+  Rss,
   Terminal,
   Clock,
   Menu,
 } from 'lucide-react';
 import { AdminSidebar } from '../_components/AdminSidebar';
+import { SystemHealthPanel } from '../_components/SystemHealthPanel';
 import { apiFetch } from '@/lib/api';
 
 interface ActivityData {
@@ -185,147 +186,158 @@ export default function AdminActivityPage() {
         </header>
 
         <div className="flex-1 space-y-6 p-6">
-          {/* Engine Cards */}
-          <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {/* Ingestion Worker */}
-            <div className="rounded-xl border border-slate-800/80 bg-[#0c1220]/80 p-5 backdrop-blur-sm space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/10 text-teal-400 border border-teal-500/20">
-                  <Sparkles size={20} />
-                </div>
-                <span className="rounded bg-teal-500/20 px-2 py-0.5 text-[10px] font-bold text-teal-300">
-                  RSS Cron
-                </span>
-              </div>
-              <div>
-                <h3 className="font-bold text-white text-sm">RSS Ingestion Worker</h3>
-                <p className="text-xs text-slate-400 mt-1">
-                  Fetches active RSS feeds, deduplicates url hashes, and stores pending/published stories.
-                </p>
-              </div>
-              <button
-                onClick={() => triggerWorker('RSS Ingestion', 'ingest')}
-                disabled={Boolean(runningWorker)}
-                className="w-full flex items-center justify-center gap-2 rounded-lg bg-teal-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-teal-500 disabled:opacity-50"
-              >
-                {runningWorker === 'RSS Ingestion' ? (
-                  <Loader2 size={14} className="animate-spin" />
-                ) : (
-                  <RefreshCw size={14} />
-                )}
-                Execute Ingest
-              </button>
-            </div>
+            {/* Ingestion & Pipeline Worker Cards */}
+          {/* System Health & Diagnostics (Primary Top Section) */}
+          <SystemHealthPanel />
 
-            {/* Ranking Pass */}
-            <div className="rounded-xl border border-slate-800/80 bg-[#0c1220]/80 p-5 backdrop-blur-sm space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                  <Zap size={20} />
-                </div>
-                <span className="rounded bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-300">
-                  Algorithm
-                </span>
-              </div>
-              <div>
-                <h3 className="font-bold text-white text-sm">Ranking Engine</h3>
-                <p className="text-xs text-slate-400 mt-1">
-                  Calculates velocity score, freshness decay, and trending scores for feed sorting.
-                </p>
-              </div>
-              <button
-                onClick={() => triggerWorker('Ranking Engine', 'ranking')}
-                disabled={Boolean(runningWorker)}
-                className="w-full flex items-center justify-center gap-2 rounded-lg bg-amber-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-amber-500 disabled:opacity-50"
-              >
-                {runningWorker === 'Ranking Engine' ? (
-                  <Loader2 size={14} className="animate-spin" />
-                ) : (
-                  <Zap size={14} />
-                )}
-                Run Ranking Pass
-              </button>
-            </div>
+          <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {[
+              {
+                key: 'RSS Ingestion',
+                endpoint: 'ingest',
+                title: 'RSS Ingestion Worker',
+                badge: 'RSS Cron',
+                description:
+                  'Fetches active RSS feeds, deduplicates URL hashes, and stores pending/published stories.',
+                actionLabel: 'Execute Ingest',
+                icon: Rss,
+                actionIcon: RefreshCw,
+                accentBorder: 'hover:border-teal-500/40',
+                topBar: 'from-teal-500/80 via-emerald-400/50 to-transparent',
+                iconBox: 'bg-teal-500/10 text-teal-400 border-teal-500/25 shadow-[0_0_16px_rgba(20,184,166,0.12)]',
+                badgeStyle: 'bg-teal-500/15 text-teal-300 border-teal-500/25',
+                buttonStyle: 'bg-teal-600 hover:bg-teal-500 shadow-teal-950/50',
+              },
+              {
+                key: 'Ranking Engine',
+                endpoint: 'ranking',
+                title: 'Ranking Engine',
+                badge: 'Algorithm',
+                description:
+                  'Calculates velocity score, freshness decay, and trending scores for feed sorting.',
+                actionLabel: 'Run Ranking Pass',
+                icon: Zap,
+                actionIcon: Zap,
+                accentBorder: 'hover:border-teal-500/40',
+                topBar: 'from-teal-500/80 via-emerald-400/50 to-transparent',
+                iconBox: 'bg-teal-500/10 text-teal-400 border-teal-500/25 shadow-[0_0_16px_rgba(20,184,166,0.12)]',
+                badgeStyle: 'bg-teal-500/15 text-teal-300 border-teal-500/25',
+                buttonStyle: 'bg-teal-600 hover:bg-teal-500 shadow-teal-950/50',
+              },
+              {
+                key: 'Metrics Aggregator',
+                endpoint: 'metrics',
+                title: 'Metrics Aggregator',
+                badge: 'Metrics',
+                description:
+                  'Rolls up engagement events (views, likes, shares) into 1h, 24h, and 7d metric buckets.',
+                actionLabel: 'Aggregate Metrics',
+                icon: BarChart3,
+                actionIcon: BarChart3,
+                accentBorder: 'hover:border-teal-500/40',
+                topBar: 'from-teal-500/80 via-emerald-400/50 to-transparent',
+                iconBox: 'bg-teal-500/10 text-teal-400 border-teal-500/25 shadow-[0_0_16px_rgba(20,184,166,0.12)]',
+                badgeStyle: 'bg-teal-500/15 text-teal-300 border-teal-500/25',
+                buttonStyle: 'bg-teal-600 hover:bg-teal-500 shadow-teal-950/50',
+              },
+              {
+                key: 'Background Scheduler',
+                endpoint: 'scheduler',
+                title: 'Background Scheduler',
+                badge: 'Scheduler',
+                description:
+                  'Publishes scheduled articles and expires breaking news / featured stories.',
+                actionLabel: 'Run Scheduler',
+                icon: Calendar,
+                actionIcon: Calendar,
+                accentBorder: 'hover:border-teal-500/40',
+                topBar: 'from-teal-500/80 via-emerald-400/50 to-transparent',
+                iconBox: 'bg-teal-500/10 text-teal-400 border-teal-500/25 shadow-[0_0_16px_rgba(20,184,166,0.12)]',
+                badgeStyle: 'bg-teal-500/15 text-teal-300 border-teal-500/25',
+                buttonStyle: 'bg-teal-600 hover:bg-teal-500 shadow-teal-950/50',
+              },
+            ].map((worker) => {
+              const Icon = worker.icon;
+              const ActionIcon = worker.actionIcon;
+              const isRunning = runningWorker === worker.key;
+              return (
+                <div
+                  key={worker.key}
+                  className={`group relative flex flex-col justify-between overflow-hidden rounded-xl border border-slate-800/90 bg-[#0b1120]/90 p-5 shadow-lg backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0e1628] ${worker.accentBorder}`}
+                >
+                  <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${worker.topBar} opacity-75 group-hover:opacity-100 transition-opacity`} />
 
-            {/* Metrics Aggregation */}
-            <div className="rounded-xl border border-slate-800/80 bg-[#0c1220]/80 p-5 backdrop-blur-sm space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20">
-                  <BarChart3 size={20} />
-                </div>
-                <span className="rounded bg-purple-500/20 px-2 py-0.5 text-[10px] font-bold text-purple-300">
-                  Metrics
-                </span>
-              </div>
-              <div>
-                <h3 className="font-bold text-white text-sm">Metrics Aggregator</h3>
-                <p className="text-xs text-slate-400 mt-1">
-                  Rolls up engagement events (views, likes, shares) into 1h, 24h, and 7d metric buckets.
-                </p>
-              </div>
-              <button
-                onClick={() => triggerWorker('Metrics Aggregator', 'metrics')}
-                disabled={Boolean(runningWorker)}
-                className="w-full flex items-center justify-center gap-2 rounded-lg bg-purple-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-purple-500 disabled:opacity-50"
-              >
-                {runningWorker === 'Metrics Aggregator' ? (
-                  <Loader2 size={14} className="animate-spin" />
-                ) : (
-                  <BarChart3 size={14} />
-                )}
-                Aggregate Metrics
-              </button>
-            </div>
+                  <div className="space-y-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className={`flex h-10 w-10 items-center justify-center rounded-xl border ${worker.iconBox}`}>
+                        <Icon size={19} />
+                      </div>
+                      <span className={`rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${worker.badgeStyle}`}>
+                        {worker.badge}
+                      </span>
+                    </div>
 
-            {/* Background Scheduler */}
-            <div className="rounded-xl border border-slate-800/80 bg-[#0c1220]/80 p-5 backdrop-blur-sm space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                  <Calendar size={20} />
+                    <div>
+                      <h3 className="text-sm font-bold tracking-tight text-white">
+                        {worker.title}
+                      </h3>
+                      <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                        {worker.description}
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => triggerWorker(worker.key, worker.endpoint)}
+                    disabled={Boolean(runningWorker)}
+                    className={`mt-5 flex w-full items-center justify-center gap-2 rounded-lg px-3.5 py-2.5 text-xs font-bold text-white shadow-md transition-all active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 ${worker.buttonStyle}`}
+                  >
+                    {isRunning ? (
+                      <Loader2 size={14} className="animate-spin" />
+                    ) : (
+                      <ActionIcon size={14} />
+                    )}
+                    <span>{isRunning ? 'Running...' : worker.actionLabel}</span>
+                  </button>
                 </div>
-                <span className="rounded bg-blue-500/20 px-2 py-0.5 text-[10px] font-bold text-blue-300">
-                  Scheduler
-                </span>
-              </div>
-              <div>
-                <h3 className="font-bold text-white text-sm">Background Scheduler</h3>
-                <p className="text-xs text-slate-400 mt-1">
-                  Publishes scheduled articles and expires breaking news / featured stories.
-                </p>
-              </div>
-              <button
-                onClick={() => triggerWorker('Background Scheduler', 'scheduler')}
-                disabled={Boolean(runningWorker)}
-                className="w-full flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-blue-500 disabled:opacity-50"
-              >
-                {runningWorker === 'Background Scheduler' ? (
-                  <Loader2 size={14} className="animate-spin" />
-                ) : (
-                  <Calendar size={14} />
-                )}
-                Run Scheduler
-              </button>
-            </div>
+              );
+            })}
           </section>
 
           {/* Console Logs */}
           {workerLogs.length > 0 && (
-            <section className="rounded-xl border border-slate-800/80 bg-[#0c1220]/90 p-5 space-y-3">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-400">
-                <Terminal size={16} />
-                <span>Live Execution Console Logs</span>
+            <section className="rounded-xl border border-slate-800/90 bg-[#0b1120]/95 p-5 shadow-lg space-y-3">
+              <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-400">
+                  <Terminal size={15} />
+                  <span>Live Execution Console Logs</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setWorkerLogs([])}
+                  className="text-[11px] font-semibold text-slate-400 hover:text-white transition"
+                >
+                  Clear Logs
+                </button>
               </div>
-              <div className="space-y-2 font-mono text-xs max-h-60 overflow-y-auto custom-scrollbar">
+              <div className="space-y-2.5 font-mono text-xs max-h-64 overflow-y-auto pr-1">
                 {workerLogs.map((log) => (
                   <div
                     key={log.id}
-                    className="flex flex-col gap-1 rounded-lg border border-slate-800 bg-slate-950 p-3"
+                    className="flex flex-col gap-1.5 rounded-lg border border-slate-800/90 bg-[#060a13] p-3"
                   >
-                    <div className="flex items-center justify-between text-[11px] text-slate-400">
-                      <span className="font-semibold text-slate-200">{log.worker}</span>
-                      <span>{log.time}</span>
+                    <div className="flex items-center justify-between text-[11px]">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`h-2 w-2 rounded-full ${
+                            log.status === 'success' ? 'bg-emerald-400' : 'bg-rose-400'
+                          }`}
+                        />
+                        <span className="font-bold text-slate-200">{log.worker}</span>
+                      </div>
+                      <span className="text-slate-500">{log.time}</span>
                     </div>
-                    <pre className="text-teal-300 whitespace-pre-wrap">
+                    <pre className="text-teal-300/90 whitespace-pre-wrap text-[11px] leading-relaxed">
                       {JSON.stringify(log.result, null, 2)}
                     </pre>
                   </div>
@@ -334,47 +346,6 @@ export default function AdminActivityPage() {
             </section>
           )}
 
-          {/* Recent Ingested Articles Stream */}
-          <section className="rounded-xl border border-slate-800/80 bg-[#0c1220]/90 shadow-xl backdrop-blur-md">
-            <div className="border-b border-slate-800/80 p-4 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Clock size={16} className="text-teal-400" />
-                <h2 className="text-sm font-bold text-white">Recent Ingestion Stream</h2>
-              </div>
-              <span className="text-xs text-slate-400">Latest 15 records</span>
-            </div>
-
-            <div className="divide-y divide-slate-800/60">
-              {loading ? (
-                <div className="p-12 text-center text-slate-400">
-                  <Loader2 size={24} className="animate-spin text-teal-500 mx-auto" />
-                </div>
-              ) : data?.recentArticles && data.recentArticles.length > 0 ? (
-                data.recentArticles.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex items-center justify-between p-4 hover:bg-slate-800/30 transition text-xs"
-                  >
-                    <div className="space-y-1 max-w-xl">
-                      <p className="font-medium text-slate-200">{item.title}</p>
-                      <div className="flex items-center gap-2 text-[11px] text-slate-400">
-                        {item.source_name && (
-                          <span className="text-teal-400 font-semibold">{item.source_name}</span>
-                        )}
-                        <span>•</span>
-                        <span className="capitalize">{item.category}</span>
-                        <span>•</span>
-                        <span className="capitalize">{item.status}</span>
-                      </div>
-                    </div>
-                    <span className="text-slate-400 tabular-nums">{fmtDate(item.created_at)}</span>
-                  </div>
-                ))
-              ) : (
-                <div className="p-8 text-center text-slate-400 text-xs">No activity yet.</div>
-              )}
-            </div>
-          </section>
         </div>
       </main>
     </div>

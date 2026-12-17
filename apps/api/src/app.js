@@ -22,11 +22,15 @@ import pollRoutes from './routes/poll.routes.js';
 import quizRoutes from './routes/quiz.routes.js';
 import docsRoutes from './routes/docs.routes.js';
 import countryRoutes from './modules/countries/country.routes.js';
+import pdfRoutes from './modules/pdf/pdf.routes.js';
+import * as bilateralRelCtrl from './modules/countries/bilateralRelations.controller.js';
+import countrySectionRoutes from './modules/countries/countrySection.routes.js';
 import completenessRoutes from './modules/completeness/completeness.routes.js';
 import securityRoutes from './routes/security.routes.js';
 import adminHealthRoutes from './routes/adminHealth.routes.js';
 import summitsRoutes from './modules/summits/summits.routes.js';
 import mapRoutes from './modules/map/map.routes.js';
+import pdfRouter from './modules/pdf-export/index.js';
 import { requestLogger } from './middleware/requestLogger.js';
 import { errorLogger } from './middleware/errorLogger.js';
 
@@ -201,6 +205,12 @@ app.use('/api/quiz', quizRoutes);
 // Interactive OpenAPI / Swagger Documentation
 app.use('/api/docs', docsRoutes);
 app.use('/api/countries', countryRoutes);
+app.use('/api/pdf', pdfRouter);
+app.use('/api/pdf', pdfRoutes);
+app.post('/api/admin/relations', bilateralRelCtrl.createRelation);
+app.put('/api/admin/relations/:id', bilateralRelCtrl.updateRelation);
+app.delete('/api/admin/relations/:id', bilateralRelCtrl.deleteRelation);
+app.use('/api', countrySectionRoutes);
 app.use('/api/completeness', completenessRoutes);
 app.use('/api/security', securityRoutes);
 app.use('/api/admin', adminHealthRoutes);

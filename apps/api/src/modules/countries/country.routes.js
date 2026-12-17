@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import * as ctrl from './country.controller.js';
+import * as relCtrl from './bilateralRelations.controller.js';
 import { requireRole } from '../../middleware/auth.middleware.js';
 
 function parseMultipartCsv(req, res, next) {
@@ -43,13 +44,17 @@ const router = Router();
 
 // Public routes
 router.get('/', ctrl.list);
+router.get('/:code/news', ctrl.getNews);
+router.get('/:code/summary', ctrl.getSummary);
 router.get('/:code', ctrl.getOne);
 
 // Protected routes (JWT + RBAC)
 router.post('/', requireRole('admin'), ctrl.create);
+router.put('/bulk-status', requireRole('admin', 'editor'), ctrl.bulkStatus);
 router.put('/:code', requireRole('admin', 'editor'), ctrl.update);
 router.delete('/:code', requireRole('admin'), ctrl.remove);
 
+router.get('/:code/relations', relCtrl.listCountryRelations);
 router.put('/:code/profile', requireRole('admin', 'editor'), ctrl.updateProfile);
 
 router.post('/:code/organizations', requireRole('admin', 'editor'), ctrl.addOrganization);

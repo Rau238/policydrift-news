@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Calendar as CalendarIcon, ExternalLink, Eye, Pencil, Plus, Search, Shield, Trash2 } from 'lucide-react';
-import { AdminSidebar } from '@/app/_components/AdminSidebar';
+import { AdminShell } from '@/app/_components/AdminShell';
 import { CountryFlag } from '../../../../packages/ui/src/components/CountryFlag';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -267,10 +267,9 @@ export default function AdminSecurityPage() {
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-1 overflow-hidden bg-[#070b14] text-slate-100">
-      <AdminSidebar />
-      <main className="flex flex-1 flex-col overflow-hidden p-6">
-        <div className="flex flex-1 flex-col overflow-hidden w-full space-y-6">
+    <AdminShell title="Security Events" subtitle="Manage security_events">
+      <div className="flex flex-1 flex-col p-3 sm:p-6 text-slate-100">
+        <div className="flex flex-1 flex-col w-full space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h1 className="text-2xl font-bold text-white flex items-center gap-2">
@@ -700,7 +699,7 @@ export default function AdminSecurityPage() {
             </div>
           </div>
         </div>
-      </main>
+      </div>
 
       <Dialog open={!!viewTarget} onOpenChange={(open) => !open && setViewTarget(null)}>
         <DialogContent className="w-[95vw] sm:max-w-2xl max-h-[85vh] overflow-y-auto border-slate-800 bg-slate-900 text-slate-100">
@@ -1255,6 +1254,6 @@ export default function AdminSecurityPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </AdminShell>
   );
 }
