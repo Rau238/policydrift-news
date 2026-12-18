@@ -1,3 +1,5 @@
+import http from 'http';
+import { Server as SocketIOServer } from 'socket.io';
 import cron from 'node-cron';
 import app from './app.js';
 import { env } from './config/env.js';
@@ -18,9 +20,50 @@ async function start() {
     process.exit(1);
   }
 
-  app.listen(env.PORT, () => {
+  const httpServer = http.createServer(app);
+  const io = new SocketIOServer(httpServer, {
+    cors: {
+      origin: env.CORS_ORIGIN ? env.CORS_ORIGIN.split(',').map((s) => s.trim()) : '*',
+      credentials: true,
+    },
+  });
+
+  httpServer.listen(env.PORT, () => {
     console.log(`NewsFree365 API listening on http://localhost:${env.PORT}`);
   });
+
+  setInterval(async () => {
+    if (io.engine.clientsCount === 0) return;
+    try {
+      const headers = {};
+      if (env.ADMIN_SECRET) headers['x-admin-secret'] = env.ADMIN_SECRET;
+      const res = await fetch(`http://127.0.0.1:${env.PORT}/api/admin/health`, { headers });
+      if (res.ok || res.status === 503) {
+        const payload = await res.json();
+        io.emit('health:update', payload);
+      }
+    } catch {
+      // ignore transient errors
+    }
+  }, 30000);
+
+  setInterval(async () => {
+    if (io.engine.clientsCount === 0) return;
+    try {
+      const [cricketRes, footballRes] = await Promise.allSettled([
+        fetch(`http://127.0.0.1:${env.PORT}/api/cricket/live`),
+        fetch(`http://127.0.0.1:${env.PORT}/api/football/live`),
+      ]);
+      if (cricketRes.status === 'fulfilled' && cricketRes.value.ok) {
+        io.emit('cricket:update', await cricketRes.value.json());
+      }
+      if (footballRes.status === 'fulfilled' && footballRes.value.ok) {
+        io.emit('football:update', await footballRes.value.json());
+      }
+    } catch {
+      // ignore transient errors
+    }
+  }, 30000);
 
   const feedCount = getFeedEntries(env).length;
   if (env.CRON_ENABLED && !env.WORKER_ENABLED) {

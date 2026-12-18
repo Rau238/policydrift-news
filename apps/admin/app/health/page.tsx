@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import { io } from 'socket.io-client';
 import { useRouter } from 'next/navigation';
 import {
   ShieldCheck,
@@ -127,16 +128,22 @@ export default function AdminHealthPage() {
     fetchHealth();
   }, [fetchHealth]);
 
-  // Live Auto-Refresh polling (60s, paused when tab is hidden)
+  // Live Auto-Refresh via Socket.IO
   useEffect(() => {
     if (!autoRefresh) return;
-    const interval = setInterval(() => {
-      if (typeof document === 'undefined' || !document.hidden) {
-        fetchHealth();
-      }
-    }, 60000);
-    return () => clearInterval(interval);
-  }, [autoRefresh, fetchHealth]);
+    const socketUrl = process.env.NEXT_PUBLIC_API_URL || 'https://api.newsfree365.live';
+    const socket = io(socketUrl, {
+      transports: ['websocket', 'polling'],
+      withCredentials: true,
+    });
+    socket.on('health:update', (payload: any) => {
+      setData(payload);
+      setError(null);
+    });
+    return () => {
+      socket.disconnect();
+    };
+  }, [autoRefresh]);
 
   const copyCurlCommand = () => {
     const curl = `curl -X GET "${window.location.origin}/api/admin/health" \\\n  -H "x-admin-secret: <ADMIN_SECRET>"`;
