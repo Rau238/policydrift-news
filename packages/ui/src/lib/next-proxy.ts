@@ -93,7 +93,7 @@ export async function proxySportsStream(backendPathWithQuery: string, errorLabel
       const contentType = res.headers.get('content-type') || '';
       if (contentType.includes('text/event-stream')) {
         const { readable, writable } = new TransformStream();
-        res.body?.pipeTo(writable).catch(() => {});
+        res.body?.pipeTo(writable).catch(() => { });
         return new Response(readable, {
           status: 200,
           headers: {

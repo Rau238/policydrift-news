@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useCallback, useMemo, Suspense, useRef } from 'react';
 import Link from 'next/link';
-import { ContestedEntriesCard } from '@/components/country/ContestedEntriesCard';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Newspaper,
@@ -714,7 +713,7 @@ function DashboardContent() {
   }
 
   return (
-    <div className="flex h-full w-full flex-1 min-w-0 overflow-hidden bg-[#070b14] font-sans text-slate-100 antialiased">
+    <div className="flex h-full w-full flex-1 min-w-0 overflow-hidden bg-[#0e0e0f] font-sans text-[#fafafa] antialiased">
       <AdminSidebar
         pendingCount={stats.pending}
         onIngest={() => handleTriggerWorker('ingest')}
@@ -726,151 +725,90 @@ function DashboardContent() {
       />
 
       {/* Main Container */}
-      <main className="flex flex-1 min-w-0 w-full flex-col overflow-y-auto overflow-x-hidden bg-[#070b14] pb-20 md:pb-6">
+      <main className="flex flex-1 min-w-0 w-full flex-col overflow-y-auto overflow-x-hidden bg-[#0e0e0f] pb-20 md:pb-0">
         <AdminMobileHeader
-          title="Editorial Dashboard"
-          subtitle="Live Operations"
+          title="Good morning"
+          subtitle="Editorial Overview"
           onOpenMenu={() => setMobileNavOpen(true)}
         />
         {/* Desktop Header Bar */}
-        <header className="hidden md:block sticky top-0 z-20 border-b border-slate-800/80 bg-[#090d16]/95 px-6 py-4 backdrop-blur-md">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <header className="hidden md:block sticky top-0 z-20 border-b border-[#1f1f23] bg-[#0e0e0f]/95 px-6 py-3.5 backdrop-blur-md">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               {/* Mobile Sidebar Hamburger Toggle */}
               <button
                 onClick={() => setMobileNavOpen(true)}
-                className="flex md:hidden h-9 w-9 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-slate-300 hover:text-white"
+                className="flex md:hidden h-9 w-9 items-center justify-center rounded-lg border border-[#27272a] bg-[#141416] text-[#a1a1aa] hover:text-[#fafafa]"
                 title="Open Navigation Menu"
               >
                 <Menu size={18} />
               </button>
 
-              <div>
-                <div className="flex items-center gap-2">
-                  <h1 className="text-lg sm:text-xl font-bold tracking-tight text-white">Editorial Dashboard</h1>
-                  <span className="rounded-full bg-teal-500/10 px-2 py-0.5 text-[11px] font-semibold text-teal-400 border border-teal-500/20">
-                    Live Operations
+              <div className="flex items-center gap-2.5">
+                <h1 className="text-[19px] font-semibold tracking-tight text-[#fafafa]">
+                  {statusParam === 'pending'
+                    ? 'Review Queue'
+                    : statusParam
+                      ? 'Articles'
+                      : 'Good morning'}
+                </h1>
+                {refreshing && (
+                  <span className="flex items-center gap-1 text-[11px] text-[#71717a] animate-pulse">
+                    <RefreshCw size={11} className="animate-spin text-[#a1a1aa]" />
+                    Syncing...
                   </span>
-                  {refreshing && (
-                    <span className="flex items-center gap-1 text-[11px] text-slate-400 animate-pulse">
-                      <RefreshCw size={11} className="animate-spin text-teal-400" />
-                      Syncing...
-                    </span>
-                  )}
-                </div>
-                <p className="text-xs text-slate-400 hidden sm:block">
-                  Curate published feeds, manage review queues, and execute pipeline workers
-                </p>
+                )}
               </div>
             </div>
 
-            {/* View Mode Switcher */}
-            <div className="flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-900/90 p-1 overflow-x-auto max-w-full no-scrollbar shrink-0">
-              <button
-                onClick={() => router.push('/', { scroll: false })}
-                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition ${!statusParam
-                  ? 'bg-teal-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
-                  }`}
-              >
-                <BarChart3 size={14} />
-                <span>Executive Charts</span>
-              </button>
-              <button
-                onClick={() => handleStatusChange('all')}
-                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition ${statusParam && statusParam !== 'pending'
-                  ? 'bg-teal-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
-                  }`}
-              >
-                <Newspaper size={14} />
-                <span>Articles Table</span>
-              </button>
-              <button
-                onClick={() => handleStatusChange('pending')}
-                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition ${statusParam === 'pending'
-                  ? 'bg-amber-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
-                  }`}
-              >
-                <Clock size={14} />
-                <span>Review Queue</span>
-                {stats.pending > 0 && (
-                  <span className="rounded-full bg-amber-400/30 px-1.5 py-0.2 text-[10px] font-bold text-amber-200">
-                    {stats.pending}
-                  </span>
-                )}
-              </button>
-            </div>
+            {/* Compact Monochrome Toolbar */}
+            <div className="flex items-center gap-2 overflow-x-auto max-w-full no-scrollbar shrink-0">
+              {/* View Mode Switcher */}
+              <div className="flex items-center gap-0.5 rounded-lg border border-[#27272a] bg-[#141416] p-0.5 shrink-0">
+                <button
+                  onClick={() => router.push('/dashboard', { scroll: false })}
+                  className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition ${!statusParam
+                    ? 'bg-[#27272a] text-[#fafafa]'
+                    : 'text-[#71717a] hover:text-[#d4d4d8]'
+                    }`}
+                >
+                  <BarChart3 size={13} />
+                  <span>Overview</span>
+                </button>
+                <button
+                  onClick={() => handleStatusChange('all')}
+                  className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition ${statusParam && statusParam !== 'pending'
+                    ? 'bg-[#27272a] text-[#fafafa]'
+                    : 'text-[#71717a] hover:text-[#d4d4d8]'
+                    }`}
+                >
+                  <Newspaper size={13} />
+                  <span>Articles</span>
+                </button>
+                <button
+                  onClick={() => handleStatusChange('pending')}
+                  className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition ${statusParam === 'pending'
+                    ? 'bg-[#27272a] text-[#fafafa]'
+                    : 'text-[#71717a] hover:text-[#d4d4d8]'
+                    }`}
+                >
+                  <Clock size={13} />
+                  <span>Review</span>
+                  {stats.pending > 0 && (
+                    <span className="rounded-full bg-[#27272a] px-1.5 py-0.2 text-[10px] font-medium text-[#d4d4d8] tabular-nums">
+                      {stats.pending}
+                    </span>
+                  )}
+                </button>
+              </div>
 
-            {/* Quick Actions & Worker Triggers */}
-            <div className="flex items-center gap-2 overflow-x-auto max-w-full pb-1 no-scrollbar sm:flex-wrap">
-              {/* Broadcast Newsletter Button - High Priority */}
               <button
                 onClick={() => setNewsletterModalOpen(true)}
                 title="Broadcast Email Newsletter Digest to Subscribers"
-                className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-teal-500 via-teal-600 to-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-md shadow-teal-950/50 hover:from-teal-400 hover:to-emerald-500 transition active:scale-95 shrink-0"
+                className="flex items-center gap-1.5 rounded-lg border border-[#27272a] bg-[#141416] px-2.5 py-1.5 text-xs font-medium text-[#d4d4d8] transition hover:bg-[#1f1f23] hover:text-[#fafafa] shrink-0"
               >
-                <Mail size={13} className="text-white" />
-                <span>Broadcast Newsletter</span>
-              </button>
-
-              {stats.pending > 0 && (
-                <button
-                  onClick={handlePublishAllPending}
-                  disabled={publishingAllPending}
-                  title={`Publish all ${stats.pending} review articles immediately`}
-                  className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-md shadow-emerald-950/40 transition hover:from-emerald-500 hover:to-teal-500 active:scale-95 disabled:opacity-50 shrink-0"
-                >
-                  {publishingAllPending ? (
-                    <Loader2 size={13} className="animate-spin text-white" />
-                  ) : (
-                    <CheckCircle2 size={13} className="text-emerald-200" />
-                  )}
-                  <span>Publish All Review ({stats.pending})</span>
-                </button>
-              )}
-
-              <button
-                onClick={() => handleTriggerWorker('ingest')}
-                disabled={Boolean(workerRunning)}
-                title="Fetch all active RSS feeds immediately"
-                className="flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-1.5 text-xs font-semibold text-slate-300 shadow-sm transition hover:border-teal-500/40 hover:bg-slate-800 hover:text-white disabled:opacity-50 shrink-0"
-              >
-                {workerRunning === 'ingest' ? (
-                  <Loader2 size={13} className="animate-spin text-teal-400" />
-                ) : (
-                  <Sparkles size={13} className="text-teal-400" />
-                )}
-                Ingest RSS
-              </button>
-
-              <button
-                onClick={() => handleTriggerWorker('ranking')}
-                disabled={Boolean(workerRunning)}
-                title="Re-calculate velocity and trending scores"
-                className="flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-1.5 text-xs font-semibold text-slate-300 shadow-sm transition hover:border-amber-500/40 hover:bg-slate-800 hover:text-white disabled:opacity-50 shrink-0"
-              >
-                {workerRunning === 'ranking' ? (
-                  <Loader2 size={13} className="animate-spin text-amber-400" />
-                ) : (
-                  <Flame size={13} className="text-amber-400" />
-                )}
-                Run Ranking
-              </button>
-
-              <button
-                onClick={() => handleTriggerWorker('metrics')}
-                disabled={Boolean(workerRunning)}
-                title="Roll up engagement metrics"
-                className="flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-1.5 text-xs font-semibold text-slate-300 shadow-sm transition hover:border-purple-500/40 hover:bg-slate-800 hover:text-white disabled:opacity-50 shrink-0"
-              >
-                {workerRunning === 'metrics' ? (
-                  <Loader2 size={13} className="animate-spin text-purple-400" />
-                ) : (
-                  <BarChart3 size={13} className="text-purple-400" />
-                )}
-                Metrics
+                <Mail size={13} />
+                <span className="hidden lg:inline">Newsletter</span>
               </button>
 
               <button
@@ -879,45 +817,36 @@ function DashboardContent() {
                   fetchArticles(true);
                 }}
                 title="Refresh dashboard data"
-                className="flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-1.5 text-xs font-semibold text-slate-300 shadow-sm transition hover:border-teal-500/40 hover:bg-slate-800 hover:text-white shrink-0"
+                className="flex items-center gap-1.5 rounded-lg border border-[#27272a] bg-[#141416] px-2.5 py-1.5 text-xs font-medium text-[#d4d4d8] transition hover:bg-[#1f1f23] hover:text-[#fafafa] shrink-0"
               >
-                <RefreshCw size={13} className={loading || refreshing ? 'animate-spin text-teal-400' : ''} />
-                Refresh
+                <RefreshCw size={13} className={loading || refreshing ? 'animate-spin' : ''} />
+                <span className="hidden lg:inline">Refresh</span>
               </button>
 
               <Link
-                href="/"
-                className="flex items-center gap-1.5 rounded-lg bg-teal-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 shadow-md shadow-teal-500/20 transition hover:bg-teal-400 active:scale-95 shrink-0"
+                href="/create"
+                className="flex items-center gap-1.5 rounded-lg bg-[#fafafa] px-3 py-1.5 text-xs font-semibold text-[#0a0a0a] transition hover:bg-[#e4e4e7] shrink-0"
               >
                 <Plus size={13} strokeWidth={2.5} />
                 <span>Write Story</span>
-              </Link>
-
-              <Link
-                href="/?action=new"
-                className="flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/90 px-3.5 py-1.5 text-xs font-semibold text-slate-300 shadow-sm transition hover:border-teal-500 hover:text-white active:scale-95 shrink-0"
-              >
-                <Plus size={13} />
-                <span>Add Source</span>
               </Link>
             </div>
           </div>
         </header>
 
         {/* Content Body */}
-        <div className="flex-1 space-y-6 p-4 sm:p-6">
-          {!statusParam ? (
-            /* Main Dashboard: Charts & Operations Hub */
-            <DashboardCharts
-              stats={stats}
-              onNavigateToArticles={(st) => handleStatusChange(st || 'all')}
-              onPreviewArticle={(art) => setPreviewArticle(art)}
-              onTriggerWorker={handleTriggerWorker}
-              workerRunning={workerRunning}
-              onPublishAllReview={handlePublishAllPending}
-              isPublishingReview={publishingAllPending}
-            />
-          ) : (
+        {!statusParam ? (
+          <DashboardCharts
+            stats={stats}
+            onNavigateToArticles={(st) => handleStatusChange(st || 'all')}
+            onPreviewArticle={(art) => setPreviewArticle(art)}
+            onTriggerWorker={handleTriggerWorker}
+            workerRunning={workerRunning}
+            onPublishAllReview={handlePublishAllPending}
+            isPublishingReview={publishingAllPending}
+          />
+        ) : (
+          <div className="flex-1 space-y-6 p-4 sm:p-6">
             <>
               {/* Stat Cards Row */}
               <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-7">
@@ -1425,7 +1354,7 @@ function DashboardContent() {
                                 <div className="flex items-center justify-end gap-1.5">
                                   {/* Edit Article in Studio */}
                                   <Link
-                                    href={`/?edit=${item.id}`}
+                                    href={`/create?edit=${item.id}`}
                                     title="Edit Story Narrative, Markdown & Media"
                                     className="rounded p-1 text-cyan-400 hover:bg-cyan-950/50 hover:text-cyan-300 transition"
                                   >
@@ -1541,8 +1470,8 @@ function DashboardContent() {
                 </div>
               </section>
             </>
-          )}
-        </div>
+          </div>
+        )}
       </main>
 
       {/* ─── Floating Bulk Actions Command Bar (Full-Size Enterprise Dock with Scrolling) ─── */}
@@ -1941,7 +1870,7 @@ function DashboardContent() {
 
               <div className="flex items-center gap-2">
                 <Link
-                  href={`/?edit=${previewArticle.id}`}
+                  href={`/create?edit=${previewArticle.id}`}
                   className="flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-950/60 px-3 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-900/60 hover:text-white transition"
                 >
                   <Edit3 size={14} className="text-cyan-400" />
@@ -2025,10 +1954,6 @@ function DashboardContent() {
         dialog={confirmDialog}
         onClose={() => setConfirmDialog(null)}
       />
-
-      <div className="px-4 pb-6 md:px-6">
-        <ContestedEntriesCard />
-      </div>
 
       <AdminBottomNav onOpenMenu={() => setMobileNavOpen(true)} />
     </div>

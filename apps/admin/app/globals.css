@@ -82,8 +82,8 @@ pre {
 }
 
 /* When inside admin portal, ensure full screen isolation and hide public header/footer */
-body:has(.admin-portal) header,
-body:has(.admin-portal) footer {
+body:has(.admin-portal) header:not(.studio-canvas-editor header),
+body:has(.admin-portal) footer:not(.studio-canvas-editor footer) {
   display: none !important;
 }
 
@@ -110,9 +110,9 @@ body:has(.admin-portal) {
   font-family: var(--font-mono), 'JetBrains Mono', ui-monospace, monospace;
 }
 
-.admin-portal input:not([type='checkbox']):not([type='radio']),
-.admin-portal textarea,
-.admin-portal select {
+.admin-portal input:not([type='checkbox']):not([type='radio']):not(.studio-canvas-editor *),
+.admin-portal textarea:not(.studio-canvas-editor *),
+.admin-portal select:not(.studio-canvas-editor *) {
   background-color: #020617 !important;
   color: #f1f5f9 !important;
   border-color: #334155 !important;
@@ -153,16 +153,30 @@ body:has([aria-label*='Loading calendar' i]) {
   box-shadow: 0 0 14px rgba(45, 212, 191, 0.75), inset 0 0 6px rgba(255, 255, 255, 0.6);
 }
 
-/* Dark theme & desk sections */
+/* Hidden scrollbar for Admin Portal (keeps scrolling functional, zero edge gap) */
+.admin-portal,
+.admin-portal * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.admin-portal ::-webkit-scrollbar,
+body:has(.admin-portal) ::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 .dark ::-webkit-scrollbar-thumb,
 [data-theme='dark'] ::-webkit-scrollbar-thumb,
 .admin-portal ::-webkit-scrollbar-thumb,
 body:has(.admin-portal) ::-webkit-scrollbar-thumb,
 body:has([aria-label*='calendar' i]) ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #14b8a6 0%, #10b981 50%, #38bdf8 100%);
+  background: #27272a;
   border-radius: 9999px;
-  border: 2px solid transparent;
+  border: 1px solid transparent;
   background-clip: padding-box;
+  box-shadow: none;
 }
 
 .dark ::-webkit-scrollbar-thumb:hover,
@@ -170,8 +184,8 @@ body:has([aria-label*='calendar' i]) ::-webkit-scrollbar-thumb {
 .admin-portal ::-webkit-scrollbar-thumb:hover,
 body:has(.admin-portal) ::-webkit-scrollbar-thumb:hover,
 body:has([aria-label*='calendar' i]) ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #2dd4bf 0%, #4ade80 50%, #67e8f9 100%);
-  box-shadow: 0 0 16px rgba(45, 212, 191, 0.85);
+  background: #3f3f46;
+  box-shadow: none;
 }
 
 /* Firefox scrollbar */

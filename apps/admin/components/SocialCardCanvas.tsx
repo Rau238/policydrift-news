@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { Download, Copy, Check, RefreshCw, Image as ImageIcon } from 'lucide-react';
+import { Download, Copy, Check, RefreshCw, Image as ImageIcon, Palette } from 'lucide-react';
 import { categoryLabel } from '@newsfree365/ui/lib/category-theme';
 
 export type SocialAspectRatio = '1:1' | '9:16' | '1.91:1' | '16:9';
@@ -13,7 +13,6 @@ export interface SocialCardProps {
   aspectRatio?: SocialAspectRatio;
   isCustomComposite?: boolean;
   onImageGenerated?: (dataUrl: string) => void;
-  onOpenStudio?: () => void;
   className?: string;
 }
 
@@ -106,7 +105,6 @@ export function SocialCardCanvas({
   aspectRatio = '1:1',
   isCustomComposite = false,
   onImageGenerated,
-  onOpenStudio,
   className = '',
 }: SocialCardProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -462,65 +460,54 @@ export function SocialCardCanvas({
   };
 
   return (
-    <div className={`flex flex-col items-center space-y-3.5 ${className}`}>
-      {/* Preview Container with Glass Frame */}
-      <div className="relative overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-950 p-1 shadow-2xl ring-1 ring-white/10 max-w-full">
+    <div className={`flex flex-col items-center space-y-2.5 ${className}`}>
+      {/* Preview Container */}
+      <div className="relative overflow-hidden rounded-xl border border-slate-800 bg-slate-950 p-1 shadow-lg max-w-full">
         {loading && (
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm">
-            <RefreshCw className="h-6 w-6 animate-spin text-teal-400" />
+            <RefreshCw className="h-5 w-5 animate-spin text-teal-400" />
           </div>
         )}
 
         <canvas
           ref={canvasRef}
-          className="max-h-[380px] w-auto max-w-full rounded-xl object-contain shadow-inner"
+          className="max-h-[340px] w-auto max-w-full rounded-lg object-contain"
         />
       </div>
 
-      {/* Action Toolbar - Unified Single Row */}
+      {/* Action Toolbar */}
       <div className="flex items-center gap-1.5 w-full">
-        {onOpenStudio && (
-          <button
-            type="button"
-            onClick={onOpenStudio}
-            className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 h-9 px-2.5 text-xs font-bold text-slate-950 shadow-md shadow-teal-500/20 hover:opacity-90 active:scale-95 transition whitespace-nowrap truncate"
-            title="Open Full Image Studio Modal"
-          >
-            <span>🎨</span>
-            <span className="truncate">Advance Studio</span>
-          </button>
-        )}
-
         <button
           type="button"
           onClick={handleDownload}
           disabled={loading || downloading}
-          className="shrink-0 inline-flex items-center justify-center gap-1 rounded-xl border border-slate-700 bg-slate-800/80 h-9 px-2.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white shadow-sm active:scale-95 disabled:opacity-50"
           title="Download PNG"
+          aria-label="Download PNG"
+          className="shrink-0 inline-flex items-center justify-center rounded-lg border border-slate-800 bg-slate-900/80 h-9 w-9 text-slate-300 transition-colors hover:border-slate-700 hover:bg-slate-800 hover:text-white active:scale-[0.98] disabled:opacity-50"
         >
-          <Download size={13} />
-          <span>PNG</span>
+          <Download size={14} />
         </button>
 
         <button
           type="button"
           onClick={handleCopyImage}
           disabled={loading}
-          className="shrink-0 inline-flex items-center justify-center gap-1 rounded-xl border border-slate-700 bg-slate-800/80 h-9 px-2.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white active:scale-95 disabled:opacity-50"
-          title="Copy to Clipboard"
+          title={copied ? 'Copied!' : 'Copy image'}
+          aria-label={copied ? 'Copied!' : 'Copy image'}
+          className="shrink-0 inline-flex items-center justify-center rounded-lg border border-slate-800 bg-slate-900/80 h-9 w-9 text-slate-300 transition-colors hover:border-slate-700 hover:bg-slate-800 hover:text-white active:scale-[0.98] disabled:opacity-50"
         >
-          {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
-          <span>{copied ? 'Copied' : 'Copy'}</span>
+          {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
         </button>
 
         <button
           type="button"
           onClick={drawCard}
           disabled={loading}
-          title="Re-render card"
-          className="shrink-0 inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800/80 h-9 w-9 text-xs text-slate-300 transition hover:bg-slate-700 hover:text-white"
+          title="Refresh preview"
+          aria-label="Refresh preview"
+          className="shrink-0 inline-flex items-center justify-center rounded-lg border border-slate-800 bg-slate-900/80 h-9 w-9 text-slate-300 transition-colors hover:border-slate-700 hover:bg-slate-800 hover:text-white active:scale-[0.98] disabled:opacity-50"
         >
-          <RefreshCw size={13} className={loading ? 'animate-spin text-teal-400' : ''} />
+          <RefreshCw size={14} className={loading ? 'animate-spin text-teal-400' : ''} />
         </button>
       </div>
     </div>

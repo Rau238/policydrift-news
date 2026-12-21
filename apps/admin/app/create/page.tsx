@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { DeskCategorySelect } from './_components/DeskCategorySelect';
 import {
   ArrowLeft,
   Sparkles,
@@ -179,36 +180,11 @@ function AdminCreateArticleContent() {
   const [dragOver, setDragOver] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
 
-  // Key Takeaways Builder
-  const [takeaways, setTakeaways] = useState<string[]>([
-    'Official regulatory circular ratified with immediate sector compliance effect.',
-    'Broad economic and institutional alignment projected across domestic markets.',
-  ]);
+  // Key Takeaways Builder (starts clean, no static sample data)
+  const [takeaways, setTakeaways] = useState<string[]>(['']);
 
-  // Chronological Timeline Builder
-  const [timeline, setTimeline] = useState<TimelineItem[]>([
-    {
-      id: 1,
-      time: '09:30 AM IST',
-      title: 'Official notification gazetted',
-      description: 'Department spokesperson releases statutory regulatory framework in New Delhi.',
-      isKeyMilestone: true,
-    },
-    {
-      id: 2,
-      time: '11:45 AM IST',
-      title: 'Industry stakeholders convene briefing',
-      description: 'Key market participants review capital adequacy and compliance timelines.',
-      isKeyMilestone: false,
-    },
-    {
-      id: 3,
-      time: '02:15 PM IST',
-      title: 'Markets react with positive liquidity surge',
-      description: 'Benchmark indices gain over 1.8% following policy clarity.',
-      isKeyMilestone: true,
-    },
-  ]);
+  // Chronological Timeline Builder (starts clean, no static sample data)
+  const [timeline, setTimeline] = useState<TimelineItem[]>([]);
 
   // AI Assistant Modal & Generator State
   const [aiModalOpen, setAiModalOpen] = useState(false);
@@ -801,7 +777,7 @@ function AdminCreateArticleContent() {
     if (typeof window !== 'undefined') {
       try {
         localStorage.removeItem('policydrift_story_draft_v1');
-      } catch {}
+      } catch { }
     }
   };
 
@@ -869,10 +845,10 @@ function AdminCreateArticleContent() {
         message: editId
           ? 'Article updated successfully! Redirecting...'
           : targetStatus === 'published'
-          ? 'Article published successfully! Redirecting to Authored Stories...'
-          : targetStatus === 'draft'
-          ? 'Article saved to drafts! Redirecting to Drafts...'
-          : 'Article saved to review queue! Redirecting...',
+            ? 'Article published successfully! Redirecting to Authored Stories...'
+            : targetStatus === 'draft'
+              ? 'Article saved to drafts! Redirecting to Drafts...'
+              : 'Article saved to review queue! Redirecting...',
         publishedSlug: finalSlug,
       });
 
@@ -932,41 +908,41 @@ function AdminCreateArticleContent() {
       {/* Main Studio Area */}
       <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
         {/* Top Header Bar */}
-        <header className="flex h-16 shrink-0 items-center justify-between border-b border-slate-800/80 bg-[#0c1220]/95 px-4 sm:px-6 backdrop-blur-md z-10">
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[#1f1f23] bg-[#0e0e0f]/95 px-4 sm:px-6 py-3 backdrop-blur-md z-10">
           <div className="flex items-center gap-3 min-w-0">
             {/* Mobile Hamburger Menu */}
             <button
               onClick={() => setMobileNavOpen(true)}
-              className="flex md:hidden h-9 w-9 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/90 text-slate-300 hover:text-white shrink-0"
+              className="flex md:hidden h-8 w-8 items-center justify-center rounded-lg border border-[#27272a] bg-[#141416] text-[#a1a1aa] hover:text-[#fafafa] shrink-0"
               title="Open Navigation Menu"
             >
-              <Menu size={18} />
+              <Menu size={16} />
             </button>
 
             <Link
               href="/"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/90 text-slate-400 transition hover:border-slate-700 hover:text-white shrink-0"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#27272a] bg-[#141416] text-[#a1a1aa] transition hover:border-slate-600 hover:text-[#fafafa] shrink-0"
               title="Return to Dashboard"
             >
-              <ArrowLeft size={16} />
+              <ArrowLeft size={15} />
             </Link>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-sm sm:text-base font-bold text-white tracking-tight truncate">
+                <h1 className="text-[17px] sm:text-[19px] font-semibold text-[#fafafa] tracking-tight truncate">
                   {editId ? `Edit Story #${editId}` : 'Article Editorial Studio'}
                 </h1>
                 {editId ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-cyan-500/15 px-2.5 py-0.5 text-[11px] font-bold text-cyan-300 border border-cyan-500/30">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-cyan-500/10 px-2 py-0.5 text-[11px] font-medium text-cyan-300 border border-cyan-500/20">
                     <PenTool size={11} />
                     Edit Mode
                   </span>
                 ) : (
-                  <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-teal-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-teal-300 border border-teal-500/20">
-                    <Sparkles size={11} />
-                    Media & Timeline Suite
+                  <span className="hidden sm:inline-flex items-center gap-1 rounded-md bg-teal-500/10 px-2 py-0.5 text-[11px] font-medium text-teal-300 border border-teal-500/20">
+                    <Layers size={11} />
+                    Media & Timeline
                   </span>
                 )}
-                <span className="text-[11px] text-slate-400 font-mono">
+                <span className="text-[11px] text-[#71717a] font-mono">
                   {wordCount} words · {readingTime} min read
                 </span>
                 {slug && (
@@ -989,26 +965,26 @@ function AdminCreateArticleContent() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* AI Assistant Magic Drafter Button */}
+          <div className="flex items-center gap-2 shrink-0">
+            {/* AI Assistant Drafter Button */}
             <button
               type="button"
               onClick={() => setAiModalOpen(true)}
-              className="flex items-center gap-1.5 rounded-xl border border-violet-500/40 bg-linear-to-r from-violet-600/30 to-indigo-600/30 px-3.5 py-1.5 text-xs font-bold text-violet-200 transition hover:from-violet-600/50 hover:to-indigo-600/50 hover:border-violet-400 shadow-md shadow-violet-500/10 active:scale-95"
-              title="Open AI Magic Drafter to generate articles, headlines, takeaways, and SEO"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900 px-3 text-xs font-medium text-slate-100 transition hover:bg-slate-800 hover:border-slate-600"
+              title="Open AI Drafter to generate articles, headlines, takeaways, and SEO"
             >
-              <Sparkles size={14} className="text-violet-300 animate-pulse" />
-              <span>AI Magic Drafter</span>
+              <Cpu size={13} className="text-teal-400" />
+              <span>AI Drafter</span>
             </button>
 
             {/* AI Settings & Keys Configuration Button */}
             <button
               type="button"
               onClick={handleOpenAiConfig}
-              className="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-bold text-slate-300 transition hover:bg-slate-700 hover:text-white active:scale-95"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/70 px-2.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
               title="Configure Groq, Gemini & OpenAI API keys, models, and fallback priority"
             >
-              <Settings size={14} className="text-slate-400" />
+              <Settings size={13} className="text-slate-400" />
               <span className="hidden sm:inline">AI Keys</span>
             </button>
 
@@ -1016,46 +992,42 @@ function AdminCreateArticleContent() {
             <button
               type="button"
               onClick={() => setActiveTab(activeTab === 'editor' ? 'split' : 'editor')}
-              className={`flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-bold transition border shadow-xs active:scale-95 ${
-                activeTab === 'editor'
-                  ? 'border-teal-500/50 bg-teal-950/60 text-teal-300 hover:bg-teal-900/70 hover:border-teal-400'
-                  : 'border-slate-700 bg-slate-900 text-slate-200 hover:text-white hover:bg-slate-800 hover:border-slate-600'
-              }`}
+              className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition border ${activeTab === 'editor'
+                ? 'border-teal-500/40 bg-teal-500/10 text-teal-300 hover:bg-teal-500/20 hover:border-teal-400/60'
+                : 'border-slate-700 bg-slate-900 text-slate-200 hover:text-white hover:bg-slate-800'
+                }`}
               title={activeTab === 'editor' ? 'Open Live Reader Preview Pane' : 'Close Preview & Expand Editor Full Width'}
             >
               {activeTab === 'editor' ? (
                 <>
-                  <PanelRightOpen size={15} className="text-teal-400" />
-                  <span>Open Live Preview</span>
-                  <span className="h-2 w-2 rounded-full bg-teal-400 animate-pulse" />
+                  <PanelRightOpen size={14} className="text-teal-400" />
+                  <span>Preview</span>
                 </>
               ) : (
                 <>
-                  <PanelRightClose size={15} className="text-slate-400" />
-                  <span>Close Preview (Full Width)</span>
+                  <PanelRightClose size={14} className="text-slate-400" />
+                  <span>Close Preview</span>
                 </>
               )}
             </button>
 
             {/* Split / Preview Toggle */}
-            <div className="hidden md:flex items-center rounded-xl border border-slate-800 bg-slate-900/90 p-1 shadow-inner">
+            <div className="hidden md:flex h-8 items-center rounded-lg border border-slate-800 bg-slate-950/70 p-0.5">
               <button
                 type="button"
                 onClick={() => setActiveTab('editor')}
-                className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                  activeTab === 'editor' ? 'bg-teal-500 text-slate-950 shadow-sm font-bold' : 'text-slate-400 hover:text-slate-200'
-                }`}
+                className={`flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition ${activeTab === 'editor' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'
+                  }`}
                 title="Full Width Editor (Preview Closed)"
               >
-                <FileText size={13} />
-                <span>Full Editor</span>
+                <FileText size={12} />
+                <span>Editor</span>
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab('split')}
-                className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                  activeTab === 'split' ? 'bg-teal-500 text-slate-950 shadow-sm font-bold' : 'text-slate-400 hover:text-slate-200'
-                }`}
+                className={`flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition ${activeTab === 'split' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'
+                  }`}
                 title="Split View (Editor + Live Preview 50/50)"
               >
                 <SplitSquareVertical size={13} />
@@ -1064,9 +1036,8 @@ function AdminCreateArticleContent() {
               <button
                 type="button"
                 onClick={() => setActiveTab('preview')}
-                className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                  activeTab === 'preview' ? 'bg-teal-500 text-slate-950 shadow-sm font-bold' : 'text-slate-400 hover:text-slate-200'
-                }`}
+                className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${activeTab === 'preview' ? 'bg-teal-500 text-slate-950 shadow-sm font-bold' : 'text-slate-400 hover:text-slate-200'
+                  }`}
                 title="Reader Preview Only"
               >
                 <Eye size={13} />
@@ -1129,11 +1100,10 @@ function AdminCreateArticleContent() {
         {/* Feedback Alert Banner */}
         {feedback && (
           <div
-            className={`flex items-center justify-between border-b px-6 py-3 text-xs font-medium transition ${
-              feedback.type === 'success'
-                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                : 'border-rose-500/30 bg-rose-500/10 text-rose-300'
-            }`}
+            className={`flex items-center justify-between border-b px-6 py-3 text-xs font-medium transition ${feedback.type === 'success'
+              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+              : 'border-rose-500/30 bg-rose-500/10 text-rose-300'
+              }`}
           >
             <div className="flex items-center gap-2">
               {feedback.type === 'success' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
@@ -1166,26 +1136,36 @@ function AdminCreateArticleContent() {
         <div className="flex flex-1 min-h-0 w-full overflow-hidden relative">
           {/* LEFT PANE: Full Article Editor */}
           <div
-            className={`flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 transition-all duration-300 ${
-              activeTab === 'preview' ? 'hidden' : activeTab === 'split' ? 'w-full lg:w-1/2 border-r border-slate-800/80' : 'w-full'
-            }`}
+            className={`flex-1 overflow-y-auto p-3 sm:p-5 lg:p-6 transition-all duration-300 ${activeTab === 'preview' ? 'hidden' : activeTab === 'split' ? 'w-full lg:w-1/2 border-r border-slate-800/80' : 'w-full'
+              }`}
           >
-            <div className={`mx-auto w-full space-y-6 pb-24 transition-all duration-300 ${activeTab === 'editor' ? 'max-w-7xl 2xl:max-w-[1550px]' : 'max-w-4xl'}`}>
-              {/* Card 1: Headline & Core Metadata */}
-              <div className="rounded-2xl border border-slate-800/90 bg-[#0e1626]/80 p-5 sm:p-6 shadow-xl backdrop-blur-sm space-y-5">
-                <div className="flex items-center justify-between border-b border-slate-800/60 pb-3">
-                  <div className="flex items-center gap-2">
-                    <FileText size={16} className="text-teal-400" />
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+            <div className={`mx-auto w-full space-y-8 pb-24 transition-all duration-300 ${activeTab === 'editor' ? 'max-w-[1600px]' : 'max-w-4xl'}`}>
+              {/* Two-Column Top Row: Story Essentials + Image Upload & Media Gallery */}
+              <div className={`grid gap-8 ${activeTab === 'editor' ? 'grid-cols-1 xl:grid-cols-2' : 'grid-cols-1'}`}>
+              {/* Section 1: Headline, Core Metadata & Lead Summary (flat, no card) */}
+              <section className="space-y-5">
+                <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-md bg-teal-500/10 text-teal-400 ring-1 ring-inset ring-teal-500/20">
+                      <FileText size={14} />
+                    </span>
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-100">
                       Story Essentials
                     </h2>
                   </div>
-                  <span className="text-[11px] font-semibold text-slate-400">Step 1 of 6</span>
+                  <span className="rounded-md border border-slate-800 bg-slate-900/70 px-2.5 py-0.5 text-[10px] font-medium text-slate-400">
+                    Step 1 of 6
+                  </span>
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-300">
-                    Story Headline <span className="text-rose-400">*</span>
+                  <label className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-300">
+                    <span>
+                      Story Headline <span className="text-rose-400">*</span>
+                    </span>
+                    <span className="font-mono text-[10px] font-normal text-slate-500">
+                      {title.length} chars
+                    </span>
                   </label>
                   <input
                     type="text"
@@ -1193,25 +1173,25 @@ function AdminCreateArticleContent() {
                     placeholder="e.g., Reserve Bank Unveils Comprehensive Framework for Digital Asset Settlements"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    className="w-full rounded-xl border border-slate-700/80 bg-slate-900/90 px-4 py-3 text-sm sm:text-base font-bold text-white placeholder-slate-500 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                    className="flex h-10 w-full rounded-md border border-slate-800 bg-slate-900/50 px-3.5 text-sm font-semibold text-slate-100 placeholder-slate-500 outline-none transition-colors hover:border-slate-700 hover:bg-slate-900/75 focus-visible:border-teal-500/80 focus-visible:bg-slate-950 focus-visible:ring-2 focus-visible:ring-teal-500/20"
                   />
                 </div>
 
-                {/* Slug, Category, Author, Tags in Optimized Pixel-Perfect Responsive Grid */}
-                <div className={`grid gap-4 ${activeTab === 'editor' ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4' : 'grid-cols-1 sm:grid-cols-2'}`}>
+                {/* Slug, Category, Author, Tags in Balanced 2x2 Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {/* Column 1: Slug with Auto Toggle */}
                   <div>
-                    <div className="flex h-6 items-center justify-between mb-1.5">
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-300">URL Slug</label>
+                    <div className="flex h-5 items-center justify-between mb-2">
+                      <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">URL Slug</label>
                       <button
                         type="button"
                         onClick={() => setAutoSlug(!autoSlug)}
-                        className={`text-[11px] font-semibold transition ${autoSlug ? 'text-teal-400' : 'text-slate-400 hover:text-white'}`}
+                        className={`text-[10px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded-sm ${autoSlug ? 'text-teal-400' : 'text-slate-400 hover:text-white'}`}
                       >
-                        {autoSlug ? '✓ Auto' : '✏️ Manual'}
+                        {autoSlug ? '✓ Auto' : 'Manual'}
                       </button>
                     </div>
-                    <div className="flex h-10 items-center rounded-xl border border-slate-700/80 bg-slate-900/90 px-3 text-xs transition focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500/20">
+                    <div className="flex h-10 items-center rounded-md border border-slate-800 bg-slate-900/50 px-3.5 text-xs transition-colors hover:border-slate-700 hover:bg-slate-900/75 focus-within:border-teal-500/80 focus-within:bg-slate-950 focus-within:ring-2 focus-within:ring-teal-500/20">
                       <span className="text-slate-500 select-none mr-1 font-mono text-[11px]">/news/</span>
                       <input
                         type="text"
@@ -1220,161 +1200,197 @@ function AdminCreateArticleContent() {
                           setAutoSlug(false);
                           setSlug(slugify(e.target.value));
                         }}
-                        className="w-full bg-transparent font-mono text-teal-300 outline-none placeholder-slate-600 font-semibold text-xs"
+                        className="w-full bg-transparent font-mono text-teal-300 outline-none placeholder-slate-500 font-medium text-xs"
                         placeholder="story-url-slug"
                       />
                     </div>
                   </div>
 
-                  {/* Column 2: Desk Category */}
+                  {/* Column 2: Desk Category (Custom Radix/shadcn-style Dropdown) */}
                   <div>
-                    <div className="flex h-6 items-center justify-between mb-1.5">
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-300">Desk Category</label>
-                      <span className="text-[10px] text-teal-400/80 font-medium">Verified Desk</span>
+                    <div className="flex h-5 items-center justify-between mb-2">
+                      <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">Desk Category</label>
+                      <span className="text-[10px] text-teal-400/80 font-medium">Verified</span>
                     </div>
-                    <select
+                    <DeskCategorySelect
                       value={category}
-                      onChange={(e) => setCategory(e.target.value)}
-                      className="w-full h-10 rounded-xl border border-slate-700/80 bg-slate-900/90 px-3 text-xs font-bold text-white outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 capitalize cursor-pointer"
-                    >
-                      {CATEGORY_ORDER.map((cat) => (
-                        <option key={cat} value={cat}>
-                          {categoryLabel(cat)} Desk
-                        </option>
-                      ))}
-                    </select>
+                      onChange={setCategory}
+                      options={CATEGORY_ORDER.map((cat) => ({
+                        value: cat,
+                        label: `${categoryLabel(cat)} Desk`,
+                      }))}
+                    />
                   </div>
 
                   {/* Column 3: Author / Desk Byline */}
                   <div>
-                    <div className="flex h-6 items-center justify-between mb-1.5">
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-300">Author Byline</label>
+                    <div className="flex h-5 items-center justify-between mb-2">
+                      <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">Author Byline</label>
                       <span className="text-[10px] text-slate-500">Press Desk</span>
                     </div>
-                    <div className="relative flex h-10 items-center rounded-xl border border-slate-700/80 bg-slate-900/90 px-3 transition focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500/20">
+                    <div className="relative flex h-10 items-center rounded-md border border-slate-800 bg-slate-900/50 px-3.5 transition-colors hover:border-slate-700 hover:bg-slate-900/75 focus-within:border-teal-500/80 focus-within:bg-slate-950 focus-within:ring-2 focus-within:ring-teal-500/20">
                       <User size={13} className="text-slate-400 mr-2 shrink-0" />
                       <input
                         type="text"
                         value={author}
                         onChange={(e) => setAuthor(e.target.value)}
                         placeholder="PolicyDrift Editorial Desk"
-                        className="w-full bg-transparent text-xs font-semibold text-white outline-none placeholder-slate-500"
+                        className="w-full bg-transparent text-xs font-medium text-slate-100 outline-none placeholder-slate-500"
                       />
                     </div>
                   </div>
 
                   {/* Column 4: Story Tags */}
                   <div>
-                    <div className="flex h-6 items-center justify-between mb-1.5">
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-300">Story Tags</label>
+                    <div className="flex h-5 items-center justify-between mb-2">
+                      <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">Story Tags</label>
                       <span className="text-[10px] text-slate-500">Keywords</span>
                     </div>
-                    <div className="relative flex h-10 items-center rounded-xl border border-slate-700/80 bg-slate-900/90 px-3 transition focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500/20">
+                    <div className="relative flex h-10 items-center rounded-md border border-slate-800 bg-slate-900/50 px-3.5 transition-colors hover:border-slate-700 hover:bg-slate-900/75 focus-within:border-teal-500/80 focus-within:bg-slate-950 focus-within:ring-2 focus-within:ring-teal-500/20">
                       <Tag size={13} className="text-slate-400 mr-2 shrink-0" />
                       <input
                         type="text"
                         value={tagsInput}
                         onChange={(e) => setTagsInput(e.target.value)}
                         placeholder="Policy, Finance, Markets"
-                        className="w-full bg-transparent text-xs font-semibold text-white outline-none placeholder-slate-500"
+                        className="w-full bg-transparent text-xs font-medium text-slate-100 outline-none placeholder-slate-500"
                       />
                     </div>
                   </div>
                 </div>
-              </div>
 
-              {/* Card 2: Lead Deck / Excerpt */}
-              <div className="rounded-2xl border border-slate-800/90 bg-[#0e1626]/80 p-5 sm:p-6 shadow-xl backdrop-blur-sm space-y-3">
-                <div className="flex items-center justify-between border-b border-slate-800/60 pb-3">
-                  <div className="flex items-center gap-2">
-                    <Quote size={16} className="text-teal-400" />
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-300">
-                      Lead Summary & Editorial Deck
-                    </h2>
+                {/* Integrated Lead Summary & Editorial Deck */}
+                <div className="pt-1">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <Quote size={13} className="text-teal-400" />
+                      <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">
+                        Lead Summary & Editorial Deck
+                      </label>
+                      <span className="hidden sm:inline text-[11px] text-slate-500">
+                        — 1–2 sentences for search & social cards
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-mono text-slate-500">{excerpt.length} chars</span>
                   </div>
-                  <span className="text-[11px] font-mono text-slate-400">{excerpt.length} characters</span>
+                  <textarea
+                    rows={2}
+                    placeholder="e.g., The monetary authority has published standardized operational guidelines for institutional digital settlements and sovereign liquidity buffers."
+                    value={excerpt}
+                    onChange={(e) => setExcerpt(e.target.value)}
+                    className="w-full rounded-md border border-slate-800 bg-slate-900/50 px-4 py-3 text-xs sm:text-sm leading-relaxed text-slate-200 placeholder-slate-500 outline-none transition-colors hover:border-slate-700 hover:bg-slate-900/75 focus-visible:border-teal-500/80 focus-visible:bg-slate-950 focus-visible:ring-2 focus-visible:ring-teal-500/20 resize-y"
+                  />
                 </div>
-                <p className="text-xs text-slate-400">
-                  Concise 1–2 sentence lead overview for search previews, social cards, and article overview decks.
-                </p>
-                <textarea
-                  rows={2}
-                  placeholder="e.g., The monetary authority has published standardized operational guidelines for institutional digital settlements and sovereign liquidity buffers."
-                  value={excerpt}
-                  onChange={(e) => setExcerpt(e.target.value)}
-                  className="w-full rounded-xl border border-slate-700/80 bg-slate-900/90 p-3.5 text-xs sm:text-sm leading-relaxed text-slate-200 placeholder-slate-500 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
-                />
-              </div>
+              </section>
 
-              {/* Card 3: Multi-Image Upload & Editorial Media Gallery */}
-              <div className="rounded-2xl border border-slate-800/90 bg-[#0e1626]/80 p-5 sm:p-6 shadow-xl backdrop-blur-sm space-y-5">
-                <div className="flex items-center justify-between border-b border-slate-800/60 pb-3">
-                  <div className="flex items-center gap-2">
-                    <ImageIcon size={16} className="text-teal-400" />
+              {/* Section 2: Multi-Image Upload & Editorial Media Gallery (flat, full height) */}
+              <section className={`flex flex-col h-full border-t border-slate-800/80 pt-7 space-y-4 ${activeTab === 'editor' ? 'xl:border-t-0 xl:pt-0 xl:border-l xl:pl-8' : ''}`}>
+                <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-md bg-teal-500/10 text-teal-400 ring-1 ring-inset ring-teal-500/20">
+                      <ImageIcon size={14} />
+                    </span>
                     <div>
-                      <h2 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                      <h2 className="text-xs font-bold uppercase tracking-wider text-slate-100">
                         Image Upload & Media Gallery
                       </h2>
-                      <p className="text-[11px] text-slate-400">Upload multiple images, pick cover hero, or insert into story narrative</p>
+                      <p className="text-[11px] text-slate-400 leading-tight">
+                        Upload multiple images, set cover hero, or insert into story narrative
+                      </p>
                     </div>
                   </div>
                   {imageUrl && (
                     <button
                       type="button"
                       onClick={() => setImageUrl('')}
-                      className="text-[11px] font-semibold text-rose-400 hover:text-rose-300 transition"
+                      className="rounded-md border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-[11px] font-semibold text-rose-400 hover:bg-rose-500/20 hover:text-rose-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                     >
                       Clear Main Hero
                     </button>
                   )}
                 </div>
 
-                {/* Drag & Drop Multi-Image Upload Zone */}
-                <div
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setDragOver(true);
-                  }}
-                  onDragLeave={() => setDragOver(false)}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setDragOver(false);
-                    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-                      handleFileUpload(e.dataTransfer.files);
-                    }
-                  }}
-                  onClick={() => fileInputRef.current?.click()}
-                  className={`group relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-4 sm:p-5 text-center cursor-pointer transition ${
-                    dragOver
-                      ? 'border-teal-400 bg-teal-500/10'
-                      : 'border-slate-700/80 bg-slate-900/50 hover:border-teal-500/60 hover:bg-slate-900/80'
-                  }`}
-                >
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    multiple
-                    accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
-                    onChange={(e) => {
-                      if (e.target.files) handleFileUpload(e.target.files);
+                {/* Full-Height Vertical Upload Zone + Direct URL Input */}
+                <div className="flex flex-1 flex-col gap-4">
+                  {/* Drag & Drop Multi-Image Upload Zone */}
+                  <div
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setDragOver(true);
                     }}
-                    className="hidden"
-                  />
+                    onDragLeave={() => setDragOver(false)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setDragOver(false);
+                      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                        handleFileUpload(e.dataTransfer.files);
+                      }
+                    }}
+                    onClick={() => fileInputRef.current?.click()}
+                    className={`group relative flex flex-1 min-h-[172px] flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-6 py-8 text-center cursor-pointer transition-colors ${dragOver
+                      ? 'border-teal-400 bg-teal-500/10'
+                      : 'border-slate-700/80 bg-slate-900/35 hover:border-teal-500/60 hover:bg-slate-900/60'
+                      }`}
+                  >
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      multiple
+                      accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
+                      onChange={(e) => {
+                        if (e.target.files) handleFileUpload(e.target.files);
+                      }}
+                      className="hidden"
+                    />
 
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/15 text-teal-400 group-hover:scale-110 group-hover:bg-teal-500/25 transition duration-300 shadow-md">
-                    {uploading ? (
-                      <RefreshCw size={20} className="animate-spin" />
-                    ) : (
-                      <UploadCloud size={20} />
-                    )}
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-teal-500/10 text-teal-400 ring-1 ring-inset ring-teal-500/20 transition-transform duration-200 group-hover:scale-105 group-hover:bg-teal-500/20">
+                      {uploading ? (
+                        <RefreshCw size={20} className="animate-spin" />
+                      ) : (
+                        <UploadCloud size={20} />
+                      )}
+                    </div>
+
+                    <div className="space-y-1">
+                      <h3 className="text-sm font-semibold text-slate-100">
+                        {uploading ? uploadProgress : 'Click to upload images or drag & drop'}
+                      </h3>
+                      <p className="text-xs text-slate-400">
+                        PNG, JPG, WEBP, GIF, SVG · up to 25MB each
+                      </p>
+                    </div>
+
+                    <span className="inline-flex h-8 items-center rounded-md border border-teal-500/30 bg-teal-500/10 px-3.5 text-xs font-semibold text-teal-300 transition-colors group-hover:bg-teal-500/20">
+                      Browse Files
+                    </span>
                   </div>
 
-                  <h3 className="mt-2 text-xs sm:text-sm font-bold text-white">
-                    {uploading ? uploadProgress : 'Click to Upload Images or Drag & Drop'}
-                  </h3>
-                  <p className="mt-0.5 text-[11px] text-slate-400">
-                    Supports selecting multiple files (PNG, JPG, WEBP, GIF, SVG up to 25MB each)
-                  </p>
+                  {/* Direct URL Input Fallback + Live Thumbnail */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">
+                        Direct Hero Cover Image URL (HTTPS)
+                      </label>
+                      <span className="text-[10px] text-slate-500">Unsplash / CDN</span>
+                    </div>
+                    <div className="flex items-center gap-2.5">
+                      {imageUrl && (
+                        <div className="h-10 w-16 shrink-0 overflow-hidden rounded-md border border-teal-500/40 bg-slate-900">
+                          <img src={imageUrl} alt="Hero cover preview" className="h-full w-full object-cover" />
+                        </div>
+                      )}
+                      <div className="relative flex h-10 flex-1 items-center rounded-md border border-slate-800 bg-slate-900/50 px-3.5 transition-colors hover:border-slate-700 hover:bg-slate-900/75 focus-within:border-teal-500/80 focus-within:bg-slate-950 focus-within:ring-2 focus-within:ring-teal-500/20">
+                        <Link2 size={13} className="text-slate-400 mr-2 shrink-0" />
+                        <input
+                          type="url"
+                          placeholder="https://images.unsplash.com/photo-..."
+                          value={imageUrl}
+                          onChange={(e) => setImageUrl(e.target.value)}
+                          className="w-full bg-transparent text-xs font-medium text-slate-100 outline-none placeholder-slate-500 font-mono"
+                        />
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
                 {/* Uploaded Image Gallery Grid */}
@@ -1395,11 +1411,10 @@ function AdminCreateArticleContent() {
                         return (
                           <div
                             key={img.url + idx}
-                            className={`group relative rounded-xl border p-3 flex flex-col justify-between transition overflow-hidden ${
-                              isMainCover
-                                ? 'border-teal-500 bg-teal-500/15 ring-2 ring-teal-500/30'
-                                : 'border-slate-800 bg-slate-900/80 hover:border-slate-700'
-                            }`}
+                            className={`group relative rounded-xl border p-3 flex flex-col justify-between transition overflow-hidden ${isMainCover
+                              ? 'border-teal-500 bg-teal-500/15 ring-2 ring-teal-500/30'
+                              : 'border-slate-800 bg-slate-900/80 hover:border-slate-700'
+                              }`}
                           >
                             <div className="relative h-28 w-full rounded-lg overflow-hidden bg-slate-950 mb-2">
                               <img
@@ -1428,11 +1443,10 @@ function AdminCreateArticleContent() {
                                 <button
                                   type="button"
                                   onClick={() => setImageUrl(img.url)}
-                                  className={`px-2 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 transition ${
-                                    isMainCover
-                                      ? 'bg-teal-500 text-slate-950 shadow-sm'
-                                      : 'bg-slate-800 text-slate-300 hover:bg-teal-500/20 hover:text-teal-300'
-                                  }`}
+                                  className={`px-2 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 transition ${isMainCover
+                                    ? 'bg-teal-500 text-slate-950 shadow-sm'
+                                    : 'bg-slate-800 text-slate-300 hover:bg-teal-500/20 hover:text-teal-300'
+                                    }`}
                                   title="Set as Main Hero Image"
                                 >
                                   <Star size={11} className={isMainCover ? 'fill-slate-950' : ''} />
@@ -1478,207 +1492,12 @@ function AdminCreateArticleContent() {
                     </div>
                   </div>
                 )}
-
-                {/* Direct URL Input Fallback */}
-                <div>
-                  <div className="flex h-6 items-center justify-between mb-1.5">
-                    <label className="text-xs font-bold uppercase tracking-wider text-slate-300">
-                      Direct Hero Cover Image URL (HTTPS)
-                    </label>
-                    <span className="text-[10px] text-slate-500">Unsplash / CDN / External</span>
-                  </div>
-                  <div className="relative flex h-10 items-center rounded-xl border border-slate-700/80 bg-slate-900/90 px-3 transition focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500/20">
-                    <Link2 size={13} className="text-slate-400 mr-2 shrink-0" />
-                    <input
-                      type="url"
-                      placeholder="https://images.unsplash.com/photo-..."
-                      value={imageUrl}
-                      onChange={(e) => setImageUrl(e.target.value)}
-                      className="w-full bg-transparent text-xs font-semibold text-white outline-none placeholder-slate-500 font-mono"
-                    />
-                  </div>
-                </div>
-
-                {/* Curated Presets Grid */}
-                <div>
-                  <div className="flex h-6 items-center justify-between mb-2">
-                    <span className="text-xs font-bold text-slate-300 uppercase tracking-wider">
-                      Curated 1-Click Editorial Presets
-                    </span>
-                    <span className="text-[10px] text-teal-400/80 font-medium">8 Verified Editorial Assets</span>
-                  </div>
-                  <div className={`grid gap-3 ${activeTab === 'editor' ? 'grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 xl:grid-cols-8' : 'grid-cols-2 sm:grid-cols-4'}`}>
-                    {IMAGE_PRESETS.map((preset) => {
-                      const isSelected = imageUrl === preset.url;
-                      return (
-                        <button
-                          key={preset.name}
-                          type="button"
-                          onClick={() => handleAddPresetToGallery(preset)}
-                          className={`group relative flex flex-col items-start rounded-xl border p-2.5 text-left transition overflow-hidden ${
-                            isSelected
-                              ? 'border-teal-500 bg-teal-500/15 ring-2 ring-teal-500/30'
-                              : 'border-slate-800 bg-slate-900/60 hover:border-slate-700 hover:bg-slate-900'
-                          }`}
-                        >
-                          <div className="h-16 w-full rounded-lg overflow-hidden mb-2 bg-slate-800 relative">
-                            <img
-                              src={preset.url}
-                              alt={preset.name}
-                              className="h-full w-full object-cover group-hover:scale-105 transition duration-300"
-                            />
-                            {isSelected && (
-                              <div className="absolute top-1 right-1 h-5 w-5 rounded-full bg-teal-500 text-slate-950 flex items-center justify-center shadow-md">
-                                <Check size={12} strokeWidth={3} />
-                              </div>
-                            )}
-                          </div>
-                          <span className="line-clamp-1 text-xs font-bold text-slate-200 group-hover:text-teal-300 transition">
-                            {preset.name}
-                          </span>
-                          <span className="text-[10px] font-semibold text-slate-400 capitalize">{preset.category}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+              </section>
               </div>
 
-              {/* Twin Cards: Key Takeaways & Story Timeline in Side-by-Side Responsive Grid */}
-              <div className={`grid gap-6 ${activeTab === 'editor' ? 'grid-cols-1 xl:grid-cols-2' : 'grid-cols-1'}`}>
-                {/* Card 4: Key Takeaways Builder */}
-                <div className="rounded-2xl border border-slate-800/90 bg-[#0e1626]/80 p-5 sm:p-6 shadow-xl backdrop-blur-sm space-y-4">
-                  <div className="flex items-center justify-between border-b border-slate-800/60 pb-3">
-                    <div className="flex items-center gap-2">
-                      <Sparkles size={16} className="text-teal-400" />
-                      <div>
-                        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-300">
-                          Key Takeaways & Highlights
-                        </h2>
-                        <p className="text-[11px] text-slate-400">High-impact summary bullet points</p>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleAddTakeaway}
-                      className="flex items-center gap-1 rounded-xl bg-teal-500/10 px-3 py-1.5 text-xs font-bold text-teal-300 transition hover:bg-teal-500/20 border border-teal-500/30 active:scale-95"
-                    >
-                      <Plus size={13} strokeWidth={2.5} />
-                      <span>Add Point</span>
-                    </button>
-                  </div>
-
-                  <div className="space-y-3">
-                    {takeaways.map((point, index) => (
-                      <div key={index} className="flex items-start gap-2.5">
-                        <span className="mt-2 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal-500/20 text-xs font-bold text-teal-300 border border-teal-500/30">
-                          {index + 1}
-                        </span>
-                        <textarea
-                          rows={1}
-                          value={point}
-                          onChange={(e) => handleUpdateTakeaway(index, e.target.value)}
-                          placeholder={`Takeaway point #${index + 1}...`}
-                          className="w-full rounded-xl border border-slate-700/80 bg-slate-900/90 p-2.5 text-xs sm:text-sm text-slate-200 placeholder-slate-500 outline-none transition focus:border-teal-500"
-                        />
-                        {takeaways.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveTakeaway(index)}
-                            className="mt-2 p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition"
-                            title="Remove point"
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Card 5: Chronological Timeline Builder */}
-                <div className="rounded-2xl border border-slate-800/90 bg-[#0e1626]/80 p-5 sm:p-6 shadow-xl backdrop-blur-sm space-y-4">
-                  <div className="flex items-center justify-between border-b border-slate-800/60 pb-3">
-                    <div className="flex items-center gap-2">
-                      <Clock size={16} className="text-cyan-400" />
-                      <div>
-                        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-300">
-                          Interactive Story Timeline
-                        </h2>
-                        <p className="text-[11px] text-slate-400">Chronological developments & milestones</p>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleAddTimelineItem}
-                      className="flex items-center gap-1 rounded-xl bg-cyan-500/10 px-3 py-1.5 text-xs font-bold text-cyan-300 transition hover:bg-cyan-500/20 border border-cyan-500/30 active:scale-95"
-                    >
-                      <Plus size={13} strokeWidth={2.5} />
-                      <span>Add Milestone</span>
-                    </button>
-                  </div>
-
-                  <div className="space-y-3.5">
-                    {timeline.map((item, index) => (
-                      <div
-                        key={item.id || index}
-                        className="rounded-xl border border-slate-800 bg-slate-900/90 p-3.5 space-y-2.5 transition hover:border-slate-700 shadow-md"
-                      >
-                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
-                          <div className="flex flex-1 items-center gap-2 w-full">
-                            <input
-                              type="text"
-                              value={item.time}
-                              onChange={(e) => handleUpdateTimelineItem(index, 'time', e.target.value)}
-                              placeholder="e.g., 10:30 AM"
-                              className="w-28 sm:w-32 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs font-bold text-teal-300 outline-none focus:border-teal-500 font-mono"
-                            />
-                            <input
-                              type="text"
-                              value={item.title}
-                              onChange={(e) => handleUpdateTimelineItem(index, 'title', e.target.value)}
-                              placeholder="Event headline..."
-                              className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs sm:text-sm font-bold text-white outline-none focus:border-teal-500"
-                            />
-                          </div>
-                          <div className="flex items-center gap-2.5 self-end sm:self-auto">
-                            <label className="flex items-center gap-1 text-[11px] font-semibold text-slate-300 cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={item.isKeyMilestone}
-                                onChange={(e) => handleUpdateTimelineItem(index, 'isKeyMilestone', e.target.checked)}
-                                className="rounded border-slate-700 bg-slate-900 text-teal-500 focus:ring-teal-500"
-                              />
-                              Key
-                            </label>
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveTimelineItem(index)}
-                              className="p-1 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition"
-                              title="Delete milestone"
-                            >
-                              <Trash2 size={13} />
-                            </button>
-                          </div>
-                        </div>
-
-                        <textarea
-                          rows={2}
-                          value={item.description || ''}
-                          onChange={(e) => handleUpdateTimelineItem(index, 'description', e.target.value)}
-                          placeholder="Detailed narrative context, quotes, or regulatory background..."
-                          className="w-full rounded-lg border border-slate-800 bg-slate-950 p-2 text-xs leading-relaxed text-slate-300 placeholder-slate-600 outline-none focus:border-teal-500"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 6: Complete Story Narrative Editor Suite (Full-Featured Pro) */}
-              <div className={`rounded-2xl border border-slate-800/90 bg-[#0e1626]/80 p-4 sm:p-6 shadow-xl backdrop-blur-sm space-y-4 transition-all duration-300 ${
-                isNarrativeFullscreen ? 'fixed inset-4 z-50 overflow-y-auto bg-slate-950 border-teal-500/50 shadow-2xl p-6' : ''
-              }`}>
+              {/* Section 6: Complete Story Narrative Editor Suite (flat, no card) */}
+              <div className={`border-t border-slate-800/80 pt-7 space-y-4 transition-all duration-300 ${isNarrativeFullscreen ? 'fixed inset-4 z-50 overflow-y-auto rounded-xl border border-teal-500/40 bg-slate-950 shadow-2xl p-6' : ''
+                }`}>
                 {/* Header & Sub-Mode Switcher */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5">
                   <div className="flex items-center gap-2.5">
@@ -1704,9 +1523,8 @@ function AdminCreateArticleContent() {
                       <button
                         type="button"
                         onClick={() => setNarrativeTab('write')}
-                        className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-bold transition ${
-                          narrativeTab === 'write' ? 'bg-teal-500 text-slate-950 shadow-xs' : 'text-slate-400 hover:text-white'
-                        }`}
+                        className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-bold transition ${narrativeTab === 'write' ? 'bg-teal-500 text-slate-950 shadow-xs' : 'text-slate-400 hover:text-white'
+                          }`}
                       >
                         <Type size={13} />
                         Write
@@ -1714,9 +1532,8 @@ function AdminCreateArticleContent() {
                       <button
                         type="button"
                         onClick={() => setNarrativeTab('preview')}
-                        className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-bold transition ${
-                          narrativeTab === 'preview' ? 'bg-teal-500 text-slate-950 shadow-xs' : 'text-slate-400 hover:text-white'
-                        }`}
+                        className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-bold transition ${narrativeTab === 'preview' ? 'bg-teal-500 text-slate-950 shadow-xs' : 'text-slate-400 hover:text-white'
+                          }`}
                       >
                         <Eye size={13} />
                         Preview
@@ -1724,9 +1541,8 @@ function AdminCreateArticleContent() {
                       <button
                         type="button"
                         onClick={() => setNarrativeTab('split')}
-                        className={`hidden md:flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-bold transition ${
-                          narrativeTab === 'split' ? 'bg-teal-500 text-slate-950 shadow-xs' : 'text-slate-400 hover:text-white'
-                        }`}
+                        className={`hidden md:flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-bold transition ${narrativeTab === 'split' ? 'bg-teal-500 text-slate-950 shadow-xs' : 'text-slate-400 hover:text-white'
+                          }`}
                       >
                         <Columns size={13} />
                         Split
@@ -2109,8 +1925,139 @@ function AdminCreateArticleContent() {
                 </div>
               </div>
 
+              {/* Flat Side-by-Side Sections: Key Takeaways & Story Timeline (no cards) */}
+              <div className={`grid gap-8 border-t border-slate-800/80 pt-7 ${activeTab === 'editor' ? 'grid-cols-1 xl:grid-cols-2' : 'grid-cols-1'}`}>
+                {/* Key Takeaways Builder */}
+                <section className="space-y-4">
+                  <div className="flex items-center justify-between border-b border-slate-800/70 pb-3">
+                    <div className="flex items-center gap-2.5">
+                      <CheckCircle2 size={16} className="text-teal-400" />
+                      <div>
+                        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-100">
+                          Key Takeaways & Highlights
+                        </h2>
+                        <p className="text-[11px] text-slate-400">High-impact summary bullet points</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleAddTakeaway}
+                      className="inline-flex h-8 items-center gap-1 rounded-md border border-teal-500/30 bg-teal-500/10 px-3 text-xs font-semibold text-teal-300 transition-colors hover:bg-teal-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 active:scale-95"
+                    >
+                      <Plus size={13} strokeWidth={2.5} />
+                      <span>Add Point</span>
+                    </button>
+                  </div>
+
+                  <div className="space-y-3">
+                    {takeaways.map((point, index) => (
+                      <div key={index} className="flex items-start gap-2.5">
+                        <span className="mt-2 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-teal-500/15 text-[11px] font-bold text-teal-300 ring-1 ring-inset ring-teal-500/30">
+                          {index + 1}
+                        </span>
+                        <textarea
+                          rows={1}
+                          value={point}
+                          onChange={(e) => handleUpdateTakeaway(index, e.target.value)}
+                          placeholder={`Takeaway point #${index + 1}...`}
+                          className="w-full rounded-md border border-slate-800 bg-slate-950/60 px-3 py-2 text-xs sm:text-sm text-slate-200 placeholder-slate-500 outline-none transition-colors hover:border-slate-700 focus-visible:border-teal-500 focus-visible:bg-slate-950 focus-visible:ring-2 focus-visible:ring-teal-500/20"
+                        />
+                        {takeaways.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveTakeaway(index)}
+                            className="mt-2 p-1.5 rounded-md text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                            title="Remove point"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                {/* Chronological Timeline Builder */}
+                <section className="space-y-4">
+                  <div className="flex items-center justify-between border-b border-slate-800/70 pb-3">
+                    <div className="flex items-center gap-2.5">
+                      <Clock size={16} className="text-cyan-400" />
+                      <div>
+                        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-100">
+                          Interactive Story Timeline
+                        </h2>
+                        <p className="text-[11px] text-slate-400">Chronological developments & milestones</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleAddTimelineItem}
+                      className="inline-flex h-8 items-center gap-1 rounded-md border border-cyan-500/30 bg-cyan-500/10 px-3 text-xs font-semibold text-cyan-300 transition-colors hover:bg-cyan-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 active:scale-95"
+                    >
+                      <Plus size={13} strokeWidth={2.5} />
+                      <span>Add Milestone</span>
+                    </button>
+                  </div>
+
+                  <div className="divide-y divide-slate-800/70">
+                    {timeline.map((item, index) => (
+                      <div
+                        key={item.id || index}
+                        className="py-3 first:pt-0 space-y-2.5"
+                      >
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
+                          <div className="flex flex-1 items-center gap-2 w-full">
+                            <input
+                              type="text"
+                              value={item.time}
+                              onChange={(e) => handleUpdateTimelineItem(index, 'time', e.target.value)}
+                              placeholder="e.g., 10:30 AM"
+                              className="w-28 sm:w-32 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs font-bold text-teal-300 outline-none focus:border-teal-500 font-mono"
+                            />
+                            <input
+                              type="text"
+                              value={item.title}
+                              onChange={(e) => handleUpdateTimelineItem(index, 'title', e.target.value)}
+                              placeholder="Event headline..."
+                              className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs sm:text-sm font-bold text-white outline-none focus:border-teal-500"
+                            />
+                          </div>
+                          <div className="flex items-center gap-2.5 self-end sm:self-auto">
+                            <label className="flex items-center gap-1 text-[11px] font-semibold text-slate-300 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={item.isKeyMilestone}
+                                onChange={(e) => handleUpdateTimelineItem(index, 'isKeyMilestone', e.target.checked)}
+                                className="rounded border-slate-700 bg-slate-900 text-teal-500 focus:ring-teal-500"
+                              />
+                              Key
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveTimelineItem(index)}
+                              className="p-1 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition"
+                              title="Delete milestone"
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          </div>
+                        </div>
+
+                        <textarea
+                          rows={2}
+                          value={item.description || ''}
+                          onChange={(e) => handleUpdateTimelineItem(index, 'description', e.target.value)}
+                          placeholder="Detailed narrative context, quotes, or regulatory background..."
+                          className="w-full rounded-md border border-slate-800 bg-slate-950/60 px-3 py-2 text-xs leading-relaxed text-slate-300 placeholder-slate-500 outline-none transition-colors hover:border-slate-700 focus-visible:border-teal-500 focus-visible:bg-slate-950 focus-visible:ring-2 focus-visible:ring-teal-500/20"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </div>
+
               {/* Card 7: Editorial Visibility & Publication Controls (Clean & Short) */}
-              <div className="rounded-xl border border-slate-800/90 bg-[#0e1626]/80 p-3.5 sm:p-4 shadow-lg backdrop-blur-sm space-y-3">
+              <div className="rounded-xl border border-slate-800/80 bg-[#0c1220]/80 p-3.5 sm:p-4 space-y-3">
                 <div className="flex items-center justify-between border-b border-slate-800/60 pb-2.5">
                   <div className="flex items-center gap-2">
                     <Sliders size={15} className="text-teal-400" />
@@ -2128,23 +2075,23 @@ function AdminCreateArticleContent() {
                       <Globe size={14} className="text-teal-400 shrink-0" />
                       <span className="text-xs font-bold text-slate-300">Status</span>
                     </div>
-                    <select
+                    <DeskCategorySelect
                       value={status}
-                      onChange={(e: any) => setStatus(e.target.value)}
-                      className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-xs font-semibold text-white outline-none transition focus:border-teal-500 cursor-pointer capitalize"
-                    >
-                      <option value="published">Published</option>
-                      <option value="pending">Review</option>
-                      <option value="draft">Draft</option>
-                    </select>
+                      onChange={(val) => setStatus(val as any)}
+                      compact
+                      options={[
+                        { value: 'published', label: 'Published' },
+                        { value: 'pending', label: 'Review' },
+                        { value: 'draft', label: 'Draft' },
+                      ]}
+                    />
                   </div>
 
                   {/* Breaking News Toggle */}
-                  <div className={`flex items-center justify-between rounded-lg border px-3 py-2 transition duration-200 ${
-                    isBreaking
-                      ? 'border-rose-500/50 bg-rose-950/20 shadow-xs'
-                      : 'border-slate-800 bg-slate-900/90 hover:border-slate-700'
-                  }`}>
+                  <div className={`flex items-center justify-between rounded-lg border px-3 py-2 transition duration-200 ${isBreaking
+                    ? 'border-rose-500/50 bg-rose-950/20 shadow-xs'
+                    : 'border-slate-800 bg-slate-900/90 hover:border-slate-700'
+                    }`}>
                     <div className="flex items-center gap-2">
                       <Flame size={14} className={isBreaking ? 'text-rose-400 fill-rose-400/20 animate-pulse' : 'text-slate-400'} />
                       <span className={`text-xs font-bold ${isBreaking ? 'text-rose-300' : 'text-slate-300'}`}>
@@ -2153,41 +2100,40 @@ function AdminCreateArticleContent() {
                     </div>
                     <div className="flex items-center gap-2">
                       {isBreaking && (
-                        <select
-                          value={breakingHours}
-                          onChange={(e) => setBreakingHours(Number(e.target.value))}
-                          className="rounded border border-rose-500/40 bg-slate-950 px-1.5 py-0.5 text-[11px] font-bold text-rose-300 outline-none"
-                        >
-                          <option value={2}>2h</option>
-                          <option value={4}>4h</option>
-                          <option value={8}>8h</option>
-                          <option value={24}>24h</option>
-                        </select>
+                        <DeskCategorySelect
+                          value={String(breakingHours)}
+                          onChange={(val) => setBreakingHours(Number(val))}
+                          compact
+                          className="!w-16"
+                          options={[
+                            { value: '2', label: '2h' },
+                            { value: '4', label: '4h' },
+                            { value: '8', label: '8h' },
+                            { value: '24', label: '24h' },
+                          ]}
+                        />
                       )}
                       <button
                         type="button"
                         role="switch"
                         aria-checked={isBreaking}
                         onClick={() => setIsBreaking(!isBreaking)}
-                        className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                          isBreaking ? 'bg-rose-500' : 'bg-slate-700 hover:bg-slate-600'
-                        }`}
+                        className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${isBreaking ? 'bg-rose-500' : 'bg-slate-700 hover:bg-slate-600'
+                          }`}
                       >
                         <span
-                          className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
-                            isBreaking ? 'translate-x-4' : 'translate-x-0'
-                          }`}
+                          className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${isBreaking ? 'translate-x-4' : 'translate-x-0'
+                            }`}
                         />
                       </button>
                     </div>
                   </div>
 
                   {/* Featured Hero Toggle */}
-                  <div className={`flex items-center justify-between rounded-lg border px-3 py-2 transition duration-200 ${
-                    isFeatured
-                      ? 'border-amber-500/50 bg-amber-950/20 shadow-xs'
-                      : 'border-slate-800 bg-slate-900/90 hover:border-slate-700'
-                  }`}>
+                  <div className={`flex items-center justify-between rounded-lg border px-3 py-2 transition duration-200 ${isFeatured
+                    ? 'border-amber-500/50 bg-amber-950/20 shadow-xs'
+                    : 'border-slate-800 bg-slate-900/90 hover:border-slate-700'
+                    }`}>
                     <div className="flex items-center gap-2">
                       <Star size={14} className={isFeatured ? 'text-amber-400 fill-amber-400' : 'text-slate-400'} />
                       <span className={`text-xs font-bold ${isFeatured ? 'text-amber-300' : 'text-slate-300'}`}>
@@ -2199,24 +2145,21 @@ function AdminCreateArticleContent() {
                       role="switch"
                       aria-checked={isFeatured}
                       onClick={() => setIsFeatured(!isFeatured)}
-                      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                        isFeatured ? 'bg-amber-500' : 'bg-slate-700 hover:bg-slate-600'
-                      }`}
+                      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${isFeatured ? 'bg-amber-500' : 'bg-slate-700 hover:bg-slate-600'
+                        }`}
                     >
                       <span
-                        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
-                          isFeatured ? 'translate-x-4' : 'translate-x-0'
-                        }`}
+                        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${isFeatured ? 'translate-x-4' : 'translate-x-0'
+                          }`}
                       />
                     </button>
                   </div>
 
                   {/* Visual Story / Pinned Priority Toggle */}
-                  <div className={`flex items-center justify-between rounded-lg border px-3 py-2 transition duration-200 ${
-                    editorialPriority === 'pinned'
-                      ? 'border-fuchsia-500/50 bg-fuchsia-950/20 shadow-xs'
-                      : 'border-slate-800 bg-slate-900/90 hover:border-slate-700'
-                  }`}>
+                  <div className={`flex items-center justify-between rounded-lg border px-3 py-2 transition duration-200 ${editorialPriority === 'pinned'
+                    ? 'border-fuchsia-500/50 bg-fuchsia-950/20 shadow-xs'
+                    : 'border-slate-800 bg-slate-900/90 hover:border-slate-700'
+                    }`}>
                     <div className="flex items-center gap-2">
                       <Sparkles size={14} className={editorialPriority === 'pinned' ? 'text-fuchsia-400 fill-fuchsia-400' : 'text-slate-400'} />
                       <div className="min-w-0">
@@ -2231,14 +2174,12 @@ function AdminCreateArticleContent() {
                       title="Pin story to #1 slide and cover photo in Visual Stories circle tray"
                       aria-checked={editorialPriority === 'pinned'}
                       onClick={() => setEditorialPriority(editorialPriority === 'pinned' ? 'normal' : 'pinned')}
-                      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                        editorialPriority === 'pinned' ? 'bg-fuchsia-500' : 'bg-slate-700 hover:bg-slate-600'
-                      }`}
+                      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${editorialPriority === 'pinned' ? 'bg-fuchsia-500' : 'bg-slate-700 hover:bg-slate-600'
+                        }`}
                     >
                       <span
-                        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
-                          editorialPriority === 'pinned' ? 'translate-x-4' : 'translate-x-0'
-                        }`}
+                        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${editorialPriority === 'pinned' ? 'translate-x-4' : 'translate-x-0'
+                          }`}
                       />
                     </button>
                   </div>
@@ -2246,7 +2187,7 @@ function AdminCreateArticleContent() {
               </div>
 
               {/* Bottom Sticky-Friendly Publication Action Bar */}
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-[#0c1220]/95 p-4 sm:p-5 shadow-2xl backdrop-blur-md">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border border-slate-800/80 bg-[#0c1220]/95 p-4">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/15 text-teal-400">
                     <Send size={20} />
@@ -2290,9 +2231,8 @@ function AdminCreateArticleContent() {
 
           {/* RIGHT PANE: Live PolicyDrift Real Reader Preview */}
           <div
-            className={`flex-1 overflow-y-auto bg-[#f8fafc] text-slate-900 p-4 sm:p-6 lg:p-8 transition-all duration-300 ${
-              activeTab === 'editor' ? 'hidden' : activeTab === 'split' ? 'w-full lg:w-1/2' : 'w-full'
-            }`}
+            className={`flex-1 overflow-y-auto bg-[#f8fafc] text-slate-900 p-4 sm:p-6 lg:p-8 transition-all duration-300 ${activeTab === 'editor' ? 'hidden' : activeTab === 'split' ? 'w-full lg:w-1/2' : 'w-full'
+              }`}
           >
             <div className={`mx-auto w-full space-y-6 pb-20 transition-all duration-300 ${activeTab === 'preview' ? 'max-w-4xl lg:max-w-5xl' : 'max-w-2xl sm:max-w-3xl'}`}>
               {/* Clean Modern Preview Header */}
@@ -2573,11 +2513,10 @@ function AdminCreateArticleContent() {
               </div>
 
               {configFeedback && (
-                <div className={`mt-4 flex items-center gap-2 rounded-xl border p-3 text-xs font-semibold ${
-                  configFeedback.startsWith('Error')
-                    ? 'border-rose-500/30 bg-rose-500/10 text-rose-300'
-                    : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                }`}>
+                <div className={`mt-4 flex items-center gap-2 rounded-xl border p-3 text-xs font-semibold ${configFeedback.startsWith('Error')
+                  ? 'border-rose-500/30 bg-rose-500/10 text-rose-300'
+                  : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                  }`}>
                   {configFeedback.startsWith('Error') ? <AlertCircle size={15} /> : <CheckCircle2 size={15} />}
                   <span>{configFeedback}</span>
                 </div>
@@ -2612,11 +2551,10 @@ function AdminCreateArticleContent() {
                     </div>
 
                     {testResults.groq?.msg && (
-                      <div className={`text-[11px] p-2 rounded-lg border ${
-                        testResults.groq.ok
-                          ? 'border-emerald-500/30 bg-emerald-950/30 text-emerald-300'
-                          : 'border-rose-500/30 bg-rose-950/30 text-rose-300'
-                      }`}>
+                      <div className={`text-[11px] p-2 rounded-lg border ${testResults.groq.ok
+                        ? 'border-emerald-500/30 bg-emerald-950/30 text-emerald-300'
+                        : 'border-rose-500/30 bg-rose-950/30 text-rose-300'
+                        }`}>
                         {testResults.groq.msg}
                       </div>
                     )}
@@ -2671,11 +2609,10 @@ function AdminCreateArticleContent() {
                     </div>
 
                     {testResults.gemini?.msg && (
-                      <div className={`text-[11px] p-2 rounded-lg border ${
-                        testResults.gemini.ok
-                          ? 'border-emerald-500/30 bg-emerald-950/30 text-emerald-300'
-                          : 'border-rose-500/30 bg-rose-950/30 text-rose-300'
-                      }`}>
+                      <div className={`text-[11px] p-2 rounded-lg border ${testResults.gemini.ok
+                        ? 'border-emerald-500/30 bg-emerald-950/30 text-emerald-300'
+                        : 'border-rose-500/30 bg-rose-950/30 text-rose-300'
+                        }`}>
                         {testResults.gemini.msg}
                       </div>
                     )}

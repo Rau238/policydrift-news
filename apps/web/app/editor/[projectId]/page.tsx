@@ -19,5 +19,9 @@ export const metadata: Metadata = {
 };
 
 export default function EditorProjectPage({ params }: EditorProjectPageProps) {
-  return <Editor initialProjectId={params.projectId} />;
+  return (
+    <div className="dark min-h-screen bg-background text-foreground">
+      <Editor initialProjectId={params.projectId} />
+    </div>
+  );
 }

@@ -162,7 +162,7 @@ export function AdvancedImageEditorModal({
           else if (Math.abs(project.width / project.height - 16 / 9) < 0.1) matchedRatio = '16:9';
           else if (Math.abs(project.width / project.height - 1.91) < 0.15) matchedRatio = '1.91:1';
 
-          onApply(dataUrl, {
+          onApply(typeof dataUrl === 'string' ? dataUrl : dataUrl.dataUrl, {
             aspectRatio: matchedRatio,
             zoom: 1,
             panX: 0,

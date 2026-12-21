@@ -479,93 +479,84 @@ export default function AdminQuizPage() {
 
         {/* Main Content Body - Full Width Optimized */}
         <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 2xl:px-10 py-3.5 space-y-3.5">
-          {/* Top Metric Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="rounded-xl border border-slate-800/80 bg-[#0c1220] px-3.5 py-2.5 flex items-center justify-between">
-              <div>
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Total Questions</div>
-                <div className="text-xl font-bold text-white font-mono leading-tight mt-0.5">{metrics.total}</div>
-              </div>
-              <div className="p-2 rounded-lg bg-teal-500/10 text-teal-400 border border-teal-500/20">
-                <HelpCircle size={15} />
-              </div>
+          {/* Compact Inline Summary Header Bar (matches Articles page) */}
+          <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-b border-slate-800/80 pb-3 text-xs">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-slate-300">
+                <HelpCircle size={14} className="text-teal-400" />
+                <span className="tabular-nums text-white">{metrics.total}</span>
+                <span className="text-slate-500 font-medium">Questions</span>
+              </span>
+              <span className="h-3.5 w-px bg-slate-800 hidden sm:inline-block" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 font-semibold text-slate-300">
+                <CheckCircle2 size={14} className="text-emerald-400" />
+                <span className="tabular-nums text-emerald-300">{metrics.active}</span>
+                <span className="text-slate-500 font-medium">Active Live</span>
+              </span>
+              <span className="h-3.5 w-px bg-slate-800 hidden sm:inline-block" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 font-semibold text-slate-300">
+                <Target size={14} className="text-amber-400" />
+                <span className="tabular-nums text-amber-300">{metrics.categories}</span>
+                <span className="text-slate-500 font-medium">Desks Tested</span>
+              </span>
+              <span className="h-3.5 w-px bg-slate-800 hidden sm:inline-block" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 font-semibold text-slate-300">
+                <Calendar size={14} className="text-cyan-400" />
+                <span className="tabular-nums text-cyan-300">{metrics.dates}</span>
+                <span className="text-slate-500 font-medium">Editions</span>
+              </span>
             </div>
 
-            <div className="rounded-xl border border-slate-800/80 bg-[#0c1220] px-3.5 py-2.5 flex items-center justify-between">
-              <div>
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">Active Live</div>
-                <div className="text-xl font-bold text-emerald-400 font-mono leading-tight mt-0.5">{metrics.active}</div>
-              </div>
-              <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                <CheckCircle2 size={15} />
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-slate-800/80 bg-[#0c1220] px-3.5 py-2.5 flex items-center justify-between">
-              <div>
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-amber-400">Desks Tested</div>
-                <div className="text-xl font-bold text-amber-400 font-mono leading-tight mt-0.5">{metrics.categories}</div>
-              </div>
-              <div className="p-2 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                <Target size={15} />
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-slate-800/80 bg-[#0c1220] px-3.5 py-2.5 flex items-center justify-between">
-              <div>
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-cyan-400">Editions</div>
-                <div className="text-xl font-bold text-cyan-400 font-mono leading-tight mt-0.5">{metrics.dates}</div>
-              </div>
-              <div className="p-2 rounded-lg bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-                <Calendar size={15} />
-              </div>
-            </div>
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-teal-600 px-3 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-teal-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+            >
+              <Plus size={14} />
+              <span>Add Quiz</span>
+            </button>
           </div>
 
           {/* Filter & Desk Category Ribbon */}
-          <div className="space-y-2.5">
-            {/* Category Filter Pills + Right-Aligned Add Quiz */}
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar min-w-0">
-                {CATEGORY_OPTIONS.map((cat) => {
-                  const isSelected = selectedCategory === (cat.slug === 'all' ? 'all' : cat.label);
-                  return (
-                    <button
-                      key={cat.label}
-                      type="button"
-                      onClick={() => setSelectedCategory(cat.slug === 'all' ? 'all' : cat.label)}
-                      className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all shrink-0 ${
-                        isSelected
-                          ? 'bg-teal-600 text-white shadow-xs'
-                          : 'border border-slate-800 bg-[#0c1220] text-slate-400 hover:border-slate-700 hover:text-white'
-                      }`}
-                    >
-                      {cat.label}
-                    </button>
-                  );
-                })}
-              </div>
-              <button
-                type="button"
-                onClick={openCreateModal}
-                className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-teal-600 px-3 text-xs font-semibold text-white shadow-sm transition hover:bg-teal-500"
-              >
-                <Plus size={14} />
-                <span>Add Quiz</span>
-              </button>
+          <div className="space-y-3">
+            {/* Category Filter Tabs (shadcn/Radix segmented tablist) */}
+            <div
+              role="tablist"
+              aria-label="Filter quizzes by category"
+              className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-slate-800/80 bg-slate-900/60 p-1 no-scrollbar"
+            >
+              {CATEGORY_OPTIONS.map((cat) => {
+                const isSelected = selectedCategory === (cat.slug === 'all' ? 'all' : cat.label);
+                return (
+                  <button
+                    key={cat.label}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => setSelectedCategory(cat.slug === 'all' ? 'all' : cat.label)}
+                    className={`whitespace-nowrap shrink-0 inline-flex h-7 items-center rounded-md px-2.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 ${
+                      isSelected
+                        ? 'bg-slate-950 text-teal-300 font-semibold shadow-xs ring-1 ring-inset ring-slate-700/80'
+                        : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-100'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                );
+              })}
             </div>
 
-            {/* Search & Filter Toolbar */}
-            <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 rounded-xl border border-slate-800/80 bg-[#0c1220] p-2.5">
+            {/* Compact Search & Filter Toolbar (flat, smaller search input) */}
+            <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5">
               {/* Search Bar */}
-              <div className="relative flex-1 min-w-[240px]">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+              <div className="relative w-full md:max-w-sm">
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-500" />
                 <input
                   type="text"
-                  placeholder="Search questions, categories, answers, or key terms..."
+                  placeholder="Search questions, categories, answers..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="h-9 w-full rounded-lg border border-slate-800 bg-[#070b14] pl-8 pr-3 text-xs text-slate-100 placeholder:text-slate-500 focus:border-teal-500/60 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                  className="h-8 w-full rounded-md border border-slate-800 bg-slate-900/50 pl-8 pr-3 text-xs text-slate-100 placeholder:text-slate-500 transition-colors hover:border-slate-700 focus-visible:border-teal-500/80 focus-visible:bg-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/20"
                 />
               </div>
 

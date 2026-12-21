@@ -3,8 +3,10 @@
 import { useEffect, useState, useCallback, useMemo, Suspense, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { DeskCategorySelect } from '../create/_components/DeskCategorySelect';
 import {
   Newspaper,
+  FileText,
   CheckCircle2,
   Clock,
   Radio,
@@ -913,69 +915,75 @@ function DashboardContent() {
             />
           ) : (
             <>
-              {/* Stat Cards Row */}
-              <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-7">
-                <MetricCard
-                  title="Total Articles"
-                  value={fmtNum(stats.total)}
-                  subtext={`${fmtNum(stats.todayPosts)} today`}
-                  icon={<Newspaper size={20} className="text-teal-400" />}
-                  accentColor="bg-teal-500/10 border border-teal-500/20"
-                  onClick={() => handleStatusChange('all')}
-                  active={statusFilter === 'all'}
-                />
-                <MetricCard
-                  title="Published"
-                  value={fmtNum(stats.published)}
-                  subtext="Live on website"
-                  icon={<CheckCircle2 size={20} className="text-emerald-400" />}
-                  accentColor="bg-emerald-500/10 border border-emerald-500/20"
-                  onClick={() => handleStatusChange('published')}
-                  active={statusFilter === 'published'}
-                />
-                <MetricCard
-                  title="Visual Stories"
-                  value={fmtNum(stats.visual_stories ?? stats.featured)}
-                  subtext="Fast Takes carousel"
-                  icon={<Sparkles size={20} className="text-fuchsia-400" />}
-                  accentColor="bg-fuchsia-500/10 border border-fuchsia-500/20"
-                  onClick={() => handleStatusChange('visual_stories')}
-                  active={statusFilter === 'visual_stories'}
-                />
-                <MetricCard
-                  title="Review Queue"
-                  value={fmtNum(stats.pending)}
-                  subtext="Awaiting editorial"
-                  icon={<Clock size={20} className="text-amber-400" />}
-                  accentColor="bg-amber-500/10 border border-amber-500/20"
-                  onClick={() => handleStatusChange('pending')}
-                  active={statusFilter === 'pending'}
-                />
-                <MetricCard
-                  title="RSS Sources"
-                  value={fmtNum(stats.totalSources)}
-                  subtext={`${stats.activeSources} active feeds`}
-                  icon={<Radio size={20} className="text-blue-400" />}
-                  accentColor="bg-blue-500/10 border border-blue-500/20"
-                  onClick={() => router.push('/')}
-                />
-                <MetricCard
-                  title="Total Views"
-                  value={fmtNum(stats.totalViews)}
-                  subtext="Across all articles"
-                  icon={<Eye size={20} className="text-purple-400" />}
-                  accentColor="bg-purple-500/10 border border-purple-500/20"
-                />
-                <div className="col-span-2 sm:col-span-1">
-                  <MetricCard
-                    title="Featured / Breaking"
-                    value={`${stats.featured} / ${stats.breaking}`}
-                    subtext="Promoted stories"
-                    icon={<Star size={20} className="text-rose-400" />}
-                    accentColor="bg-rose-500/10 border border-rose-500/20"
-                  />
+              {/* Compact Inline Summary Header Bar (replaces 7 KPI cards) */}
+              <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-b border-slate-800/80 pb-3.5 text-xs">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleStatusChange('all')}
+                    className={`inline-flex items-center gap-1.5 font-semibold transition-colors ${statusFilter === 'all' ? 'text-teal-300' : 'text-slate-300 hover:text-white'}`}
+                  >
+                    <Newspaper size={14} className="text-teal-400" />
+                    <span className="tabular-nums text-white">{fmtNum(stats.total)}</span>
+                    <span className="text-slate-500 font-medium">Total</span>
+                    <span className="ml-1 rounded bg-teal-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-teal-400 tabular-nums">
+                      +{fmtNum(stats.todayPosts)} today
+                    </span>
+                  </button>
+                  <span className="h-3.5 w-px bg-slate-800 hidden sm:inline-block" aria-hidden="true" />
+                  <button
+                    type="button"
+                    onClick={() => handleStatusChange('published')}
+                    className={`inline-flex items-center gap-1.5 font-semibold transition-colors ${statusFilter === 'published' ? 'text-emerald-300' : 'text-slate-300 hover:text-white'}`}
+                  >
+                    <CheckCircle2 size={14} className="text-emerald-400" />
+                    <span className="tabular-nums text-white">{fmtNum(stats.published)}</span>
+                    <span className="text-slate-500 font-medium">Published</span>
+                  </button>
+                  <span className="h-3.5 w-px bg-slate-800 hidden sm:inline-block" aria-hidden="true" />
+                  <button
+                    type="button"
+                    onClick={() => handleStatusChange('pending')}
+                    className={`inline-flex items-center gap-1.5 font-semibold transition-colors ${statusFilter === 'pending' ? 'text-amber-300' : 'text-slate-300 hover:text-white'}`}
+                  >
+                    <Clock size={14} className="text-amber-400" />
+                    <span className="tabular-nums text-white">{fmtNum(stats.pending)}</span>
+                    <span className="text-slate-500 font-medium">Queue</span>
+                  </button>
+                  <span className="h-3.5 w-px bg-slate-800 hidden sm:inline-block" aria-hidden="true" />
+                  <button
+                    type="button"
+                    onClick={() => handleStatusChange('visual_stories')}
+                    className={`inline-flex items-center gap-1.5 font-semibold transition-colors ${statusFilter === 'visual_stories' ? 'text-fuchsia-300' : 'text-slate-300 hover:text-white'}`}
+                  >
+                    <Layers size={14} className="text-fuchsia-400" />
+                    <span className="tabular-nums text-white">{fmtNum(stats.visual_stories ?? stats.featured)}</span>
+                    <span className="text-slate-500 font-medium">Visual</span>
+                  </button>
                 </div>
-              </section>
+
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-medium text-slate-400">
+                  <button
+                    type="button"
+                    onClick={() => router.push('/')}
+                    className="inline-flex items-center gap-1.5 transition-colors hover:text-slate-200"
+                  >
+                    <Radio size={13} className="text-blue-400" />
+                    <span className="tabular-nums text-slate-200 font-semibold">{fmtNum(stats.activeSources)}/{fmtNum(stats.totalSources)}</span>
+                    <span>Sources</span>
+                  </button>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Eye size={13} className="text-purple-400" />
+                    <span className="tabular-nums text-slate-200 font-semibold">{fmtNum(stats.totalViews)}</span>
+                    <span>Views</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Star size={13} className="text-rose-400" />
+                    <span className="tabular-nums text-slate-200 font-semibold">{stats.featured} / {stats.breaking}</span>
+                    <span>Promoted</span>
+                  </span>
+                </div>
+              </div>
 
               {/* Visual Stories Curation Banner */}
               {statusFilter === 'visual_stories' && (
@@ -1032,84 +1040,103 @@ function DashboardContent() {
                       )}
                     </div>
 
-                    {/* Dropdown Filters */}
+                    {/* Dropdown Filters (Custom Radix/shadcn-style) */}
                     <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-                      <select
+                      <DeskCategorySelect
                         value={categoryFilter}
-                        onChange={(e) => {
-                          setCategoryFilter(e.target.value);
+                        onChange={(val) => {
+                          setCategoryFilter(val);
                           setPage(1);
                         }}
-                        className="w-full sm:w-auto rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-slate-200 outline-none transition focus:border-teal-500 capitalize"
-                      >
-                        {CATEGORIES.map((c) => (
-                          <option key={c} value={c} className="capitalize">
-                            {c === 'all' ? 'All Categories' : c}
-                          </option>
-                        ))}
-                      </select>
+                        compact
+                        className="w-full sm:!w-40"
+                        options={CATEGORIES.map((c) => ({
+                          value: c,
+                          label: c === 'all' ? 'All Categories' : c,
+                        }))}
+                      />
 
-                      <select
+                      <DeskCategorySelect
                         value={sortOption}
-                        onChange={(e) => {
-                          setSortOption(e.target.value);
+                        onChange={(val) => {
+                          setSortOption(val);
                           setPage(1);
                         }}
-                        className="w-full sm:w-auto rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-slate-200 outline-none transition focus:border-teal-500"
-                      >
-                        <option value="created_at_desc">Newest Ingested</option>
-                        <option value="published_at_desc">Latest Published</option>
-                        <option value="views">Most Views</option>
-                        <option value="trending">Trending Score</option>
-                        <option value="top">Top Ranked</option>
-                        <option value="oldest">Oldest First</option>
-                      </select>
+                        compact
+                        className="w-full sm:!w-40"
+                        options={[
+                          { value: 'created_at_desc', label: 'Newest Ingested' },
+                          { value: 'published_at_desc', label: 'Latest Published' },
+                          { value: 'views', label: 'Most Views' },
+                          { value: 'trending', label: 'Trending Score' },
+                          { value: 'top', label: 'Top Ranked' },
+                          { value: 'oldest', label: 'Oldest First' },
+                        ]}
+                      />
 
-                      <select
-                        value={limit}
-                        onChange={(e) => {
-                          setLimit(Number(e.target.value));
+                      <DeskCategorySelect
+                        value={String(limit)}
+                        onChange={(val) => {
+                          setLimit(Number(val));
                           setPage(1);
                         }}
-                        className="col-span-2 sm:col-span-1 w-full sm:w-auto rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-slate-200 outline-none transition focus:border-teal-500"
-                      >
-                        <option value={10}>10 / page</option>
-                        <option value={20}>20 / page</option>
-                        <option value={50}>50 / page</option>
-                        <option value={100}>100 / page</option>
-                      </select>
+                        compact
+                        className="col-span-2 sm:col-span-1 w-full sm:!w-28"
+                        options={[
+                          { value: '10', label: '10 / page' },
+                          { value: '20', label: '20 / page' },
+                          { value: '50', label: '50 / page' },
+                          { value: '100', label: '100 / page' },
+                        ]}
+                      />
                     </div>
                   </div>
 
-                  {/* Status Filter Tabs */}
+                  {/* Status Filter Tabs (shadcn/Radix segmented tablist) */}
                   <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2 pt-1">
-                    <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+                    <div
+                      role="tablist"
+                      aria-label="Filter articles by status"
+                      className="inline-flex items-center gap-1 overflow-x-auto rounded-lg border border-slate-800/80 bg-slate-900/60 p-1 sm:flex-wrap sm:overflow-visible"
+                    >
                       {[
-                        { key: 'all', label: 'All Articles', count: stats.total },
-                        { key: 'published', label: 'Published', count: stats.published },
-                        { key: 'visual_stories', label: 'Visual Stories', count: stats.visual_stories ?? stats.featured },
-                        { key: 'editorial', label: 'Authored Stories', count: stats.editorial || 0 },
-                        { key: 'pending', label: 'Review Queue', count: stats.pending },
-                        { key: 'draft', label: 'Drafts', count: stats.draft },
-                        { key: 'archived', label: 'Archived', count: stats.archived },
-                      ].map((tab) => (
-                        <button
-                          key={tab.key}
-                          onClick={() => handleStatusChange(tab.key)}
-                          className={`shrink-0 flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${statusFilter === tab.key
-                              ? 'bg-teal-500/20 text-teal-300 border border-teal-500/40 shadow-sm'
-                              : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 border border-transparent'
+                        { key: 'all', label: 'All Articles', count: stats.total, icon: Newspaper, iconClass: 'text-teal-400' },
+                        { key: 'published', label: 'Published', count: stats.published, icon: CheckCircle2, iconClass: 'text-emerald-400' },
+                        { key: 'visual_stories', label: 'Visual Stories', count: stats.visual_stories ?? stats.featured, icon: Layers, iconClass: 'text-fuchsia-400' },
+                        { key: 'editorial', label: 'Authored Stories', count: stats.editorial || 0, icon: Edit3, iconClass: 'text-cyan-400' },
+                        { key: 'pending', label: 'Review Queue', count: stats.pending, icon: Clock, iconClass: 'text-amber-400' },
+                        { key: 'draft', label: 'Drafts', count: stats.draft, icon: FileText, iconClass: 'text-slate-400' },
+                        { key: 'archived', label: 'Archived', count: stats.archived, icon: Archive, iconClass: 'text-slate-500' },
+                      ].map((tab) => {
+                        const isActive = statusFilter === tab.key;
+                        const Icon = tab.icon;
+                        return (
+                          <button
+                            key={tab.key}
+                            type="button"
+                            role="tab"
+                            aria-selected={isActive}
+                            onClick={() => handleStatusChange(tab.key)}
+                            className={`shrink-0 inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 ${
+                              isActive
+                                ? 'bg-slate-950 text-teal-300 shadow-xs ring-1 ring-inset ring-slate-700/80 font-semibold'
+                                : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50'
                             }`}
-                        >
-                          <span>{tab.label}</span>
-                          <span
-                            className={`rounded-full px-1.5 py-0.2 text-[10px] tabular-nums ${statusFilter === tab.key ? 'bg-teal-500/30 text-teal-200' : 'bg-slate-800 text-slate-400'
-                              }`}
                           >
-                            {fmtNum(tab.count)}
-                          </span>
-                        </button>
-                      ))}
+                            <Icon size={13} className={isActive ? tab.iconClass : 'opacity-70'} aria-hidden="true" />
+                            <span>{tab.label}</span>
+                            <span
+                              className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold tabular-nums leading-none ${
+                                isActive
+                                  ? 'bg-teal-500/15 text-teal-300'
+                                  : 'bg-slate-800/90 text-slate-400'
+                              }`}
+                            >
+                              {fmtNum(tab.count)}
+                            </span>
+                          </button>
+                        );
+                      })}
                     </div>
 
                     {stats.pending > 0 && statusFilter !== 'pending' && (
@@ -1192,11 +1219,22 @@ function DashboardContent() {
                   {loading ? (
                     Array.from({ length: 6 }).map((_, idx) => (
                       <div key={idx} className="p-4 space-y-3 animate-pulse">
-                        <div className="h-4 w-4/5 rounded bg-slate-800" />
-                        <div className="h-3 w-1/2 rounded bg-slate-800/60" />
+                        <div className="space-y-2">
+                          <div className="h-4 w-11/12 rounded-md bg-slate-800/80" />
+                          <div className="flex items-center gap-2">
+                            <div className="h-4 w-16 rounded bg-slate-800/60" />
+                            <div className="h-3 w-36 rounded bg-slate-800/50" />
+                          </div>
+                        </div>
                         <div className="flex items-center justify-between pt-1">
-                          <div className="h-5 w-20 rounded bg-slate-800" />
-                          <div className="h-6 w-28 rounded bg-slate-800" />
+                          <div className="flex items-center gap-2">
+                            <div className="h-5 w-16 rounded-md bg-slate-800/70" />
+                            <div className="h-5 w-20 rounded-full bg-slate-800/70" />
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <div className="h-7 w-20 rounded-md bg-slate-800/70" />
+                            <div className="h-7 w-14 rounded-md bg-slate-800/70" />
+                          </div>
                         </div>
                       </div>
                     ))
@@ -1348,26 +1386,27 @@ function DashboardContent() {
                                 <Zap size={13} className={item.is_breaking ? 'fill-rose-400 text-rose-400' : ''} />
                               </button>
 
-                              <select
+                              <DeskCategorySelect
                                 value={item.editorial_priority || 'normal'}
-                                onChange={(e) =>
+                                onChange={(val) =>
                                   handlePriorityChange(
                                     item.id,
-                                    e.target.value as 'normal' | 'high' | 'pinned'
+                                    val as 'normal' | 'high' | 'pinned'
                                   )
                                 }
-                                disabled={isRowLoading}
-                                className="rounded border border-slate-800 bg-slate-900 px-2 py-0.5 text-[11px] text-slate-300 outline-none capitalize"
-                              >
-                                <option value="normal">Normal</option>
-                                <option value="high">High</option>
-                                <option value="pinned">Pinned</option>
-                              </select>
+                                compact
+                                className="!w-24"
+                                options={[
+                                  { value: 'normal', label: 'Normal' },
+                                  { value: 'high', label: 'High' },
+                                  { value: 'pinned', label: 'Pinned' },
+                                ]}
+                              />
                             </div>
 
                             <div className="flex items-center gap-1">
                               <Link
-                                href={`/?edit=${item.id}`}
+                                href={`/create?edit=${item.id}`}
                                 title="Edit Story Narrative, Markdown & Media"
                                 className="rounded p-1.5 text-cyan-400 hover:bg-cyan-950/50 hover:text-cyan-300 transition"
                               >
@@ -1469,33 +1508,48 @@ function DashboardContent() {
                     </thead>
                     <tbody className="divide-y divide-slate-800/60">
                       {loading ? (
-                        // Stable Skeleton Rows (prevents layout collapse)
-                        Array.from({ length: 12 }).map((_, idx) => (
-                          <tr key={idx} className="h-16 animate-pulse bg-slate-900/20">
+                        // Content-accurate Skeleton Rows (zero layout shift)
+                        Array.from({ length: 10 }).map((_, idx) => (
+                          <tr key={idx} className="h-[68px] animate-pulse bg-slate-900/15">
                             <td className="px-4 py-3 text-center">
-                              <div className="mx-auto h-4 w-4 rounded bg-slate-800" />
+                              <div className="mx-auto h-4 w-4 rounded-sm bg-slate-800/80" />
                             </td>
                             <td className="px-4 py-3">
-                              <div className="h-4 w-3/4 rounded bg-slate-800 mb-1.5" />
-                              <div className="h-3 w-1/2 rounded bg-slate-800/60" />
+                              <div className="space-y-2">
+                                <div className={`h-3.5 rounded-md bg-slate-800/85 ${idx % 3 === 0 ? 'w-4/5' : idx % 3 === 1 ? 'w-11/12' : 'w-2/3'}`} />
+                                <div className="flex items-center gap-2">
+                                  <div className="h-4 w-16 rounded bg-slate-800/60" />
+                                  <div className="h-3 w-40 rounded bg-slate-800/45" />
+                                </div>
+                              </div>
                             </td>
                             <td className="px-3 py-3">
-                              <div className="h-5 w-16 rounded bg-slate-800" />
+                              <div className="h-5 w-16 rounded-md bg-slate-800/75" />
                             </td>
                             <td className="px-3 py-3">
-                              <div className="h-5 w-20 rounded bg-slate-800" />
+                              <div className="h-5 w-20 rounded-full bg-slate-800/75" />
                             </td>
                             <td className="px-3 py-3">
-                              <div className="h-4 w-12 rounded bg-slate-800" />
+                              <div className="h-4 w-10 rounded bg-slate-800/65" />
                             </td>
                             <td className="px-3 py-3">
-                              <div className="h-5 w-16 rounded bg-slate-800" />
+                              <div className="flex items-center gap-1.5">
+                                <div className="h-5 w-5 rounded bg-slate-800/60" />
+                                <div className="h-5 w-5 rounded bg-slate-800/60" />
+                                <div className="h-5 w-5 rounded bg-slate-800/60" />
+                              </div>
                             </td>
                             <td className="px-3 py-3">
-                              <div className="h-5 w-14 rounded bg-slate-800" />
+                              <div className="h-8 w-24 rounded-md bg-slate-800/75" />
                             </td>
                             <td className="px-4 py-3 text-right">
-                              <div className="inline-block h-6 w-24 rounded bg-slate-800" />
+                              <div className="inline-flex items-center gap-1">
+                                <div className="h-7 w-7 rounded-md bg-slate-800/65" />
+                                <div className="h-7 w-12 rounded-md bg-slate-800/75" />
+                                <div className="h-7 w-7 rounded-md bg-slate-800/65" />
+                                <div className="h-7 w-7 rounded-md bg-slate-800/65" />
+                                <div className="h-7 w-7 rounded-md bg-slate-800/65" />
+                              </div>
                             </td>
                           </tr>
                         ))
@@ -1670,31 +1724,32 @@ function DashboardContent() {
 
                               {/* Priority */}
                               <td className="px-3 py-3.5 whitespace-nowrap">
-                                <select
+                                <DeskCategorySelect
                                   value={item.editorial_priority || 'normal'}
-                                  onChange={(e) =>
+                                  onChange={(val) =>
                                     handlePriorityChange(
                                       item.id,
-                                      e.target.value as 'normal' | 'high' | 'pinned'
+                                      val as 'normal' | 'high' | 'pinned'
                                     )
                                   }
-                                  disabled={isRowLoading}
-                                  className="rounded border border-slate-800 bg-slate-900 px-2 py-0.5 text-[11px] text-slate-300 outline-none capitalize"
-                                >
-                                  <option value="normal">Normal</option>
-                                  <option value="high">High</option>
-                                  <option value="pinned">Pinned</option>
-                                </select>
+                                  compact
+                                  className="!w-24"
+                                  options={[
+                                    { value: 'normal', label: 'Normal' },
+                                    { value: 'high', label: 'High' },
+                                    { value: 'pinned', label: 'Pinned' },
+                                  ]}
+                                />
                               </td>
 
-                              {/* Action Buttons */}
-                              <td className="px-4 py-3.5 text-right whitespace-nowrap">
-                                <div className="flex items-center justify-end gap-1.5">
+                              {/* Action Buttons (shadcn/Radix uniform icon ghost buttons) */}
+                              <td className="px-4 py-3 text-right whitespace-nowrap">
+                                <div className="inline-flex items-center justify-end gap-1">
                                   {/* Edit Article in Studio */}
                                   <Link
-                                    href={`/?edit=${item.id}`}
+                                    href={`/create?edit=${item.id}`}
                                     title="Edit Story Narrative, Markdown & Media"
-                                    className="rounded p-1 text-cyan-400 hover:bg-cyan-950/50 hover:text-cyan-300 transition"
+                                    className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-transparent text-cyan-400 transition-colors hover:border-cyan-500/30 hover:bg-cyan-500/10 hover:text-cyan-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
                                   >
                                     <Edit3 size={13} />
                                   </Link>
@@ -1705,7 +1760,7 @@ function DashboardContent() {
                                       onClick={() => handleSingleAction(item.id, 'unpublish')}
                                       disabled={isRowLoading}
                                       title="Unpublish to Draft"
-                                      className="rounded border border-slate-700 bg-slate-800/80 px-2 py-1 text-[11px] font-semibold text-slate-300 transition hover:bg-slate-700"
+                                      className="inline-flex h-7 items-center justify-center rounded-md border border-slate-700/80 bg-slate-900/70 px-2.5 text-[11px] font-medium text-slate-300 transition-colors hover:border-slate-600 hover:bg-slate-800 hover:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 disabled:opacity-50"
                                     >
                                       Draft
                                     </button>
@@ -1714,7 +1769,7 @@ function DashboardContent() {
                                       onClick={() => handleSingleAction(item.id, 'publish')}
                                       disabled={isRowLoading}
                                       title="Publish article live"
-                                      className="rounded border border-emerald-500/30 bg-emerald-950/30 px-2 py-1 text-[11px] font-semibold text-emerald-300 transition hover:bg-emerald-900/50"
+                                      className="inline-flex h-7 items-center justify-center rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 text-[11px] font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-50"
                                     >
                                       Publish
                                     </button>
@@ -1724,7 +1779,7 @@ function DashboardContent() {
                                   <button
                                     onClick={() => setSocialModalArticle(item)}
                                     title="Create Branded Social Media Post"
-                                    className="rounded p-1 text-teal-400 hover:bg-teal-950/50 hover:text-teal-300 transition"
+                                    className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-transparent text-teal-400 transition-colors hover:border-teal-500/30 hover:bg-teal-500/10 hover:text-teal-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
                                   >
                                     <Share2 size={13} />
                                   </button>
@@ -1733,7 +1788,7 @@ function DashboardContent() {
                                   <button
                                     onClick={() => setPushModalArticle(item)}
                                     title="Broadcast Web Push Alert to Subscribers"
-                                    className="rounded p-1 text-amber-400 hover:bg-amber-950/50 hover:text-amber-300 transition"
+                                    className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-transparent text-amber-400 transition-colors hover:border-amber-500/30 hover:bg-amber-500/10 hover:text-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                                   >
                                     <Bell size={13} />
                                   </button>
@@ -1742,7 +1797,7 @@ function DashboardContent() {
                                   <button
                                     onClick={() => setPreviewArticle(item)}
                                     title="Preview article"
-                                    className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white transition"
+                                    className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-transparent text-slate-400 transition-colors hover:border-slate-700 hover:bg-slate-800 hover:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500"
                                   >
                                     <Eye size={13} />
                                   </button>
@@ -1816,7 +1871,7 @@ function DashboardContent() {
       {/* ─── Floating Bulk Actions Command Bar (Full-Size Enterprise Dock with Scrolling) ─── */}
       {selectedIds.length > 0 && (
         <div className="fixed bottom-6 inset-x-0 md:left-64 z-40 flex justify-center px-4 pointer-events-none animate-in fade-in slide-in-from-bottom-3">
-          <div className="pointer-events-auto flex max-w-full items-center gap-2 overflow-x-auto rounded-2xl border border-slate-700/90 bg-[#090d16]/95 px-4 py-2.5 shadow-[0_20px_50px_rgba(0,0,0,0.9)] backdrop-blur-2xl ring-1 ring-slate-600/40 custom-scrollbar">
+          <div className="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-2 overflow-visible rounded-2xl border border-slate-700/90 bg-[#090d16]/95 px-4 py-2.5 shadow-[0_20px_50px_rgba(0,0,0,0.9)] backdrop-blur-2xl ring-1 ring-slate-600/40">
             {/* Selected Count Pill */}
             <div className="flex items-center gap-2 pr-3 border-r border-slate-800 shrink-0">
               <span className="flex h-6 min-w-[24px] px-1.5 items-center justify-center rounded-full bg-teal-500 text-xs font-black text-slate-950 shadow-sm">
@@ -1874,55 +1929,44 @@ function DashboardContent() {
                 disabled={bulkExecuting}
                 className="flex h-9 items-center gap-1.5 rounded-lg border border-fuchsia-500/30 bg-fuchsia-500/10 px-3 text-xs font-semibold text-fuchsia-300 transition hover:bg-fuchsia-500/20 active:scale-95 disabled:opacity-50 whitespace-nowrap"
               >
-                <Sparkles size={13} className="fill-fuchsia-400/30 text-fuchsia-400" />
+                <Layers size={13} className="text-fuchsia-400" />
                 <span>Pin to Stories</span>
               </button>
 
               <div className="h-4 w-px bg-slate-800 mx-0.5" />
 
-              {/* Priority Select */}
-              <div className="relative flex items-center">
-                <select
-                  defaultValue=""
-                  onChange={(e) => {
-                    if (e.target.value) {
-                      executeBulkAction('priority', { priority: e.target.value });
-                      e.target.value = '';
-                    }
-                  }}
-                  disabled={bulkExecuting}
-                  className="h-9 appearance-none rounded-lg border border-slate-700/80 bg-slate-800/90 pl-3 pr-8 text-xs font-medium text-slate-200 outline-none hover:border-slate-600 hover:bg-slate-700/80 cursor-pointer transition disabled:opacity-50 whitespace-nowrap"
-                >
-                  <option value="" disabled>Set Priority...</option>
-                  <option value="normal" className="bg-slate-900 text-white">Priority: Normal</option>
-                  <option value="high" className="bg-slate-900 text-white">Priority: High</option>
-                  <option value="pinned" className="bg-slate-900 text-white">Priority: Pinned</option>
-                </select>
-                <ChevronDown size={12} className="pointer-events-none absolute right-2.5 text-slate-400" />
-              </div>
+              {/* Priority Select (Custom Radix/shadcn-style, opens upward) */}
+              <DeskCategorySelect
+                value=""
+                placeholder="Set Priority..."
+                placement="top"
+                compact
+                className="!w-36"
+                onChange={(val) => {
+                  if (val) executeBulkAction('priority', { priority: val });
+                }}
+                options={[
+                  { value: 'normal', label: 'Priority: Normal' },
+                  { value: 'high', label: 'Priority: High' },
+                  { value: 'pinned', label: 'Priority: Pinned' },
+                ]}
+              />
 
-              {/* Category Select */}
-              <div className="relative flex items-center">
-                <select
-                  defaultValue=""
-                  onChange={(e) => {
-                    if (e.target.value) {
-                      executeBulkAction('category', { category: e.target.value });
-                      e.target.value = '';
-                    }
-                  }}
-                  disabled={bulkExecuting}
-                  className="h-9 appearance-none rounded-lg border border-slate-700/80 bg-slate-800/90 pl-3 pr-8 text-xs font-medium text-slate-200 outline-none hover:border-slate-600 hover:bg-slate-700/80 cursor-pointer capitalize transition disabled:opacity-50 whitespace-nowrap"
-                >
-                  <option value="" disabled>Move Category...</option>
-                  {CATEGORIES.filter((c) => c !== 'all').map((c) => (
-                    <option key={c} value={c} className="capitalize bg-slate-900 text-white">
-                      {c}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown size={12} className="pointer-events-none absolute right-2.5 text-slate-400" />
-              </div>
+              {/* Category Select (Custom Radix/shadcn-style, opens upward) */}
+              <DeskCategorySelect
+                value=""
+                placeholder="Move Category..."
+                placement="top"
+                compact
+                className="!w-40"
+                onChange={(val) => {
+                  if (val) executeBulkAction('category', { category: val });
+                }}
+                options={CATEGORIES.filter((c) => c !== 'all').map((c) => ({
+                  value: c,
+                  label: c.charAt(0).toUpperCase() + c.slice(1),
+                }))}
+              />
 
               <div className="h-4 w-px bg-slate-800 mx-0.5" />
 
@@ -2209,7 +2253,7 @@ function DashboardContent() {
 
               <div className="flex items-center gap-2">
                 <Link
-                  href={`/?edit=${previewArticle.id}`}
+                  href={`/create?edit=${previewArticle.id}`}
                   className="flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-950/60 px-3 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-900/60 hover:text-white transition"
                 >
                   <Edit3 size={14} className="text-cyan-400" />

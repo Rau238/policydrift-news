@@ -47,6 +47,7 @@ import {
   CategoryGlyph,
 } from '@newsfree365/ui/lib/category-theme';
 import { CATEGORY_INTRO, categoryFromSlug } from '@newsfree365/ui/lib/category-routes';
+import { StoryAvatar, StoryBadge, StorySeparator } from '@/components/ui/story-primitives';
 import { Eye, Zap } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
@@ -332,22 +333,47 @@ export default async function NewsSlugPage({ params, searchParams }: Props) {
   const excerptText = displayDescription || cleanDisplayExcerpt(post.excerpt, post.title);
   const storyTimeline = extractTimelineFromContent(post.body || '');
 
+  // Estimate reading time from plain text word count
+  const plainWordCount = stripHtmlToPlain(rawBody || articleHtml || excerptText)
+    .split(/\s+/)
+    .filter(Boolean).length;
+  const readingMinutes = Math.max(1, Math.round(plainWordCount / 220));
+  const authorName = post.author?.trim() || curatorName();
+  const authorInitials = authorName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() || '')
+    .join('') || 'PD';
+
   return (
-    <div className="min-h-screen bg-[#f7f8fa]">
-      <div className="pd-subnav-bar border-b border-slate-800/80 bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 text-white">
-        <div className="mx-auto max-w-7xl px-3 py-1.5 sm:px-6 sm:py-2 lg:px-8 2xl:max-w-[1440px]">
+    <div className="relative min-h-screen bg-[#f4f6f8]">
+      {/* Subtle ambient editorial top wash */}
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(13,148,136,0.09),transparent_70%)]"
+        aria-hidden="true"
+      />
+
+      {/* Refined Obsidian Subnav & Breadcrumb Bar */}
+      <div className="pd-subnav-bar sticky top-0 z-20 border-b border-teal-500/20 bg-gradient-to-r from-slate-950 via-[#0c1b2a] to-slate-950 text-white shadow-sm backdrop-blur-md">
+        <div className="mx-auto max-w-7xl px-3 py-2 sm:px-6 sm:py-2.5 lg:px-8 2xl:max-w-[1440px]">
           <div className="flex items-center justify-between gap-2 sm:gap-4">
             <AnimatedBackButton href="/news" label="All news" />
-            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 overflow-hidden text-[10px] sm:text-[11px] font-medium tracking-wide text-slate-400">
-              <Link href="/" className="shrink-0 transition hover:text-teal-200">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex items-center gap-1.5 overflow-hidden text-[10px] sm:text-[11px] font-medium tracking-wide text-slate-400"
+            >
+              <Link href="/" className="shrink-0 transition hover:text-teal-300">
                 Home
               </Link>
               <span className="text-slate-600">/</span>
-              <Link href="/news" className="hidden xs:inline shrink-0 transition hover:text-teal-200">
+              <Link href="/news" className="hidden xs:inline shrink-0 transition hover:text-teal-300">
                 News
               </Link>
               <span className="hidden xs:inline text-slate-600">/</span>
-              <Link href={categoryHref(post.category)} className="truncate text-teal-300/95 font-semibold transition hover:text-teal-200">
+              <Link
+                href={categoryHref(post.category)}
+                className="truncate rounded-full bg-teal-500/15 px-2 py-0.5 font-semibold text-teal-300 ring-1 ring-inset ring-teal-400/25 transition hover:bg-teal-500/25 hover:text-teal-200"
+              >
                 {categoryLabel(post.category)}
               </Link>
             </nav>
@@ -355,7 +381,7 @@ export default async function NewsSlugPage({ params, searchParams }: Props) {
         </div>
       </div>
 
-      <div className="pd-article-container mx-auto max-w-7xl px-3.5 pb-14 pt-4 sm:px-6 sm:pb-20 sm:pt-8 lg:px-8 2xl:max-w-[1440px]">
+      <div className="pd-article-container relative mx-auto max-w-7xl px-3.5 pb-16 pt-5 sm:px-6 sm:pb-24 sm:pt-8 lg:px-8 2xl:max-w-[1440px]">
         <div className="pd-article-layout-grid grid gap-6 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-10">
           <div className="min-w-0 w-full">
             <article className="pd-main-article relative w-full min-w-0" itemScope itemType="https://schema.org/NewsArticle">
@@ -364,103 +390,115 @@ export default async function NewsSlugPage({ params, searchParams }: Props) {
                 dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
               />
 
-              <header className="pd-article-header mb-6 sm:mb-8 w-full space-y-3.5 sm:space-y-4">
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs">
-                  <Link
-                    href={categoryHref(post.category)}
-                    aria-label={`Browse all ${categoryLabel(post.category)} stories`}
-                    className={`inline-flex w-fit max-w-full items-center gap-1.5 rounded-full px-3.5 py-1 text-[11px] sm:text-[12px] font-bold shadow-xs ring-1 transition hover:brightness-[0.98] ${categoryChipClass(post.category)}`}
-                  >
-                    <CategoryGlyph name={post.category} className="h-3.5 w-3.5 shrink-0" />
-                    <span className="min-w-0 text-left">{categoryLabel(post.category)}</span>
-                  </Link>
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] sm:text-[12px] text-slate-500 font-medium">
-                    <span
-                      itemProp="author"
-                      itemScope
-                      itemType="https://schema.org/Person"
-                      className="inline-flex items-center gap-1"
-                    >
-                      <span className="text-slate-400">By</span>
+              {/* Flat, open editorial layout (no outer card box) */}
+              <div className="space-y-6 sm:space-y-8">
+                {/* Story Header */}
+                <header className="pd-article-header w-full space-y-4 sm:space-y-5">
+                  {/* Category + Reading Time Row */}
+                  <div className="flex flex-wrap items-center justify-between gap-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
                       <Link
-                        href={curatorProfileUrl() || '/editorial'}
-                        itemProp="url"
-                        className="font-semibold text-slate-800 underline decoration-slate-300 underline-offset-2 transition hover:text-teal-700 hover:decoration-teal-500"
+                        href={categoryHref(post.category)}
+                        aria-label={`Browse all ${categoryLabel(post.category)} stories`}
+                        className={`inline-flex w-fit max-w-full items-center gap-1.5 rounded-md px-3 py-1 text-[11px] sm:text-[12px] font-bold shadow-xs ring-1 transition hover:brightness-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 ${categoryChipClass(post.category)}`}
                       >
-                        <span itemProp="name">{post.author?.trim() || curatorName()}</span>
+                        <CategoryGlyph name={post.category} className="h-3.5 w-3.5 shrink-0" />
+                        <span className="min-w-0 text-left">{categoryLabel(post.category)}</span>
                       </Link>
-                    </span>
-                    <span className="text-slate-300" aria-hidden>
-                      ·
-                    </span>
-                    <time itemProp="datePublished" className="tabular-nums" dateTime={post.published_at} title={post.published_at}>
-                      {formatPublishedAt(post.published_at)}
-                    </time>
-                    {post.updated_at && post.updated_at !== post.published_at && (
-                      <>
-                        <span className="text-slate-300" aria-hidden>
-                          ·
-                        </span>
-                        <span className="text-slate-500">
-                          Updated{' '}
-                          <time className="tabular-nums" dateTime={post.updated_at} title={post.updated_at}>
-                            {formatPublishedAt(post.updated_at)}
-                          </time>
-                        </span>
-                      </>
-                    )}
-                    <span className="text-slate-300" aria-hidden>
-                      ·
-                    </span>
-                    <span className="inline-flex items-center gap-1 font-medium">
-                      <Eye className="h-3.5 w-3.5 opacity-70" strokeWidth={2.25} aria-hidden />
+                      <StoryBadge variant="secondary">
+                        {readingMinutes} min read
+                      </StoryBadge>
+                    </div>
+
+                    <StoryBadge variant="outline" className="tabular-nums">
+                      <Eye className="h-3.5 w-3.5 text-teal-600" strokeWidth={2.25} aria-hidden />
                       {post.view_count.toLocaleString()} views
-                    </span>
+                    </StoryBadge>
                   </div>
-                </div>
 
-                <h1
-                  id="article-headline"
-                  itemProp="headline"
-                  className="w-full font-display text-2xl xs:text-3xl font-bold leading-[1.24] tracking-tight text-slate-950 sm:text-4xl lg:text-[2.65rem] lg:leading-[1.18] [overflow-wrap:anywhere]"
-                >
-                  <RenderTextWithFlags text={decodeHtmlEntities(post.title)} flagSize={28} />
-                </h1>
-
-                {displayDescription ? (
-                  <p
-                    id="article-excerpt"
-                    itemProp="description"
-                    className="w-full text-base sm:text-lg lg:text-[1.2rem] leading-relaxed sm:leading-[1.65] font-normal text-slate-600 sm:text-slate-700 [overflow-wrap:anywhere]"
+                  {/* Display Headline */}
+                  <h1
+                    id="article-headline"
+                    itemProp="headline"
+                    className="w-full font-display text-[1.6rem] xs:text-3xl font-bold leading-[1.2] tracking-[-0.02em] text-slate-950 sm:text-4xl lg:text-[2.6rem] lg:leading-[1.15] [overflow-wrap:anywhere]"
                   >
-                    {displayDescription}
-                  </p>
-                ) : null}
+                    <RenderTextWithFlags text={decodeHtmlEntities(post.title)} flagSize={28} />
+                  </h1>
 
-                {/* Top Engagement Bar (Likes, Bookmarks, Share) */}
-                <div className="pt-1 sm:pt-2 space-y-3">
-                  <ArticleEngagementBar
-                    postId={post.id}
-                    slug={post.slug}
-                    title={post.title}
-                    category={post.category}
-                    initialLikes={post.like_count}
-                  />
+                  {/* Editorial Deck / Excerpt */}
+                  {displayDescription ? (
+                    <p
+                      id="article-excerpt"
+                      itemProp="description"
+                      className="w-full border-l-[3px] border-teal-500/80 pl-4 text-[15.5px] sm:text-[17.5px] lg:text-[1.15rem] leading-relaxed font-normal text-slate-600 [overflow-wrap:anywhere]"
+                    >
+                      {displayDescription}
+                    </p>
+                  ) : null}
 
-                  {/* AI Listen to Article Audio Player */}
-                  <ArticleAudioPlayer
-                    title={post.title}
-                    excerpt={displayDescription || excerptText}
-                    takeaways={takeaways}
-                    body={rawBody || articleHtml}
-                    category={post.category}
-                  />
-                </div>
-              </header>
+                  <StorySeparator />
 
-              <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs shadow-slate-900/5">
+                  {/* Byline & Timestamps */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 py-0.5">
+                    <div className="flex items-center gap-3">
+                      <StoryAvatar initials={authorInitials} />
+                      <div className="flex flex-col leading-tight">
+                        <span
+                          itemProp="author"
+                          itemScope
+                          itemType="https://schema.org/Person"
+                          className="text-xs sm:text-[13.5px] font-semibold text-slate-900"
+                        >
+                          <Link
+                            href={curatorProfileUrl() || '/editorial'}
+                            itemProp="url"
+                            className="transition hover:text-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 rounded-sm"
+                          >
+                            <span itemProp="name">{authorName}</span>
+                          </Link>
+                        </span>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-slate-500 font-medium">
+                          <time itemProp="datePublished" className="tabular-nums" dateTime={post.published_at} title={post.published_at}>
+                            {formatPublishedAt(post.published_at)}
+                          </time>
+                          {post.updated_at && post.updated_at !== post.published_at && (
+                            <>
+                              <span className="text-slate-300" aria-hidden>·</span>
+                              <span className="text-teal-700/90 font-semibold">
+                                Updated{' '}
+                                <time className="tabular-nums" dateTime={post.updated_at} title={post.updated_at}>
+                                  {formatPublishedAt(post.updated_at)}
+                                </time>
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Engagement Bar & AI Audio Player */}
+                  <div className="space-y-3 pt-1">
+                    <ArticleEngagementBar
+                      postId={post.id}
+                      slug={post.slug}
+                      title={post.title}
+                      category={post.category}
+                      initialLikes={post.like_count}
+                    />
+
+                    <ArticleAudioPlayer
+                      title={post.title}
+                      excerpt={displayDescription || excerptText}
+                      takeaways={takeaways}
+                      body={rawBody || articleHtml}
+                      category={post.category}
+                    />
+                  </div>
+                </header>
+
                 {/* Story Hero Image */}
-                <div className="w-full">
+                <div className="w-full overflow-hidden rounded-xl">
                   <ParticleStoryImageStack
                     mainImageSrc={heroSrc}
                     mainTitle={post.title}
@@ -469,8 +507,8 @@ export default async function NewsSlugPage({ params, searchParams }: Props) {
                   />
                 </div>
 
-                {/* Unified Editorial Article Story Content with Generous Padding */}
-                <div className="p-4 sm:p-8 lg:p-10 border-b border-slate-100 space-y-5 sm:space-y-6">
+                {/* Unified Editorial Article Story Content */}
+                <div className="space-y-6 sm:space-y-7 py-2">
                   <StoryOverviewBox
                     excerpt={displayDescription ? null : excerptText}
                     takeawaysRaw={takeaways}
@@ -485,7 +523,8 @@ export default async function NewsSlugPage({ params, searchParams }: Props) {
                   )}
 
                   {isGoogleNews ? (
-                    <div className="pt-5 sm:pt-6 border-t border-slate-100">
+                    <div className="pt-2">
+                      <StorySeparator className="mb-6" />
                       <MediaCoveragePerspectives
                         items={googleNewsItems}
                         primaryUrl={post.original_url}
@@ -493,12 +532,13 @@ export default async function NewsSlugPage({ params, searchParams }: Props) {
                       />
                     </div>
                   ) : showArticleBody ? (
-                    <div className="pt-5 sm:pt-6 border-t border-slate-100">
+                    <div className="pt-2">
+                      <StorySeparator className="mb-6" />
                       {isMarkdownStory(rawBody) ? (
                         <RichStoryBody content={rawBody} theme="light" />
                       ) : (
                         <div
-                          className="article-prose article-detail-prose prose-policy w-full max-w-none overflow-x-auto text-left feed-article-body [overflow-wrap:anywhere] [word-break:break-word] text-[15px] sm:text-base leading-relaxed text-slate-800"
+                          className="article-prose article-detail-prose prose-policy w-full max-w-none overflow-x-auto text-left feed-article-body [overflow-wrap:anywhere] [word-break:break-word] text-[15.5px] sm:text-[16.5px] leading-[1.78] text-slate-800"
                           dangerouslySetInnerHTML={{ __html: articleHtml }}
                           suppressHydrationWarning
                         />
@@ -507,8 +547,10 @@ export default async function NewsSlugPage({ params, searchParams }: Props) {
                   ) : null}
                 </div>
 
+                <StorySeparator />
+
                 {/* News Publisher Credit & Original Source Attribution */}
-                <div className="p-4 sm:p-8 bg-slate-50/50 border-b border-slate-100">
+                <div className="py-2">
                   <PublisherCreditCard
                     originalUrl={post.original_url}
                     sourceFeed={post.source_feed}
@@ -518,22 +560,22 @@ export default async function NewsSlugPage({ params, searchParams }: Props) {
                   />
                 </div>
 
+                <StorySeparator />
+
                 {/* Navigation and Desk Link */}
-                <div className="bg-white p-4 sm:p-6 lg:px-8">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <Link
-                      href={categoryHref(post.category)}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-700 transition hover:text-teal-800"
-                    >
-                      <span>Explore all {categoryLabel(post.category)} stories</span>
-                      <span aria-hidden>→</span>
-                    </Link>
-                    <p className="text-[11px] text-slate-400">
-                      {!post.original_url || post.source_feed === 'PolicyDrift Editorial Desk'
-                        ? 'PolicyDrift Editorial Desk · Independent in-depth reporting.'
-                        : 'Syndicated feed content with full publisher credit.'}
-                    </p>
-                  </div>
+                <div className="flex flex-wrap items-center justify-between gap-3 py-2">
+                  <Link
+                    href={categoryHref(post.category)}
+                    className="inline-flex items-center gap-2 rounded-md border border-teal-200/80 bg-teal-50 px-4 py-2 text-xs font-semibold text-teal-800 transition-colors hover:bg-teal-100 hover:text-teal-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2"
+                  >
+                    <span>Explore all {categoryLabel(post.category)} stories</span>
+                    <span aria-hidden>→</span>
+                  </Link>
+                  <p className="text-[11px] font-medium text-slate-400">
+                    {!post.original_url || post.source_feed === 'PolicyDrift Editorial Desk'
+                      ? 'PolicyDrift Editorial Desk · Independent in-depth reporting.'
+                      : 'Syndicated feed content with full publisher credit.'}
+                  </p>
                 </div>
               </div>
 

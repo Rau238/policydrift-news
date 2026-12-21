@@ -5,6 +5,7 @@ import { TrendingAside } from '@/components/TrendingAside';
 import { LiveMarketsAside } from '@/components/LiveMarketsAside';
 import { getPosts, getTrending, getTopNews, getTrendingNews, getPopularNews, getEditorialNews } from '@/lib/api';
 import { TopStoriesSection } from '@/components/TopStoriesSection';
+import { FeaturedLeadCarousel } from '@/components/FeaturedLeadCarousel';
 import { EditorialSpotlightCarousel } from '@/components/EditorialSpotlightCarousel';
 import { FastTakesCarousel } from '@/components/FastTakesCarousel';
 import { TrendingSection } from '@/components/TrendingSection';
@@ -149,9 +150,23 @@ export default async function HomePage() {
   // Strict cross-section deduplication across the entire page
   const seenIds = new Set<number>();
 
-  // 1. Featured Lead Hero Story (1 story)
-  const lead = latestRaw.posts[0];
-  if (lead) seenIds.add(lead.id);
+  // 1. Featured Lead Hero Swiper (up to 5 unique stories: pinned -> featured -> breaking -> latest)
+  const leadCandidateMap = new Map<number, (typeof latestRaw.posts)[number]>();
+  for (const p of [...(editorialRaw || []), ...(breakingRaw?.posts || []), ...(latestRaw?.posts || [])]) {
+    if (!leadCandidateMap.has(p.id)) leadCandidateMap.set(p.id, p);
+  }
+  const leadCandidates = Array.from(leadCandidateMap.values()).sort((a, b) => {
+    const rank = (p: (typeof latestRaw.posts)[number]) => {
+      if ((p as { editorial_priority?: string }).editorial_priority === 'pinned') return 0;
+      if (Boolean((p as { is_featured?: boolean | number }).is_featured)) return 1;
+      if (Boolean((p as { is_breaking?: boolean | number }).is_breaking)) return 2;
+      return 3;
+    };
+    return rank(a) - rank(b);
+  });
+  const featuredLeads = leadCandidates.slice(0, 5);
+  const lead = featuredLeads[0];
+  featuredLeads.forEach((p) => seenIds.add(p.id));
 
   // 2. Breaking News Live Desk (up to 4 unique stories)
   const breakingPosts = breakingRaw.posts.filter((p) => !seenIds.has(p.id)).slice(0, 4);
@@ -275,64 +290,8 @@ export default async function HomePage() {
             </div>
 
             <div className="min-w-0 lg:col-span-7 xl:col-span-7">
-              {lead ? (
-                <Link
-                  href={`/news/${lead.slug}`}
-                  className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/15 transition-all duration-300 sm:h-[13.5rem] sm:flex-row lg:h-[14rem]"
-                  style={{
-                    backgroundColor: getCardBgHex(lead.category, 0, lead.id),
-                    boxShadow: `0 12px 32px -4px ${getCardBgHex(lead.category, 0, lead.id)}55, 0 4px 16px -2px rgba(0,0,0,0.25)`,
-                  }}
-                >
-                  <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden sm:aspect-auto sm:h-full sm:w-[42%]">
-                    <RemoteStoryImage
-                      src={resolvePostImageUrl(lead.image_url, lead.title, lead.category)}
-                      alt={decodeHtmlEntities(lead.title)}
-                      priority
-                      className="h-full w-full object-cover transition-opacity duration-300"
-                      category={lead.category}
-                      cardBgHex={getCardBgHex(lead.category, 0, lead.id)}
-                    />
-                    <div
-                      className="pointer-events-none absolute inset-0 hidden sm:block z-10"
-                      style={{
-                        background: `linear-gradient(to right, transparent 0%, transparent 65%, ${getCardBgHex(lead.category, 0, lead.id)} 100%)`,
-                      }}
-                      aria-hidden
-                    />
-                  </div>
-
-                  <div className="flex min-h-0 min-w-0 flex-1 flex-col justify-between p-4 sm:p-5">
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2">
-                        <span className="inline-flex items-center rounded-full border border-teal-400/40 bg-teal-500/20 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-teal-300 shadow-sm backdrop-blur-md">
-                          Featured Lead
-                        </span>
-                        <span className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-slate-200 backdrop-blur-md">
-                          <CategoryGlyph name={lead.category} className="h-3 w-3" />
-                          {categoryLabel(lead.category)}
-                        </span>
-                      </div>
-                      <h2 className="font-display text-base font-bold leading-snug tracking-tight text-white line-clamp-2 sm:text-lg lg:text-[1.1875rem]">
-                        {decodeHtmlEntities(lead.title)}
-                      </h2>
-                      {lead.excerpt ? (
-                        <p className="text-xs leading-relaxed text-slate-200 line-clamp-2">
-                          {decodeHtmlEntities(lead.excerpt)}
-                        </p>
-                      ) : null}
-                    </div>
-                    <div className="flex items-center justify-between pt-2 text-[11px] text-slate-300 font-medium">
-                      <time dateTime={lead.published_at} className="font-semibold">
-                        {formatPublishedAt(lead.published_at)}
-                      </time>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-teal-300/40 bg-teal-400/20 px-3 py-1 text-xs font-bold text-teal-100">
-                        Read story
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </span>
-                    </div>
-                  </div>
-                </Link>
+              {featuredLeads.length > 0 ? (
+                <FeaturedLeadCarousel posts={featuredLeads} />
               ) : (
                 <div className="flex min-h-[9rem] flex-col items-center justify-center rounded-xl border border-dashed border-white/20 bg-white/[0.03] px-6 py-8 text-center sm:min-h-[11rem]">
                   <Newspaper className="mb-2 h-8 w-8 text-teal-400/70" strokeWidth={1.5} aria-hidden />

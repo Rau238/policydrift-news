@@ -29,6 +29,7 @@ import {
   FileCode2,
   Globe,
   Upload,
+  Palette,
 } from 'lucide-react';
 import { BrandMark } from '@newsfree365/ui/components/BrandMark';
 import { AdminConfirmModal, type ConfirmDialogState } from '@/components/AdminConfirmModal';

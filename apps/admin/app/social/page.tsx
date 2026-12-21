@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import { DeskCategorySelect } from '../create/_components/DeskCategorySelect';
 import {
   Share2,
   Sparkles,
@@ -529,42 +530,45 @@ export default function AdminSocialPage() {
 
           {/* TAB 1: Published Articles to Broadcast */}
           {activeTab === 'stories' && (
-            <div className="rounded-2xl border border-slate-800/80 bg-[#0c1220]/90 shadow-xl backdrop-blur-md overflow-hidden">
-              {/* Table Header & Search Filter */}
-              <div className="border-b border-slate-800/80 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div>
-                  <h3 className="text-sm font-bold text-white">Select Published Story to Create Social Post</h3>
-                  <p className="text-xs text-slate-400">Click any article to open the Studio, customize image sizes, and approve</p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <div className="relative w-full sm:w-64">
-                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+            <div className="rounded-xl border border-slate-800/80 bg-[#0c1220]/90">
+              {/* Compact Search & Category Filter Bar */}
+              <div className="border-b border-slate-800/80 px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+                  <div className="relative w-full sm:max-w-sm">
+                    <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500" />
                     <input
                       type="text"
-                      placeholder="Filter articles..."
+                      placeholder="Search articles..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full rounded-lg border border-slate-800 bg-slate-900/90 pl-9 pr-3 py-1.5 text-xs text-white placeholder-slate-500 outline-none transition focus:border-teal-500"
+                      className="h-8 w-full rounded-md border border-slate-800 bg-slate-900/60 pl-8 pr-3 text-xs text-slate-100 placeholder-slate-500 outline-none transition-colors hover:border-slate-700 focus-visible:border-teal-500/80 focus-visible:bg-slate-950 focus-visible:ring-2 focus-visible:ring-teal-500/20"
                     />
                   </div>
 
-                  <select
+                  <DeskCategorySelect
                     value={categoryFilter}
-                    onChange={(e) => setCategoryFilter(e.target.value)}
-                    className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-slate-200 outline-none transition focus:border-teal-500 capitalize"
-                  >
-                    <option value="all">All Categories</option>
-                    <option value="politics">Politics</option>
-                    <option value="business">Business</option>
-                    <option value="economy">Economy</option>
-                    <option value="markets">Markets</option>
-                    <option value="india">India</option>
-                    <option value="world">World</option>
-                    <option value="tech">Tech</option>
-                    <option value="sports">Sports</option>
-                  </select>
+                    onChange={setCategoryFilter}
+                    compact
+                    className="!w-36"
+                    options={[
+                      { value: 'all', label: 'All Categories' },
+                      { value: 'politics', label: 'Politics' },
+                      { value: 'business', label: 'Business' },
+                      { value: 'economy', label: 'Economy' },
+                      { value: 'markets', label: 'Markets' },
+                      { value: 'india', label: 'India' },
+                      { value: 'world', label: 'World' },
+                      { value: 'tech', label: 'Tech' },
+                      { value: 'sports', label: 'Sports' },
+                    ]}
+                  />
                 </div>
+
+                <span className="text-[11px] font-medium text-slate-400 tabular-nums shrink-0">
+                  {searchQuery.trim()
+                    ? `${filteredArticles.length} found`
+                    : `Latest ${Math.min(5, filteredArticles.length)} of ${filteredArticles.length}`}
+                </span>
               </div>
 
               {/* Articles List */}
@@ -581,7 +585,7 @@ export default function AdminSocialPage() {
                     <p className="text-xs text-slate-500">Publish articles from the Review Queue first to create social posts.</p>
                   </div>
                 ) : (
-                  filteredArticles.map((art) => (
+                  (searchQuery.trim() ? filteredArticles : filteredArticles.slice(0, 5)).map((art) => (
                     <div
                       key={art.id}
                       className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 transition-colors hover:bg-slate-800/30 group"
@@ -777,85 +781,77 @@ export default function AdminSocialPage() {
           {/* TAB 3: Channels & API Credentials Manager (Direct .env sync) */}
           {activeTab === 'settings' && (
             <div className="space-y-6">
-              {/* Help & Diagnostic Header */}
-              <div className="rounded-2xl border border-teal-500/30 bg-gradient-to-r from-teal-950/40 via-slate-900/90 to-[#0c1220]/90 p-5 shadow-xl backdrop-blur-md">
-                <div className="flex items-start justify-between flex-col sm:flex-row gap-4">
-                  <div className="flex items-start gap-3.5">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/20 text-teal-300 border border-teal-500/40 shrink-0 shadow-md">
-                      <Key size={20} />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-white text-base">Channel Connection & Environment (.env) Manager</h3>
-                      <p className="text-xs text-slate-300 mt-0.5 leading-relaxed">
-                        Select a social media channel below to view its active connection status and configure multiple integration methods (Direct Bot API, Automation Webhooks, or 1-Click Instant Broadcast). Changes are automatically saved to backend <code className="text-teal-300 bg-slate-950 px-1.5 py-0.5 rounded font-mono">.env</code> and activated in real time.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 self-end sm:self-start">
-                    <button
-                      type="button"
-                      onClick={fetchArticlesAndStatus}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700 hover:text-white transition"
-                    >
-                      <RefreshCw size={13} className={loading ? 'animate-spin text-teal-400' : ''} />
-                      <span>Re-check Telemetry</span>
-                    </button>
+              {/* Compact Inline Header Bar (matches Articles & Quiz pages) */}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-teal-500/10 text-teal-400 ring-1 ring-inset ring-teal-500/20">
+                    <Key size={14} />
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-semibold text-slate-100 leading-tight truncate">
+                      Channel Connection &amp; Environment (.env) Manager
+                    </h3>
+                    <p className="text-[11px] text-slate-400 leading-tight truncate">
+                      Configure social integrations. Changes save directly to backend <code className="text-teal-300 font-mono">.env</code> in real time.
+                    </p>
                   </div>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={fetchArticlesAndStatus}
+                  className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-slate-800 bg-slate-900/70 px-3 text-xs font-medium text-slate-200 transition-colors hover:border-slate-700 hover:bg-slate-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+                >
+                  <RefreshCw size={13} className={loading ? 'animate-spin text-teal-400' : ''} />
+                  <span>Re-check Telemetry</span>
+                </button>
               </div>
 
-              {/* Platform Selector Bar (Select ONE channel to configure at a time) */}
-              <div className="rounded-2xl border border-slate-800/80 bg-[#0c1220]/90 p-3 shadow-xl backdrop-blur-md">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">
-                  Select Channel to Configure:
-                </p>
-                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
-                  {[
-                    { id: 'telegram', label: 'Telegram', icon: '✈️', connected: Boolean(channels.telegram?.connected) },
-                    { id: 'whatsapp', label: 'WhatsApp', icon: '💬', connected: Boolean(channels.whatsapp?.connected), isReady: true },
-                    { id: 'linkedin', label: 'LinkedIn', icon: '💼', connected: Boolean(channels.linkedin?.connected) },
-                    { id: 'twitter', label: 'X (Twitter)', icon: '🐦', connected: Boolean(channels.twitter?.connected) },
-                    { id: 'facebook', label: 'Facebook', icon: '📘', connected: Boolean(channels.facebook?.connected) },
-                    { id: 'instagram', label: 'Instagram', icon: '📸', connected: Boolean(channels.instagram?.connected) },
-                    { id: 'webhook', label: 'Universal Webhook', icon: '⚡', connected: Boolean(channels.webhook?.connected) },
-                  ].map((plat) => {
-                    const isSelected = editingChannel === plat.id || (!editingChannel && plat.id === 'telegram');
-                    const isConn = plat.connected;
-                    const isRdy = plat.isReady && !isConn;
+              {/* Compact Segmented Channel Selector Tabs (single row, no big cards) */}
+              <div
+                role="tablist"
+                aria-label="Select social channel to configure"
+                className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-800/80 bg-slate-900/60 p-1"
+              >
+                {[
+                  { id: 'telegram', label: 'Telegram', connected: Boolean(channels.telegram?.connected) },
+                  { id: 'whatsapp', label: 'WhatsApp', connected: Boolean(channels.whatsapp?.connected), isReady: true },
+                  { id: 'linkedin', label: 'LinkedIn', connected: Boolean(channels.linkedin?.connected) },
+                  { id: 'twitter', label: 'X (Twitter)', connected: Boolean(channels.twitter?.connected) },
+                  { id: 'facebook', label: 'Facebook', connected: Boolean(channels.facebook?.connected) },
+                  { id: 'instagram', label: 'Instagram', connected: Boolean(channels.instagram?.connected) },
+                  { id: 'webhook', label: 'Webhook', connected: Boolean(channels.webhook?.connected) },
+                ].map((plat) => {
+                  const isSelected = editingChannel === plat.id || (!editingChannel && plat.id === 'telegram');
+                  const isConn = plat.connected;
+                  const isRdy = plat.isReady && !isConn;
 
-                    return (
-                      <button
-                        key={plat.id}
-                        type="button"
-                        onClick={() => {
-                          setEditingChannel(plat.id);
-                          setTestFeedback(null);
-                        }}
-                        className={`flex flex-col items-center justify-center p-3 rounded-xl border transition-all text-center ${isSelected
-                            ? 'border-teal-400 bg-gradient-to-b from-teal-950/60 to-slate-900 shadow-lg shadow-teal-500/10 ring-2 ring-teal-500/30'
-                            : 'border-slate-800 bg-slate-900/50 hover:bg-slate-800/80 hover:border-slate-700'
-                          }`}
-                      >
-                        <span className="text-xl mb-1">{plat.icon}</span>
-                        <span className={`text-xs font-bold truncate max-w-full ${isSelected ? 'text-teal-300' : 'text-slate-300'}`}>
-                          {plat.label}
-                        </span>
-                        <span
-                          className={`mt-1.5 inline-flex items-center gap-1 rounded-full px-2 py-0.2 text-[9px] font-bold border ${isConn
-                              ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                              : isRdy
-                                ? 'bg-teal-500/20 text-teal-300 border-teal-500/30'
-                                : 'bg-rose-500/20 text-rose-300 border-rose-500/40'
-                            }`}
-                        >
-                          <span className="text-[7px]">{isConn ? '●' : isRdy ? '⚡' : '○'}</span>
-                          <span>{isConn ? 'Connected' : isRdy ? '1-Click' : 'Offline'}</span>
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+                  return (
+                    <button
+                      key={plat.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
+                      onClick={() => {
+                        setEditingChannel(plat.id);
+                        setTestFeedback(null);
+                      }}
+                      className={`inline-flex h-8 flex-1 min-w-[100px] items-center justify-center gap-2 rounded-md px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 ${
+                        isSelected
+                          ? 'bg-slate-950 text-teal-300 font-semibold shadow-xs ring-1 ring-inset ring-slate-700/80'
+                          : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-100'
+                      }`}
+                    >
+                      <span
+                        className={`h-2 w-2 shrink-0 rounded-full ${
+                          isConn ? 'bg-emerald-400' : isRdy ? 'bg-teal-400' : 'bg-rose-400'
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">{plat.label}</span>
+                    </button>
+                  );
+                })}
               </div>
 
               {/* SINGLE SELECTED CHANNEL WORKSPACE WITH MULTIPLE CONNECTION METHODS */}

@@ -117,39 +117,32 @@ export function PushBroadcastModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
       <div className="relative w-full max-w-2xl rounded-2xl border border-slate-800 bg-slate-950 text-slate-100 shadow-2xl overflow-hidden">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-slate-800/80 bg-slate-900/60 px-6 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 shadow-inner">
-              <Bell size={20} />
+        {/* Modal Header (clean shadcn/Radix style) */}
+        <div className="flex items-center justify-between border-b border-slate-800/80 px-5 py-3.5">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-amber-500/10 text-amber-400 ring-1 ring-inset ring-amber-500/20">
+              <Bell size={16} />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-white">Broadcast Web Push Alert</h2>
-                <span className="rounded bg-teal-500/20 px-2 py-0.5 text-[10px] font-bold text-teal-300 border border-teal-500/30">
-                  Native VAPID
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm font-semibold text-slate-100">Push Alert</h2>
+              {subscribersCount !== null && (
+                <span className="rounded-md bg-slate-900 px-2 py-0.5 text-[10px] font-medium text-slate-400 ring-1 ring-inset ring-slate-800 tabular-nums">
+                  {subscribersCount} subscribers
                 </span>
-                {subscribersCount !== null && (
-                  <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-300 border border-slate-700">
-                    {subscribersCount} Active Subscribers
-                  </span>
-                )}
-              </div>
-              <p className="text-xs text-slate-400">
-                Send real-time breaking news notification directly to all subscribed devices from your database.
-              </p>
+              )}
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+            aria-label="Close"
           >
-            <X size={18} />
+            <X size={16} />
           </button>
         </div>
 
-        <form onSubmit={handleSendPush} className="p-6 space-y-5">
+        <form onSubmit={handleSendPush} className="p-5 space-y-4">
           {/* Result Banner */}
           {result && (
             <div
@@ -189,8 +182,8 @@ export function PushBroadcastModal({
                 maxLength={100}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full rounded-xl border border-slate-800 bg-slate-900/90 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-amber-500 focus:ring-1 focus:ring-amber-500/40"
-                placeholder="Catchy breaking news headline..."
+                className="flex h-9 w-full rounded-md border border-slate-800 bg-slate-900/50 px-3 text-xs sm:text-sm text-slate-100 placeholder-slate-500 outline-none transition-colors hover:border-slate-700 focus-visible:border-amber-500/80 focus-visible:bg-slate-950 focus-visible:ring-2 focus-visible:ring-amber-500/20"
+                placeholder="Breaking news headline..."
               />
             </div>
 

@@ -2,7 +2,7 @@
 
 import { decodeHtmlEntities } from '@newsfree365/ui/lib/sanitize';
 import { cleanDisplayExcerpt } from '@/lib/article-body';
-import { Sparkles } from 'lucide-react';
+import { ListChecks } from 'lucide-react';
 
 type Props = {
   excerpt?: string | null;
@@ -12,11 +12,11 @@ type Props = {
 export function StoryOverviewBox({ excerpt, takeawaysRaw }: Props) {
   const cleanedExcerpt = cleanDisplayExcerpt(excerpt);
 
-  // Parse dedicated key takeaways if available
+  // Parse dedicated key takeaways if available, stripping any leading markdown bullet markers
   const takeawaysList = takeawaysRaw?.trim()
     ? takeawaysRaw
         .split(/\n+/)
-        .map((l) => decodeHtmlEntities(l.trim()))
+        .map((l) => decodeHtmlEntities(l.trim()).replace(/^[-*•–—]\s*/, '').trim())
         .filter((l) => l.length > 5)
     : [];
 
@@ -26,18 +26,27 @@ export function StoryOverviewBox({ excerpt, takeawaysRaw }: Props) {
     <div className="space-y-5 sm:space-y-6">
       {/* Key Takeaways Callout */}
       {takeawaysList.length > 0 && (
-        <div className="rounded-2xl border border-teal-200/80 bg-teal-50/40 p-4 sm:p-6 shadow-xs">
-          <div className="flex items-center gap-2 mb-3">
-            <Sparkles className="h-4 w-4 text-teal-700" />
-            <h3 className="font-display text-xs font-bold uppercase tracking-[0.16em] text-teal-900">
-              Key Highlights
-            </h3>
+        <div className="rounded-2xl border border-teal-200/90 bg-gradient-to-br from-teal-50/70 via-white to-slate-50/40 p-4 sm:p-6 shadow-xs">
+          <div className="mb-3.5 flex items-center justify-between gap-2 border-b border-teal-100/80 pb-2.5">
+            <div className="flex items-center gap-2">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-teal-600/10 text-teal-700">
+                <ListChecks className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
+              </span>
+              <h3 className="font-display text-xs font-bold uppercase tracking-[0.14em] text-teal-950">
+                Key Highlights
+              </h3>
+            </div>
+            <span className="inline-flex items-center rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-700 ring-1 ring-inset ring-teal-600/20">
+              {takeawaysList.length} Points
+            </span>
           </div>
-          <ul className="space-y-2 list-none p-0 m-0">
+          <ul className="m-0 list-none space-y-2.5 p-0">
             {takeawaysList.map((item, idx) => (
-              <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm font-medium text-slate-800 leading-relaxed">
-                <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-teal-600 shrink-0" />
-                <span>{item}</span>
+              <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-[13.5px] font-medium leading-relaxed text-slate-800">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-teal-600/10 text-[10px] font-bold tabular-nums text-teal-800">
+                  {idx + 1}
+                </span>
+                <span className="min-w-0">{item}</span>
               </li>
             ))}
           </ul>
