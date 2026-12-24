@@ -75,43 +75,18 @@ admin.newsfree365.live {
 	}
 }
 
-# 3. Flutter Web App + APK Downloads + Mobile API Gateway (apps/mobile/build/web)
-app.newsfree365.live {
-	encode zstd gzip
-
-	handle /health* {
-		reverse_proxy 127.0.0.1:4050
-	}
-	handle /api/* {
-		reverse_proxy 127.0.0.1:4050
-	}
-	handle /uploads/* {
-		reverse_proxy 127.0.0.1:4050
-	}
-	handle /social-cards/* {
-		reverse_proxy 127.0.0.1:4050
-	}
-	handle /downloads/* {
-		reverse_proxy 127.0.0.1:4050
-	}
-	handle /download {
-		redir /downloads/newsfree365.apk 302
-	}
-
-	handle {
-		root * F:/RRC/policydrift/policydrift-news/apps/mobile/build/web
-		try_files {path} {path}/ /index.html
-		file_server
-	}
-}
-
-# 4. Dedicated REST API Endpoint (apps/api on :4050)
+# 3. Dedicated REST API Endpoint (apps/api on :4050)
 api.newsfree365.live {
 	encode zstd gzip
 
 	handle {
 		reverse_proxy 127.0.0.1:4050
 	}
+}
+
+# 4. Resume App (:3002)
+resume.newsfree365.live {
+	reverse_proxy 127.0.0.1:3002
 }
 
 # 5. Local LAN IP / HTTP Fallback (http://192.168.1.12 or http://localhost)
